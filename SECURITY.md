@@ -27,9 +27,25 @@
 - **HTTPS demo:** `Caddyfile` serves `https://arcade.localhost` with Caddy's local CA (`caddy trust` once), redirects HTTP
   to HTTPS, sends HSTS, and proxies only to 127.0.0.1:3100. Set `COOKIE_SECURE=1`, `SITE_URL` and `ALLOWED_ORIGINS` to
   `https://arcade.localhost` so cookies carry `Secure`.
-- **Capture evidence — still to do (needs a person at the machine):** with a disposable test account, capture a sign-in on
-  `http://localhost:3100` (Wireshark on loopback: the JSON password is readable) and on `https://arcade.localhost` (TLS
-  records only, no readable password), and add both screenshots here. Never use a real password or key in a capture.
+- **Capture evidence (2026-12-05).** Wireshark 5.0.0 with Npcap's loopback adapter recorded one sign-in of a throwaway
+  account (`capture.test.user@example.com`, random password, deleted straight afterwards) over each transport.
+  Scripts: `scripts/capture/` (`capture.py` records, `render.py` draws the images below from tshark's decode,
+  `cleanup.py` deletes the account).
+
+  **Plain HTTP** (`http://127.0.0.1:3100`): the `POST /api/auth/login` body is decoded as JSON and the password is
+  readable (highlighted). A byte search of the capture file for the password also finds it.
+
+  ![Sign-in over HTTP: password readable](docs/security/capture_http_signin.png)
+
+  **HTTPS** (`https://arcade.localhost:8443`, Caddy v2.11.9 with its local CA, `tls internal`): only a TLS 1.3 handshake
+  and encrypted Application Data records; Wireshark finds no HTTP at all, and a byte search of the capture file for
+  the password finds nothing.
+
+  ![Sign-in over HTTPS: only encrypted TLS records](docs/security/capture_https_signin.png)
+
+  On a single computer Caddy forwards to Nuxt on `127.0.0.1:3100` in plain HTTP; that hop never leaves the machine (the
+  brief's localhost rule). The certificate came from Caddy's own CA kept in the capture folder (`skip_install_trust`),
+  so nothing was added to the Windows certificate store.
 
 ## Response scan
 

@@ -10,10 +10,14 @@ import case
 import case_search
 import llm
 from guard import validate
+from recorder import LANG
 
 REPLY_LIMIT = 600
 VERDICT_TALK = re.compile(r"\b(case (is )?(closed|solved)|you (have )?(win|won|lose|lost)|verdict|game over)\b", re.I)
 TAGS = re.compile(r"<[^>]{0,200}>")
+# Room atmosphere lines are the same for every game, so each room asks the model once per language and the
+# line is reused (cost report: one fewer model call per Midnight Mansion game). In memory: a restart refreshes them.
+_ATMOSPHERE: dict[str, str] = {}
 
 
 class GameState(TypedDict, total=False):
@@ -88,14 +92,18 @@ def search_room(state):
     tokens = 0
     lines = []
     if room["id"] not in state.get("searched", []):
-        try:  # atmosphere only; evidence comes from code
-            text, usage = llm.chat("atmosphere", "Write one atmospheric sentence (max 25 words) for a detective "
-                                   "searching a room in a stormy-night mansion mystery. No evidence, no names.",
-                                   f"Room: {room['name']}")
-            tokens = usage["input_tokens"] + usage["output_tokens"]
-            lines.append(say("Narrator", clean_reply(text)))
-        except llm.ModelError:
-            pass
+        key = f"{room['id']}:{LANG.get()}"
+        if key not in _ATMOSPHERE:
+            try:  # atmosphere only; evidence comes from code
+                text, usage = llm.chat("atmosphere", "Write one atmospheric sentence (max 25 words) for a detective "
+                                       "searching a room in a stormy-night mansion mystery. No evidence, no names.",
+                                       f"Room: {room['name']}")
+                tokens = usage["input_tokens"] + usage["output_tokens"]
+                _ATMOSPHERE[key] = clean_reply(text)
+            except llm.ModelError:
+                pass
+        if key in _ATMOSPHERE:
+            lines.append(say("Narrator", _ATMOSPHERE[key]))
     lines += [say("Evidence", c["text"], clue=c["id"]) for c in room["clues"] if c["id"] in new]
     if not new:
         lines.append(say("Narrator", f"You search the {room['name']} again but find nothing new."))

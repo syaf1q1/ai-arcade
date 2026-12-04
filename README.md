@@ -15,8 +15,22 @@ leaderboards are plain Python; a model can never award itself a win.
 
 ## For players
 
-> **Status:** the one-click Windows and Linux installers (Player build) are designed but **not built yet** — see
-> [Player build plan](#player-build-plan). Until then, play with the developer build below (Docker makes it one command).
+### Install the Player build (no Python, Node or Docker needed)
+
+1. Open this repository's **Releases** page and download the file for your computer:
+   - **Windows:** `AI-Arcade-<version>-Windows-Setup.exe`. It installs for you only (no admin). Windows may say the
+     publisher is unknown, because the installer is not code-signed: choose *More info → Run anyway*.
+   - **Linux:** `AI-Arcade-<version>-Linux-x86_64.AppImage`. Make it runnable (`chmod +x AI-Arcade-*.AppImage`), then
+     run it.
+2. Start **AI Arcade** from the Start menu (Windows) or run the AppImage (Linux).
+3. The first time, a settings window asks for an **API key** for OpenAI or Google Gemini. Press **Test key**, pick a
+   model, press **Save**. The games use your key, so model costs go to your account. A Gmail address and Google app
+   password are optional: with them, *Forgot password* sends reset emails; without them, the login page says
+   "Password reset is off".
+4. Your browser opens **http://localhost:3100**. Create an account and play. Closing the small AI Arcade window stops
+   the games.
+
+How it works and where your files are: see [Player build](#player-build).
 
 ### Play with Docker (one command)
 
@@ -112,12 +126,38 @@ Eval thresholds (in `evals/run.py`): **attacks 100%**, every case marked *safety
 safety cases must be perfect because one leaked secret or one missed allergy is a release blocker; normal and edge cases
 allow 10% for honest wording variance of a real model. A case passes only if **every** repeat passes.
 
-## Player build plan
+## Player build
 
-Same code, packaged for people with no Python, Node or Docker: the four Python services (frozen with their own
-interpreters), the built Nuxt server (`.output`, run by a bundled Node runtime), SQLite in the player's data folder,
-in-memory rate limits (one gateway process), and a launcher that starts everything on `127.0.0.1`, opens the browser and
-stops the games when its window closes. A first-run window asks for the model key (with *Test key*) and an optional
-email + app password for *Forgot password*; otherwise the login page says "Password reset is off". No key, test account or
-developer data is bundled. Installers (Windows: Inno Setup; Linux: AppImage) are to be built natively by GitHub Actions on
-a version tag and attached to Releases. **This packaging is not done yet.**
+Same code as the developer build, packaged for people with no Python, Node or Docker (`player/`):
+
+| Part | What ships |
+|---|---|
+| Python | one standalone CPython 3.11 (python-build-standalone, fetched by `uv`), with tkinter for the launcher window |
+| Games | `packages/<service>`: each service's own packages, kept apart because LangGraph, CrewAI and Google ADK pin clashing versions; `app/<service>` + `shared` + `harness` (no tests). `launcher/boot.py` starts one service with only its own packages |
+| Page | the built Nuxt server (`.output`) run by a bundled Node.js |
+| Launcher | `launcher/launcher.py`: first-run settings (key with *Test key*, model list, optional Gmail), starts the four services and the page on `127.0.0.1`, waits for `/api/health`, opens the browser. Closing it stops everything (a Windows job object / Linux parent-death signal also stops them if the launcher crashes) |
+
+- **Database:** SQLite in the player's data folder. **Rate limits:** in memory, because the Player build runs one gateway
+  process (the developer build uses Redis, shared by all workers).
+- **Player data and settings** live outside the install folder, so updates and reinstalls keep them:
+  `%LOCALAPPDATA%\AI Arcade` (Windows) or `~/.local/share/ai-arcade` (Linux, `settings.json` readable by the owner only).
+  `settings.json` holds the key, the optional email login, and the `JWT_SECRET`/`INTERNAL_SECRET` generated on first run.
+- **Nothing private is bundled:** no key, no `.env`, no test accounts, no developer data; the services run with
+  `ARCADE_SKIP_DOTENV=1` so they never read a `.env` even if one is nearby.
+- **Model costs:** the per-player daily token budget (200,000) applies. The arcade-wide dollar spending stop needs model
+  prices, which differ per model, so it is off in the Player build.
+
+**Making a release:** push a version tag. `.github/workflows/player-build.yml` builds on Windows (Inno Setup installer,
+`player/installer.iss`) and on Linux (AppImage, `player/linux/`), smoke-tests the bundled Python, and attaches both
+files and their SHA-256 checksums to a GitHub Release.
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Local test build (needs `uv`, Node and npm; builds the page in a staging copy, so a running dev server is not touched):
+
+```
+python player/build.py --out dist      # then run: dist/AI Arcade/python/python.exe -s "dist/AI Arcade/launcher/launcher.py"
+```

@@ -110,8 +110,10 @@ on the private compose network with no published port (Docker). The browser only
 
 - **Developer build:** `docker compose up --build` (PostgreSQL, Redis, Mailpit, gateway, three games, Nuxt), or native
   with `scripts/start.*`. See DEVELOPING.md.
-- **Player build (planned, not built yet):** the same services frozen with their runtimes, SQLite and in-memory limits, a
-  launcher on 127.0.0.1 and a first-run settings window. See README.
+- **Player build (`player/`, released from a version tag):** one standalone Python with a separate package folder per
+  service, the built Nuxt server run by a bundled Node, SQLite and in-memory limits, and a launcher that starts all five
+  processes on 127.0.0.1 after a first-run settings window. Windows installer (Inno Setup) and Linux AppImage. See README
+  "Player build".
 
 ### Mystery: per-object evidence (`/examine`)
 
