@@ -79,10 +79,6 @@ jobs:
           chmod +x appimagetool
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "out/AI-Arcade-${VERSION}-Linux-x86_64.AppImage"
 
-      - name: Checksums
-        shell: bash
-        run: cd out && for f in *; do sha256sum "$f" > "$f.sha256"; done && ls -la
-
       - uses: actions/upload-artifact@v4
         with:
           name: player-${{ matrix.kind }}
@@ -103,11 +99,35 @@ jobs:
       - name: Publish the Release
         env:
           GH_TOKEN: ${{ github.token }}
+        # Only the two installers are attached; their SHA-256 goes in the description (GitHub also shows it per file).
         run: |
           ls -la out
-          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "AI Arcade $GITHUB_REF_NAME" --notes "Player build: download the installer for your system.
-
-          - **Windows:** \`AI-Arcade-*-Windows-Setup.exe\` (installs for you only, no admin needed). Windows may warn that the publisher is unknown: choose *More info -> Run anyway*.
-          - **Linux:** \`AI-Arcade-*-Linux-x86_64.AppImage\`, then \`chmod +x\` it and run it.
-
-          On first start, enter an OpenAI or Google Gemini API key (press *Test key*). The arcade then opens at http://localhost:3100. Each file has a \`.sha256\` checksum."
+          cd out
+          win=$(ls *Windows-Setup.exe); lin=$(ls *.AppImage)
+          {
+            echo "## Download"
+            echo
+            echo "| Your computer | File |"
+            echo "|---|---|"
+            echo "| **Windows** | **$win** |"
+            echo "| **Linux** | **$lin** |"
+            echo
+            echo "(The \"Source code\" files are added by GitHub to every release; players don't need them.)"
+            echo
+            echo "## Install"
+            echo
+            echo "- **Windows:** run the Setup file (installs for you only, no admin needed). If Windows warns that the publisher is unknown, choose *More info → Run anyway*."
+            echo "- **Linux:** make the file runnable (\`chmod +x AI-Arcade-*.AppImage\`), then run it."
+            echo
+            echo "On first start, enter an OpenAI or Google Gemini API key (press *Test key*). The arcade then opens at http://localhost:3100."
+            echo
+            echo "## Check your download (optional)"
+            echo
+            echo "SHA-256 (also shown next to each file below):"
+            echo
+            echo "- Windows: \`$(sha256sum "$win" | cut -d' ' -f1)\`"
+            echo "- Linux: \`$(sha256sum "$lin" | cut -d' ' -f1)\`"
+            echo
+            echo "Windows: \`Get-FileHash .\\$win\` · Linux: \`sha256sum $lin\`"
+          } > ../notes.md
+          gh release create "$GITHUB_REF_NAME" "$win" "$lin" --repo "$GITHUB_REPOSITORY" --title "AI Arcade $GITHUB_REF_NAME" --notes-file ../notes.md
