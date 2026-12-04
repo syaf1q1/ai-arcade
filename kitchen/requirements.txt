@@ -1,0 +1,7 @@
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.12.5
+crewai==1.15.49
+httpx==0.28.1
+python-dotenv==1.2.4
+pytest==9.2.0

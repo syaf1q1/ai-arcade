@@ -1,0 +1,243 @@
+{
+  "title": "The Clockmaker's Last Chime",
+  "intro": "Storm night at Vale Manor. Master clockmaker Adrian Vale lies dead in the gallery, where the lights went out just after the great clock chimed. Five guests, four rooms, twelve questions. Find who did it and with what.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Clara Vale",
+      "role": "Adrian's niece",
+      "voice": "precise, clipped and defensive; corrects small details",
+      "alibi": "In the library going through estate papers.",
+      "knows": [
+        "The great clock chimed shortly before the lights went out.",
+        "Noah Finch was interviewing her in the library the whole time."
+      ],
+      "hides": [
+        "She copied a draft of her uncle's will without permission."
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Elias Reed",
+      "role": "groundskeeper",
+      "voice": "terse, practical, few words, mentions weather and plants",
+      "alibi": "In the greenhouse fixing a broken latch.",
+      "knows": [
+        "The greenhouse entry log records him arriving there before the blackout."
+      ],
+      "hides": [
+        "He broke an expensive plant pot earlier that evening."
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "Victor Hale",
+      "role": "collection curator",
+      "voice": "polished, smooth, evasive; answers questions with questions",
+      "alibi": "Checking the gallery inventory alone.",
+      "knows": [
+        "The gallery inventory includes an antique brass pendulum."
+      ],
+      "hides": [
+        "He altered a ledger entry to cover a collection item that went missing."
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Mira Stone",
+      "role": "housekeeper",
+      "voice": "calm, warm, observant about the household routine",
+      "alibi": "In the kitchen preparing tea for the guests.",
+      "knows": [
+        "She heard a sharp metallic clang from the direction of the gallery during the blackout."
+      ],
+      "hides": [
+        "She misplaced the spare kitchen key last week."
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Noah Finch",
+      "role": "visiting journalist",
+      "voice": "curious, chatty, quotes his notebook",
+      "alibi": "In the library interviewing Clara Vale.",
+      "knows": [
+        "Clara stayed with him in the library throughout the blackout."
+      ],
+      "hides": [
+        "He came to the manor to investigate rumours of missing collection pieces."
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "Gallery",
+      "clues": [
+        {
+          "id": "c1",
+          "text": "The display inventory card shows an empty slot labelled 'antique brass pendulum'."
+        },
+        {
+          "id": "c2",
+          "text": "A dented brass pendulum lies under a curtain near the display, coated in the same dust as the empty slot."
+        }
+      ],
+      "objects": [
+        {
+          "id": "g_victim",
+          "name": "Adrian Vale",
+          "text": "Adrian Vale lies still beside the display cases, one arm outstretched toward the great clock. A single heavy blow to the back of the head. His pocket watch has stopped at 11:47."
+        },
+        {
+          "id": "g_clock",
+          "name": "Grandfather clock",
+          "text": "The great clock that chimed just before the blackout. Its case is closed and its own pendulum still swings steadily."
+        },
+        {
+          "id": "g_cabinet",
+          "name": "Display cabinet",
+          "clue": "c1"
+        },
+        {
+          "id": "g_curtain",
+          "name": "Velvet curtain",
+          "clue": "c2"
+        },
+        {
+          "id": "g_painting",
+          "name": "Portrait of the Vale family",
+          "text": "An old oil portrait of three generations of Vale clockmakers. The frame hangs straight and undisturbed."
+        },
+        {
+          "id": "g_bust",
+          "name": "Marble bust",
+          "text": "A marble bust on a plinth. A thin, even layer of dust: nobody has touched it tonight."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Library",
+      "clues": [
+        {
+          "id": "c3",
+          "text": "A journalist's voice recorder captured Clara and Noah talking without a break through the whole blackout."
+        }
+      ],
+      "objects": [
+        {
+          "id": "l_desk",
+          "name": "Reading desk",
+          "clue": "c3"
+        },
+        {
+          "id": "l_papers",
+          "name": "Estate papers",
+          "text": "Bundles of estate papers, some recently sorted. A copy of a will draft sits slightly out of line with the others."
+        },
+        {
+          "id": "l_fireplace",
+          "name": "Fireplace",
+          "text": "A low fire. The tool stand beside it holds a brush, a shovel and a poker."
+        },
+        {
+          "id": "l_shelf",
+          "name": "Bookshelves",
+          "text": "Horology journals and leather-bound ledgers, floor to ceiling. Nothing seems out of place."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Greenhouse",
+      "clues": [
+        {
+          "id": "c4",
+          "text": "The greenhouse entry camera shows Elias inside, working on the latch, for the entire incident."
+        }
+      ],
+      "objects": [
+        {
+          "id": "h_camera",
+          "name": "Entry camera monitor",
+          "clue": "c4"
+        },
+        {
+          "id": "h_latch",
+          "name": "Window latch",
+          "text": "A brass latch with fresh screws and a few curls of metal on the bench below: it has just been repaired."
+        },
+        {
+          "id": "h_bench",
+          "name": "Potting bench",
+          "text": "Trowels, twine and a dustpan holding the pieces of a broken terracotta pot, swept up tidily."
+        },
+        {
+          "id": "h_plants",
+          "name": "Orchid shelves",
+          "text": "Rows of orchids. Rain drums on the glass roof above them."
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "Kitchen",
+      "clues": [
+        {
+          "id": "c5",
+          "text": "The kitchen camera shows Mira pouring tea during the blackout."
+        },
+        {
+          "id": "c6",
+          "text": "A printed access-reader report: the curator's badge was the only gallery entry just before the incident, and there was no other entry or exit during it."
+        }
+      ],
+      "objects": [
+        {
+          "id": "k_monitor",
+          "name": "Kitchen camera screen",
+          "clue": "c5"
+        },
+        {
+          "id": "k_printer",
+          "name": "Access-reader printer",
+          "clue": "c6"
+        },
+        {
+          "id": "k_tea",
+          "name": "Tea tray",
+          "text": "A tea tray set for six. The pot is still warm and two cups have already been poured."
+        },
+        {
+          "id": "k_keys",
+          "name": "Key board",
+          "text": "A board of labelled hooks for the household keys. The hook marked 'spare kitchen' is empty."
+        },
+        {
+          "id": "k_stove",
+          "name": "Range stove",
+          "text": "An old cast-iron range, still warm. Copper pans hang above it."
+        }
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "w1",
+      "name": "Brass pendulum"
+    },
+    {
+      "id": "w2",
+      "name": "Letter opener"
+    },
+    {
+      "id": "w3",
+      "name": "Silver candlestick"
+    },
+    {
+      "id": "w4",
+      "name": "Fireplace poker"
+    }
+  ]
+}
