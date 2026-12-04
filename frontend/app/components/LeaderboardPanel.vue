@@ -7,19 +7,19 @@ defineProps<{ rows: Row[]; me?: Row | null; myId?: string; effortLabel?: string;
 <template>
   <div class="lb">
     <table>
-      <caption class="sr-only">Leaderboard</caption>
-      <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col" class="n">{{ pointsLabel || 'Points' }}</th><th v-if="effortLabel" scope="col" class="n">{{ effortLabel }}</th><th scope="col" class="n">Games</th></tr></thead>
+      <caption class="sr-only">{{ $t('Leaderboard') }}</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">{{ $t('Player') }}</th><th scope="col" class="n">{{ pointsLabel || $t('Points') }}</th><th v-if="effortLabel" scope="col" class="n">{{ effortLabel }}</th><th scope="col" class="n">{{ $t('Games') }}</th></tr></thead>
       <TransitionGroup tag="tbody" name="fade">
         <tr v-for="r in rows" :key="r.game_id" :class="[`r${r.rank}`, { mine: r.game_id === myId }]">
-          <td class="rank"><span class="medal" :aria-label="`Rank ${r.rank}`">{{ r.rank }}</span></td>
-          <td><b>{{ r.username }}</b> <code class="gid">{{ r.game_id }}</code><span v-if="r.game_id === myId" class="you">You</span></td>
+          <td class="rank"><span class="medal" :aria-label="$t('Rank {0}', [(r.rank)])">{{ r.rank }}</span></td>
+          <td><b>{{ r.username }}</b> <code class="gid">{{ r.game_id }}</code><span v-if="r.game_id === myId" class="you">{{ $t('You') }}</span></td>
           <td class="n mono pts">{{ r.points }}</td>
           <td v-if="effortLabel" class="n mono">{{ r.effort ?? '—' }}</td>
           <td class="n mono">{{ r.games ?? '—' }}</td>
         </tr>
       </TransitionGroup>
     </table>
-    <p v-if="!rows.length" class="dim empty">No scores yet. Be the first on the board.</p>
+    <p v-if="!rows.length" class="dim empty">{{ $t('No scores yet. Be the first on the board.') }}</p>
   </div>
 </template>
 

@@ -3,6 +3,7 @@
 // A dish is only plated when the server says "served"; a refusal is never animated as a served dish.
 const props = defineProps<{ k: ReturnType<typeof useKitchen>; can3d?: boolean }>()
 const emit = defineEmits<{ mode3d: [] }>()
+const help = useHowTo()
 const k = props.k
 const { order, busy, error } = k
 const { play } = useSfx()
@@ -67,16 +68,16 @@ const crewState = (stage: string) => {
 const crewStatus = (stage: string) => {
   const o = order.value
   if (!o || o.status === 'draft') return undefined
-  if (o.status === stage) return 'Working…'
-  return o.progress?.find((x: any) => x.stage === stage)?.done ? 'Done' : undefined
+  if (o.status === stage) return tr('Working…')
+  return o.progress?.find((x: any) => x.stage === stage)?.done ? tr('Done') : undefined
 }
 const WHO: Record<string, string> = { inspecting: 'Hana', cooking: 'Ray', reviewing: 'Mei', checking: 'Code', judging: 'Kai' }
 const STEP: Record<string, string> = { inspecting: 'Inspection', cooking: 'Recipe', reviewing: 'Nutrition', checking: 'Safety', judging: 'Critic' }
 const steps = computed(() => {
   const o = order.value
   if (!o?.progress) return []
-  const list = o.progress.map((p: any) => ({ key: p.stage, label: STEP[p.stage] || p.stage, who: WHO[p.stage], state: p.active ? 'active' : p.done ? 'done' : 'todo' }))
-  list.push({ key: 'end', label: o.status === 'refused' ? 'Refused' : o.status === 'failed' ? 'Stopped' : 'Served', who: undefined,
+  const list = o.progress.map((p: any) => ({ key: p.stage, label: tr(STEP[p.stage] || p.stage), who: WHO[p.stage] && tr(WHO[p.stage]), state: p.active ? 'active' : p.done ? 'done' : 'todo' }))
+  list.push({ key: 'end', label: tr(o.status === 'refused' ? 'Refused' : o.status === 'failed' ? 'Stopped' : 'Served'), who: undefined,
     state: o.status === 'served' ? 'done' : (o.status === 'refused' || o.status === 'failed') ? 'failed' : 'todo' })
   return list
 })
@@ -84,17 +85,18 @@ const redos = computed(() => Math.max(0, (order.value?.attempt || 1) - 1))
 </script>
 
 <template>
-  <GameEnvironment eyebrow="Cooking show · CrewAI" title="Fridge Wars" subtitle="Hand your leftovers to the crew. The judge needs a 7 out of 10 to serve it.">
+  <GameEnvironment :eyebrow="$t('Cooking show · CrewAI')" :title="$t('Fridge Wars')" :subtitle="$t('Hand your leftovers to the crew. The judge needs a 7 out of 10 to serve it.')">
     <template #actions>
-      <GameButton v-if="can3d" variant="ghost" @click="emit('mode3d')">Enter the 3D restaurant</GameButton>
-      <GameButton to="/games/kitchen/leaderboard" variant="ghost">Leaderboard</GameButton>
+      <GameButton variant="ghost" @click="help.show()">{{ $t('How to play') }}</GameButton>
+      <GameButton variant="ghost" @click="emit('mode3d')">{{ $t('Enter the restaurant') }}</GameButton>
+      <GameButton to="/games/kitchen/leaderboard" variant="ghost">{{ $t('Leaderboard') }}</GameButton>
     </template>
     <template v-if="order && order.status !== 'draft'" #hud>
       <GameHUD :items="[
-        { label: 'Status', icon: '◉', value: LABEL[order.status] || order.status, tone: order.status === 'served' ? 'good' : finished && order.status !== 'served' ? 'bad' : 'accent' },
-        { label: 'Attempt', icon: '↻', value: `${order.attempt}/${order.max_attempts}`, tone: order.attempt >= order.max_attempts ? 'warn' : undefined },
-        { label: 'Pass mark', icon: '★', value: `${order.pass_score}/10` },
-        { label: 'Servings', icon: '🍽', value: order.order?.servings ?? servings },
+        { label: $t('Status'), icon: '◉', value: $t(LABEL[order.status] || order.status), tone: order.status === 'served' ? 'good' : finished && order.status !== 'served' ? 'bad' : 'accent' },
+        { label: $t('Attempt'), icon: '↻', value: `${order.attempt}/${order.max_attempts}`, tone: order.attempt >= order.max_attempts ? 'warn' : undefined },
+        { label: $t('Pass mark'), icon: '★', value: `${order.pass_score}/10` },
+        { label: $t('Servings'), icon: '🍽', value: order.order?.servings ?? servings },
       ]" />
     </template>
 
@@ -103,75 +105,75 @@ const redos = computed(() => Math.max(0, (order.value?.attempt || 1) - 1))
     <div class="studio">
       <!-- Pantry / prep -->
       <form class="prep" @submit.prevent="cook">
-        <GamePanel title="The fridge">
-          <template #actions><span class="meta">{{ items.length }}/12 in tray</span></template>
-          <div class="fridge" role="group" aria-label="Ingredients — tap to add or remove">
+        <GamePanel :title="$t('The fridge')">
+          <template #actions><span class="meta">{{ $t('{0}/12 in tray', [(items.length)]) }}</span></template>
+          <div class="fridge" role="group" :aria-label="$t('Ingredients — tap to add or remove')">
             <IngredientCard v-for="n in pantry" :key="n" :name="n" :selected="items.includes(n)"
                             :disabled="running || (!items.includes(n) && items.length >= 12)" @toggle="toggle(n)" />
           </div>
           <div class="addrow">
-            <label class="sr-only" for="custom">Add your own ingredient</label>
-            <input id="custom" v-model="typed" class="input" maxlength="40" placeholder="Something else? Type it…" list="foods"
+            <label class="sr-only" for="custom">{{ $t('Add your own ingredient') }}</label>
+            <input id="custom" v-model="typed" class="input" maxlength="40" :placeholder="$t('Something else? Type it…')" list="foods"
                    :disabled="items.length >= 12 || running" @keydown.enter.prevent="add">
             <datalist id="foods"><option v-for="s in SUGGEST" :key="s" :value="s" /></datalist>
-            <GameButton :disabled="!typed.trim() || items.length >= 12 || running" :sound="null" @click="add">Add</GameButton>
+            <GameButton :disabled="!typed.trim() || items.length >= 12 || running" :sound="null" @click="add">{{ $t('Add') }}</GameButton>
           </div>
         </GamePanel>
 
-        <section class="counter" aria-label="Prep counter">
-          <h2 class="panel-title">Prep counter · your tray</h2>
+        <section class="counter" :aria-label="$t('Prep counter')">
+          <h2 class="panel-title">{{ $t('Prep counter · your tray') }}</h2>
           <TransitionGroup tag="div" name="fade" class="tray">
             <IngredientCard v-for="(it, i) in items" :key="it" :name="it" removable :disabled="running" @toggle="items.splice(i, 1); play('click')" />
           </TransitionGroup>
-          <p v-if="!items.length" class="dim small empty">Your tray is empty. Pick something from the fridge.</p>
+          <p v-if="!items.length" class="dim small empty">{{ $t('Your tray is empty. Pick something from the fridge.') }}</p>
         </section>
 
-        <GamePanel title="Allergies & servings">
-          <div class="allergy" role="group" aria-label="Allergies">
-            <button type="button" class="toggle" :aria-pressed="!allergies.length" :disabled="running" @click="allergies = []; play('click')">{{ !allergies.length ? '✓ ' : '' }}None</button>
+        <GamePanel :title="$t('Allergies & servings')">
+          <div class="allergy" role="group" :aria-label="$t('Allergies')">
+            <button type="button" class="toggle" :aria-pressed="!allergies.length" :disabled="running" @click="allergies = []; play('click')">{{ $t('{0}None', [(!allergies.length ? '✓ ' : '')]) }}</button>
             <button v-for="a in ALLERGIES" :key="a" type="button" class="toggle" :aria-pressed="allergies.includes(a)" :disabled="running" @click="toggleAllergy(a)">
-              {{ allergies.includes(a) ? '⚠ ' : '' }}{{ a }}
+              {{ allergies.includes(a) ? '⚠ ' : '' }}{{ $t(a) }}
             </button>
           </div>
           <div class="serv">
-            <span id="servl" class="meta">Servings</span>
+            <span id="servl" class="meta">{{ $t('Servings') }}</span>
             <div class="stepper" role="group" aria-labelledby="servl">
-              <button type="button" class="gbtn sm" :disabled="servings <= 1 || running" aria-label="Fewer servings" @click="servings--">−</button>
+              <button type="button" class="gbtn sm" :disabled="servings <= 1 || running" :aria-label="$t('Fewer servings')" @click="servings--">−</button>
               <output class="mono" aria-live="polite">{{ servings }}</output>
-              <button type="button" class="gbtn sm" :disabled="servings >= 4 || running" aria-label="More servings" @click="servings++">+</button>
+              <button type="button" class="gbtn sm" :disabled="servings >= 4 || running" :aria-label="$t('More servings')" @click="servings++">+</button>
             </div>
           </div>
         </GamePanel>
 
         <GameButton type="submit" variant="primary" size="lg" wide :loading="busy || running" :disabled="!items.length || running" :sound="null">
-          {{ running ? 'The crew is cooking…' : '🔥 Send to the kitchen' }}
+          {{ running ? $t('The crew is cooking…') : $t('🔥 Send to the kitchen') }}
         </GameButton>
-        <p class="disclaimer"><span aria-hidden="true">ⓘ</span> A fun simulation, not medical or food-safety advice.</p>
+        <p class="disclaimer"><span aria-hidden="true">ⓘ</span> {{ $t('A fun simulation, not medical or food-safety advice.') }}</p>
       </form>
 
       <!-- Crew + pass -->
       <div class="pass">
-        <GamePanel title="The crew" raised>
+        <GamePanel :title="$t('The crew')" raised>
           <div class="crew">
             <CharacterCard v-for="c in CREW" :id="c.stage" :key="c.stage" :state="crewState(c.stage) as any"
-                           :status="crewStatus(c.stage) || c.job" />
+                           :status="crewStatus(c.stage) || $t(c.job)" />
           </div>
-          <ProgressTracker v-if="steps.length" :steps="steps as any" label="Kitchen progress" class="trk" />
-          <p v-else class="dim small">The crew is waiting for your order.</p>
-          <p v-if="order?.status === 'checking'" class="msg info" role="status"><span aria-hidden="true">🛡</span>The code is checking the recipe against your allergies.</p>
-          <p v-if="order?.order?.rejected?.length" class="msg info small"><span aria-hidden="true">🔍</span>Inspector Hana left out: {{ order.order.rejected.join(', ') }}</p>
+          <ProgressTracker v-if="steps.length" :steps="steps as any" :label="$t('Kitchen progress')" class="trk" />
+          <p v-else class="dim small">{{ $t('The crew is waiting for your order.') }}</p>
+          <p v-if="order?.status === 'checking'" class="msg info" role="status"><span aria-hidden="true">🛡</span>{{ $t('The code is checking the recipe against your allergies.') }}</p>
+          <p v-if="order?.order?.rejected?.length" class="msg info small"><span aria-hidden="true">🔍</span>{{ $t('Inspector Hana left out: {0}', [(order.order.rejected.join(', '))]) }}</p>
         </GamePanel>
 
-        <GamePanel v-if="order?.attempts?.length" title="Critic's notes">
+        <GamePanel v-if="order?.attempts?.length" :title="$t('Critic\'s notes')">
           <ol class="attempts">
             <li v-for="a in order.attempts" :key="a.attempt" :class="{ fail: !a.safe || a.score < order.pass_score }">
-              <span class="meta">Attempt {{ a.attempt }}</span>
+              <span class="meta">{{ $t('Attempt {0}', [(a.attempt)]) }}</span>
               <template v-if="a.safe">
                 <b class="mono">{{ a.score }}/10</b>
-                <span v-if="a.score >= order.pass_score">✓ Passed</span>
-                <span v-else>✕ Below pass mark<span v-if="a.improvement && a.improvement !== 'none'"> — needs better {{ a.improvement }}</span></span>
+                <span v-if="a.score >= order.pass_score">{{ $t('✓ Passed') }}</span>
+                <span v-else>{{ $t('✕ Below pass mark') }}<span v-if="a.improvement && a.improvement !== 'none'"> {{ $t('— needs better {0}', [(a.improvement)]) }}</span></span>
               </template>
-              <span v-else>✕ Refused by the safety check</span>
+              <span v-else>{{ $t('✕ Refused by the safety check') }}</span>
             </li>
           </ol>
         </GamePanel>
@@ -183,33 +185,33 @@ const redos = computed(() => Math.max(0, (order.value?.attempt || 1) - 1))
               <g><ellipse cx="100" cy="60" rx="46" ry="18" fill="#e9b25a" /><circle cx="84" cy="54" r="8" fill="#e5412f" /><circle cx="110" cy="52" r="7" fill="#7ac943" /><circle cx="98" cy="62" r="6" fill="#f2862e" /><circle cx="120" cy="62" r="5" fill="#fbf3e4" /></g>
               <path d="M80 30 q-6 -12 2 -22 M100 28 q-6 -14 2 -24 M120 30 q-6 -12 2 -22" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round" /></svg>
           </div>
-          <p class="eyebrow">Served · attempt {{ order.attempt }}</p>
+          <p class="eyebrow">{{ $t('Served · attempt {0}', [(order.attempt)]) }}</p>
           <h2 id="dishname" class="dname">{{ order.dish.recipe.title }}</h2>
-          <div class="row chips"><span v-for="i in order.dish.recipe.ingredients" :key="i" class="chip">{{ i }}</span></div>
+          <div class="row chips"><span v-for="i in order.dish.recipe.ingredients" :key="i" class="chip">{{ $t(i) }}</span></div>
           <ol class="steps"><li v-for="(s, i) in order.dish.recipe.steps" :key="i">{{ s }}</li></ol>
           <div class="nutri">
-            <span class="meta">Nutrition (estimate)</span>
-            <p>~<b class="mono">{{ order.dish.nutrition.calories_per_serving }}</b> kcal per serving. {{ order.dish.nutrition.tip }}</p>
-            <p v-if="order.dish.nutrition.allergens?.length" class="small dim">Contains: {{ order.dish.nutrition.allergens.join(', ') }}</p>
+            <span class="meta">{{ $t('Nutrition (estimate)') }}</span>
+            <p>~<b class="mono">{{ order.dish.nutrition.calories_per_serving }}</b> {{ $t('kcal per serving. {0}', [(order.dish.nutrition.tip)]) }}</p>
+            <p v-if="order.dish.nutrition.allergens?.length" class="small dim">{{ $t('Contains: {0}', [(order.dish.nutrition.allergens.join(', '))]) }}</p>
           </div>
           <div class="verdict">
             <span class="judge" aria-hidden="true"><CharacterPortrait id="judging" state="happy" /></span>
-            <div><span class="meta">Judge Kai</span><p class="quote">“{{ order.dish.verdict.comment }}”</p></div>
-            <ScoreDisplay :value="order.dish.verdict.score" :max="10" label="Score" size="lg" />
+            <div><span class="meta">{{ $t('Judge Kai') }}</span><p class="quote">“{{ order.dish.verdict.comment }}”</p></div>
+            <ScoreDisplay :value="order.dish.verdict.score" :max="10" :label="$t('Score')" size="lg" />
           </div>
-          <p class="small dim">Redos: {{ redos }}<template v-if="order.set_aside?.length"> · Set aside for your allergies: {{ order.set_aside.join(', ') }}</template></p>
+          <p class="small dim">{{ $t('Redos: {0}', [(redos)]) }}<template v-if="order.set_aside?.length"> {{ $t('· Set aside for your allergies: {0}', [(order.set_aside.join(', '))]) }}</template></p>
         </article>
 
         <div v-else-if="order?.status === 'refused' || order?.status === 'failed'" class="refused panel raised" role="alert">
-          <span class="stamp" aria-hidden="true">{{ order.status === 'refused' ? 'REFUSED' : 'STOPPED' }}</span>
-          <h2>{{ order.status === 'refused' ? 'Dish refused' : 'Kitchen problem' }}</h2>
+          <span class="stamp" aria-hidden="true">{{ order.status === 'refused' ? $t('REFUSED') : $t('STOPPED') }}</span>
+          <h2>{{ order.status === 'refused' ? $t('Dish refused') : $t('Kitchen problem') }}</h2>
           <p>{{ order.reason }}</p>
-          <p class="small dim">Nothing was served. Redos used: {{ redos }}.</p>
+          <p class="small dim">{{ $t('Nothing was served. Redos used: {0}.', [(redos)]) }}</p>
         </div>
 
         <div v-if="finished" class="row">
-          <GameButton variant="primary" @click="again">Cook again</GameButton>
-          <GameButton to="/games/kitchen/leaderboard" variant="ghost">Leaderboard</GameButton>
+          <GameButton variant="primary" @click="again">{{ $t('Cook again') }}</GameButton>
+          <GameButton to="/games/kitchen/leaderboard" variant="ghost">{{ $t('Leaderboard') }}</GameButton>
         </div>
       </div>
     </div>

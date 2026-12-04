@@ -5,9 +5,9 @@ defineProps<{ text: string; index: number; source?: string; fresh?: boolean }>()
 
 <template>
   <article class="ev" :class="{ fresh }">
-    <header class="spread"><span class="tag mono">EXHIBIT {{ String(index).padStart(2, '0') }}</span><span v-if="source" class="src">{{ source }}</span></header>
+    <header class="spread"><span class="tag mono">{{ $t('EXHIBIT {0}', [(String(index).padStart(2, '0'))]) }}</span><span v-if="source" class="src">{{ source }}</span></header>
     <p>{{ text }}</p>
-    <span v-if="fresh" class="new meta">New</span>
+    <span v-if="fresh" class="new meta">{{ $t('New') }}</span>
   </article>
 </template>
 

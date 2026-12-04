@@ -48,7 +48,7 @@ services:
     restart: unless-stopped
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1   # pinned after reading its advisories (SECURITY.md)
     networks: [backend]
     # To read reset emails during development, uncomment (localhost only):
     # ports: ["127.0.0.1:8025:8025"]

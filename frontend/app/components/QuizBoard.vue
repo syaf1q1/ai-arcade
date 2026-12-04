@@ -3,6 +3,7 @@
 // shown when the server sends the round recap (after the round locks).
 const props = defineProps<{ q: ReturnType<typeof useQuiz>; can3d?: boolean }>()
 const emit = defineEmits<{ mode3d: [] }>()
+const help = useHowTo()
 const q = props.q
 const { game, busy, error } = q
 const { me } = useAuth()
@@ -80,10 +81,11 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
 </script>
 
 <template>
-  <GameEnvironment eyebrow="Game show · Google ADK" title="Quiz Showdown">
+  <GameEnvironment :eyebrow="$t('Game show · Google ADK')" :title="$t('Quiz Showdown')">
     <template #actions>
-      <GameButton v-if="can3d" variant="ghost" @click="emit('mode3d')">Enter the 3D studio</GameButton>
-      <GameButton to="/games/quiz/leaderboard" variant="ghost">Leaderboard</GameButton>
+      <GameButton variant="ghost" @click="help.show()">{{ $t('How to play') }}</GameButton>
+      <GameButton variant="ghost" @click="emit('mode3d')">{{ $t('Enter the studio') }}</GameButton>
+      <GameButton to="/games/quiz/leaderboard" variant="ghost">{{ $t('Leaderboard') }}</GameButton>
     </template>
 
     <GameError v-if="error" :message="retryText(error)" class="err" />
@@ -94,32 +96,32 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
         <div class="host-intro">
           <span class="host-big" aria-hidden="true"><CharacterPortrait id="host" :state="busy ? 'talking' : 'idle'" /></span>
           <div>
-            <p class="eyebrow">Live tonight</p>
-            <h2 class="show">Brain Battle <span>LIVE</span></h2>
-            <p class="dim">“Welcome, contestant! Five rounds, thirty seconds a question, and three rivals who never sleep.”</p>
+            <p class="eyebrow">{{ $t('Live tonight') }}</p>
+            <h2 class="show">{{ $t('Brain Battle') }} <span>{{ $t('LIVE') }}</span></h2>
+            <p class="dim">{{ $t('“Welcome, contestant! Five rounds, thirty seconds a question, and three rivals who never sleep.”') }}</p>
             <ul class="rules">
-              <li><b class="mono">5</b> rounds</li><li><b class="mono">30s</b> per question</li><li><b class="mono">+10</b> per right answer</li><li><b class="mono">A–D</b> keys to answer</li>
+              <li><b class="mono">5</b> {{ $t('rounds') }}</li><li><b class="mono">30s</b> {{ $t('per question') }}</li><li><b class="mono">+10</b> {{ $t('per right answer') }}</li><li><b class="mono">A–D</b> {{ $t('keys to answer') }}</li>
             </ul>
           </div>
         </div>
         <fieldset class="topics">
-          <legend class="panel-title">Pick a topic</legend>
+          <legend class="panel-title">{{ $t('Pick a topic') }}</legend>
           <div class="topic-grid">
             <button v-for="t in (topics.length ? topics : [topic])" :key="t" type="button" class="topic" :aria-pressed="topic === t"
                     :disabled="busy" @click="topic = t; play('select')">
-              <span class="tdot" aria-hidden="true" />{{ t }}<span v-if="topic === t" class="sr-only"> (selected)</span>
+              <span class="tdot" aria-hidden="true" />{{ $t(t) }}<span v-if="topic === t" class="sr-only"> {{ $t('(selected)') }}</span>
             </button>
           </div>
         </fieldset>
         <GameButton variant="primary" size="lg" :loading="busy" :sound="null" @click="start">
-          {{ busy ? 'The quizmaster is writing…' : '★ Start the show' }}
+          {{ busy ? $t('The quizmaster is writing…') : $t('★ Start the show') }}
         </GameButton>
       </div>
       <div class="contestants">
-        <h2 class="panel-title">Tonight's rivals</h2>
+        <h2 class="panel-title">{{ $t('Tonight\'s rivals') }}</h2>
         <article v-for="r in RIVALS" :key="r" class="rival panel">
           <CharacterCard :id="r" />
-          <p class="dim small">{{ ({ rookie: 'Fast fingers, faster guesses.', professor: 'Has read everything. Twice.', joker: 'Here for the laughs. Sometimes right.' } as any)[r] }}</p>
+          <p class="dim small">{{ ({ rookie: $t('Fast fingers, faster guesses.'), professor: $t('Has read everything. Twice.'), joker: $t('Here for the laughs. Sometimes right.') } as any)[r] }}</p>
         </article>
       </div>
     </div>
@@ -127,10 +129,10 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
     <!-- Show -->
     <div v-else class="show-floor">
       <div class="topbar">
-        <ol class="rounds" :aria-label="`Round ${game.round} of ${game.rounds}`">
+        <ol class="rounds" :aria-label="$t('Round {0} of {1}', [(game.round), (game.rounds)])">
           <li v-for="n in game.rounds" :key="n" :class="{ done: n < game.round || game.status === 'finished', now: n === game.round && game.status !== 'finished' }" aria-hidden="true">{{ n }}</li>
         </ol>
-        <span class="chip">{{ game.topic }}</span>
+        <span class="chip">{{ $t(game.topic) }}</span>
       </div>
 
       <section class="screen" :class="{ celebrate }" aria-labelledby="qtext">
@@ -138,7 +140,7 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
         <div class="screen-in">
           <div class="host-line">
             <span class="host-face" aria-hidden="true"><CharacterPortrait id="host" :state="game.status === 'answering' ? 'talking' : 'idle'" /></span>
-            <p><span class="meta">Lumi · host</span> {{ game.host }}</p>
+            <p><span class="meta">{{ $t('Lumi · host') }}</span> {{ game.host }}</p>
           </div>
           <div class="qrow">
             <h2 id="qtext" class="question">{{ game.question }}</h2>
@@ -148,27 +150,27 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
         <div class="confetti" aria-hidden="true"><i v-for="n in 24" :key="n" :style="{ '--n': n }" /></div>
       </section>
 
-      <div class="answers" role="group" aria-label="Answers">
+      <div class="answers" role="group" :aria-label="$t('Answers')">
         <button v-for="(o, i) in game.options" :key="i" type="button" class="ans" :class="answerClass(i)" :disabled="!open || busy"
                 :aria-pressed="(game.recap ? game.recap.your_choice : picked) === i" @click="choose(i)">
           <span class="letter mono">{{ LETTERS[i] }}</span>
           <span class="otext">{{ o }}</span>
           <span class="tag">
-            <template v-if="game.recap && game.recap.correct_choice === i">✓ Correct</template>
-            <template v-else-if="game.recap && game.recap.your_choice === i">✕ Your answer</template>
-            <template v-else-if="!game.recap && picked === i && game.answered">Locked in</template>
-            <template v-else-if="!game.recap && picked === i && busy">Sending…</template>
+            <template v-if="game.recap && game.recap.correct_choice === i">{{ $t('✓ Correct') }}</template>
+            <template v-else-if="game.recap && game.recap.your_choice === i">{{ $t('✕ Your answer') }}</template>
+            <template v-else-if="!game.recap && picked === i && game.answered">{{ $t('Locked in') }}</template>
+            <template v-else-if="!game.recap && picked === i && busy">{{ $t('Sending…') }}</template>
           </span>
         </button>
       </div>
 
       <div aria-live="polite" class="status-line">
-        <p v-if="game.answered && !game.recap" class="msg info"><span aria-hidden="true">🔒</span>Answer locked in. Waiting for the round to close…</p>
-        <p v-else-if="open && left === 0" class="msg info"><span aria-hidden="true">⏱</span>Time! The judges are checking the clock…</p>
+        <p v-if="game.answered && !game.recap" class="msg info"><span aria-hidden="true">🔒</span>{{ $t('Answer locked in. Waiting for the round to close…') }}</p>
+        <p v-else-if="open && left === 0" class="msg info"><span aria-hidden="true">⏱</span>{{ $t('Time! The judges are checking the clock…') }}</p>
         <div v-if="game.recap" class="recap" :class="game.recap.you_were_right ? 'good' : 'bad'">
-          <b>{{ game.recap.timed_out ? '⏱ Time ran out — no points this round.' : game.recap.you_were_right ? '★ Correct! +10' : '✕ Not this time.' }}</b>
+          <b>{{ game.recap.timed_out ? $t('⏱ Time ran out — no points this round.') : game.recap.you_were_right ? $t('★ Correct! +10') : $t('✕ Not this time.') }}</b>
           <GameButton v-if="game.status === 'round_over'" variant="primary" :loading="busy" @click="q.next()">
-            {{ busy ? 'Next question coming…' : 'Next round →' }}
+            {{ busy ? $t('Next question coming…') : $t('Next round →') }}
           </GameButton>
         </div>
       </div>
@@ -176,36 +178,36 @@ function again() { resultClosed.value = false; picked.value = null; q.clear() }
       <div class="podiums">
         <div class="pod you" :class="{ lead: ranking[0]?.[0] === 'player' }">
           <span class="avatar" aria-hidden="true">{{ me?.username?.slice(0, 1).toUpperCase() || 'Y' }}</span>
-          <b>You</b>
-          <ScoreDisplay :value="game.scores.player" label="Points" />
-          <small>{{ game.recap ? (game.recap.you_were_right ? 'Right ✓' : game.recap.timed_out ? 'Timed out' : 'Wrong ✗') : game.answered ? 'Locked in' : game.status === 'answering' ? 'Your turn' : '' }}</small>
+          <b>{{ $t('You') }}</b>
+          <ScoreDisplay :value="game.scores.player" :label="$t('Points')" />
+          <small>{{ game.recap ? (game.recap.you_were_right ? $t('Right ✓') : game.recap.timed_out ? $t('Timed out') : $t('Wrong ✗')) : game.answered ? $t('Locked in') : game.status === 'answering' ? $t('Your turn') : '' }}</small>
           <span class="base" aria-hidden="true" />
         </div>
         <div v-for="r in RIVALS" :key="r" class="pod" :class="[r, { lead: ranking[0]?.[0] === r }]">
           <span class="face" aria-hidden="true"><CharacterPortrait :id="r" :state="rivalState(r).state as any" /></span>
           <b>{{ NAMES[r] }}</b>
-          <ScoreDisplay :value="game.scores[r]" label="Points" />
+          <ScoreDisplay :value="game.scores[r]" :label="$t('Points')" />
           <small>{{ rivalState(r).text }}</small>
           <small v-if="rivalState(r).reason" class="why">“{{ rivalState(r).reason }}”</small>
           <span class="base" aria-hidden="true" />
         </div>
       </div>
-      <p class="dim small hint">Keys A–D answer. The server's clock decides (2 s grace).</p>
+      <p class="dim small hint">{{ $t('Keys A–D answer. The server\'s clock decides (2 s grace).') }}</p>
     </div>
 
-    <GameResult :open="game?.status === 'finished' && !resultClosed" :outcome="myPlace === 1 ? 'win' : 'neutral'" eyebrow="Final scores"
-                :title="myPlace === 1 ? 'You win the show!' : `You finished #${myPlace}`" @close="resultClosed = true">
+    <GameResult :open="game?.status === 'finished' && !resultClosed" :outcome="myPlace === 1 ? 'win' : 'neutral'" :eyebrow="$t('Final scores')"
+                :title="myPlace === 1 ? $t('You win the show!') : $t('You finished #{0}', [(myPlace)])" @close="resultClosed = true">
       <ol class="final">
         <li v-for="([name, pts], i) in ranking" :key="name" :class="[`p${i + 1}`, { me: name === 'player' }]">
           <span class="place mono">{{ i + 1 }}</span>
           <span class="fface" aria-hidden="true"><CharacterPortrait v-if="name !== 'player'" :id="name" :state="i === 0 ? 'happy' : 'idle'" /><span v-else class="avatar">{{ me?.username?.slice(0, 1).toUpperCase() || 'Y' }}</span></span>
-          <b>{{ NAMES[name] }}</b><span class="mono">{{ pts }} pts</span>
+          <b>{{ NAMES[name] }}</b><span class="mono">{{ $t('{0} pts', [(pts)]) }}</span>
         </li>
       </ol>
       <template #actions>
-        <GameButton variant="ghost" @click="resultClosed = true">See the board</GameButton>
-        <GameButton to="/games/quiz/leaderboard" variant="secondary">Leaderboard</GameButton>
-        <GameButton variant="primary" @click="again">Play again</GameButton>
+        <GameButton variant="ghost" @click="resultClosed = true">{{ $t('See the board') }}</GameButton>
+        <GameButton to="/games/quiz/leaderboard" variant="secondary">{{ $t('Leaderboard') }}</GameButton>
+        <GameButton variant="primary" @click="again">{{ $t('Play again') }}</GameButton>
       </template>
     </GameResult>
   </GameEnvironment>

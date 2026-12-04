@@ -36,10 +36,15 @@ const brows = computed(() => ({
   think: ['M74 93 Q83 89 91 92', 'M109 89 Q117 85 126 90'],
 }[expr.value]))
 const g = (n: string) => `${uid}-${n}`
+// Midnight Mansion suspects use the drawn portraits (utils/mansionArt.ts) when they load; others keep the SVG.
+const artFailed = ref(false)
+const art = computed(() => artFailed.value ? undefined
+  : mansionArt(CHARACTERS[props.id]?.name, props.state === 'thinking' ? 'idle' : props.state))
 </script>
 
 <template>
-  <svg class="portrait" :class="[`st-${state}`, { framed }]" viewBox="0 0 200 240" role="img" :aria-label="`${c.name}, ${c.title}`">
+  <img v-if="art" :src="art" class="portrait art" :class="[`st-${state}`, { framed }]" :alt="`${c.name}, ${c.title}`" draggable="false" @error="artFailed = true">
+  <svg v-else class="portrait" :class="[`st-${state}`, { framed }]" viewBox="0 0 200 240" role="img" :aria-label="`${c.name}, ${c.title}`">
     <defs>
       <radialGradient :id="g('bg')" cx="50%" cy="38%" r="70%">
         <stop offset="0" :stop-color="shade(c.rim, -0.25)" stop-opacity=".55" />
@@ -153,6 +158,10 @@ const g = (n: string) => `${uid}-${n}`
 
 <style scoped>
 .portrait { width: 100%; height: 100%; overflow: visible; }
+.portrait.art { display: block; object-fit: cover; object-position: 50% 25%; }
+.art.st-idle { animation: breathe 5s ease-in-out infinite; }
+.art.st-happy { animation: bounce .6s var(--ease-back) 2; }
+@media (prefers-reduced-motion: reduce) { .art { animation: none !important; } }
 .head, .body { transform-origin: 100px 170px; transition: transform var(--t-comp) var(--ease); }
 .st-idle .head { animation: breathe 5s ease-in-out infinite; }
 .st-talking .mouth { animation: talk .22s ease-in-out infinite alternate; transform-origin: 100px 132px; }

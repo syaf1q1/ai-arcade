@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The detective's leather notebook. Facts come from the server's view; contradictions, timeline and notes
 // are the player's own and are kept in this browser only. Nothing here judges whether a theory is right.
-const props = defineProps<{ game: any; portraits: Record<string, string> }>()
+const props = defineProps<{ game: any; portraits: Record<string, string>; victim?: string }>()
 const emit = defineEmits<{ close: []; accuse: [] }>()
 const pages = [
   ['overview', 'Overview'], ['victim', 'Victim'], ['suspects', 'Suspects'], ['statements', 'Statements'], ['evidence', 'Evidence'],
@@ -58,10 +58,10 @@ onMounted(() => box.value?.querySelector<HTMLElement>('.tab[aria-selected="true"
 </script>
 
 <template>
-  <section class="nb-wrap" role="dialog" aria-modal="true" aria-label="Detective notebook" @click.self="emit('close')">
+  <section class="nb-wrap" role="dialog" aria-modal="true" :aria-label="$t('Detective notebook')" @click.self="emit('close')">
     <div ref="box" class="book">
-      <nav class="tabs" role="tablist" aria-label="Notebook pages">
-        <button v-for="[id, label] in pages" :key="id" type="button" role="tab" class="tab" :aria-selected="page === id" @click="go(id)">{{ label }}</button>
+      <nav class="tabs" role="tablist" :aria-label="$t('Notebook pages')">
+        <button v-for="[id, label] in pages" :key="id" type="button" role="tab" class="tab" :aria-selected="page === id" @click="go(id)">{{ $t(label) }}</button>
       </nav>
       <div class="spread" :class="turning">
         <article class="pg" role="tabpanel" :aria-label="pages.find((p) => p[0] === page)?.[1]">
@@ -70,112 +70,113 @@ onMounted(() => box.value?.querySelector<HTMLElement>('.tab[aria-selected="true"
             <h2>{{ game.title }}</h2>
             <p class="lead">{{ game.intro }}</p>
             <dl class="facts">
-              <div><dt>Questions used</dt><dd>{{ game.questions_used }} / {{ game.limits.max_questions }}</dd></div>
-              <div><dt>Evidence</dt><dd>{{ game.clues.length }} / 6</dd></div>
-              <div><dt>Objects examined</dt><dd>{{ game.examined?.length || 0 }} / {{ totalObjects }}</dd></div>
-              <div><dt>Rooms fully searched</dt><dd>{{ game.searched.length }} / {{ game.rooms.length }}</dd></div>
+              <div><dt>{{ $t('Questions used') }}</dt><dd>{{ game.questions_used }} / {{ game.limits.max_questions }}</dd></div>
+              <div><dt>{{ $t('Evidence') }}</dt><dd>{{ game.clues.length }} / 6</dd></div>
+              <div><dt>{{ $t('Objects examined') }}</dt><dd>{{ game.examined?.length || 0 }} / {{ totalObjects }}</dd></div>
+              <div><dt>{{ $t('Rooms fully searched') }}</dt><dd>{{ game.searched.length }} / {{ game.rooms.length }}</dd></div>
             </dl>
-            <p class="hand">Name the culprit and the weapon. One accusation only — a wrong one closes the case.</p>
-            <button v-if="game.status === 'playing'" type="button" class="accuse" @click="emit('accuse')">⚖ Make accusation</button>
+            <p class="hand">{{ $t('Name the culprit and the weapon. One accusation only — a wrong one closes the case.') }}</p>
+            <button v-if="game.status === 'playing'" type="button" class="accuse" @click="emit('accuse')">{{ $t('⚖ Make accusation') }}</button>
           </template>
 
           <!-- VICTIM -->
           <template v-else-if="page === 'victim'">
-            <h2>Adrian Vale</h2>
-            <p class="meta">Master clockmaker · found in the gallery</p>
+            <img v-if="victim" :src="victim" alt="" class="victim">
+            <h2>{{ $t('Adrian Vale') }}</h2>
+            <p class="meta">{{ $t('Master clockmaker · found in the gallery') }}</p>
             <p>{{ game.intro }}</p>
-            <p v-if="victimNote" class="hand">My notes: {{ victimNote }}</p>
-            <p v-else class="dim">Examine the body in the gallery to add your own observations.</p>
+            <p v-if="victimNote" class="hand">{{ $t('My notes: {0}', [(victimNote)]) }}</p>
+            <p v-else class="dim">{{ $t('Examine the body in the gallery to add your own observations.') }}</p>
           </template>
 
           <!-- SUSPECTS -->
           <template v-else-if="page === 'suspects'">
-            <h2>The guests</h2>
+            <h2>{{ $t('The guests') }}</h2>
             <ul class="people">
               <li v-for="s in game.suspects" :key="s.id">
                 <img v-if="portraits[s.id]" :src="portraits[s.id]" alt="" class="ph">
-                <div><b>{{ s.name }}</b> <span class="meta">{{ s.role }}</span><p class="alibi">Alibi: “{{ s.alibi }}”</p></div>
+                <div><b>{{ s.name }}</b> <span class="meta">{{ s.role }}</span><p class="alibi">{{ $t('Alibi: “{0}”', [(s.alibi)]) }}</p></div>
               </li>
             </ul>
           </template>
 
           <!-- STATEMENTS -->
           <template v-else-if="page === 'statements'">
-            <h2>Statements</h2>
+            <h2>{{ $t('Statements') }}</h2>
             <div v-for="x in statements" :key="x.s.id" class="stm">
               <h3>{{ x.s.name }}</h3>
-              <p v-if="!x.lines.length" class="dim">Not questioned yet.</p>
+              <p v-if="!x.lines.length" class="dim">{{ $t('Not questioned yet.') }}</p>
               <div v-for="(l, i) in x.lines" :key="i" class="qa"><p v-if="l.q" class="q">“{{ l.q }}”</p><p>{{ l.a }}</p></div>
             </div>
           </template>
 
           <!-- EVIDENCE -->
           <template v-else-if="page === 'evidence'">
-            <h2>Evidence</h2>
-            <p v-if="!game.clues.length" class="dim">Nothing yet. Examine objects around the manor.</p>
+            <h2>{{ $t('Evidence') }}</h2>
+            <p v-if="!game.clues.length" class="dim">{{ $t('Nothing yet. Examine objects around the manor.') }}</p>
             <ol class="ev">
               <li v-for="(c, i) in game.clues" :key="c.id"><span class="num">{{ i + 1 }}</span> {{ c.text }}</li>
             </ol>
-            <p class="dim small">{{ game.clues.length }} of 6 pieces of evidence found.</p>
+            <p class="dim small">{{ $t('{0} of 6 pieces of evidence found.', [(game.clues.length)]) }}</p>
           </template>
 
           <!-- CONTRADICTIONS -->
           <template v-else-if="page === 'contradictions'">
-            <h2>Contradictions</h2>
-            <p class="dim small">Pin a statement against a piece of evidence that does not fit. This is your own reasoning — the notebook does not tell you whether you are right.</p>
+            <h2>{{ $t('Contradictions') }}</h2>
+            <p class="dim small">{{ $t('Pin a statement against a piece of evidence that does not fit. This is your own reasoning — the notebook does not tell you whether you are right.') }}</p>
             <div class="builder">
-              <label>Statement
-                <select v-model="pick.statement"><option value="">Choose a statement…</option><option v-for="o in statementOptions" :key="o.v" :value="o.v">{{ short(o.v) }}</option></select>
+              <label>{{ $t('Statement') }}
+                <select v-model="pick.statement"><option value="">{{ $t('Choose a statement…') }}</option><option v-for="o in statementOptions" :key="o.v" :value="o.v">{{ short(o.v) }}</option></select>
               </label>
-              <label>Evidence
-                <select v-model="pick.clue" :disabled="!game.clues.length"><option value="">Choose evidence…</option><option v-for="(c, i) in game.clues" :key="c.id" :value="`#${i + 1} ${c.text}`">#{{ i + 1 }} {{ short(c.text, 90) }}</option></select>
+              <label>{{ $t('Evidence') }}
+                <select v-model="pick.clue" :disabled="!game.clues.length"><option value="">{{ $t('Choose evidence…') }}</option><option v-for="(c, i) in game.clues" :key="c.id" :value="`#${i + 1} ${c.text}`">#{{ i + 1 }} {{ short(c.text, 90) }}</option></select>
               </label>
-              <label>Why? <input v-model="pick.note" maxlength="200" placeholder="optional"></label>
-              <button type="button" class="pin" :disabled="!pick.statement || !pick.clue" @click="link">Pin it</button>
+              <label>{{ $t('Why?') }} <input v-model="pick.note" maxlength="200" :placeholder="$t('optional')"></label>
+              <button type="button" class="pin" :disabled="!pick.statement || !pick.clue" @click="link">{{ $t('Pin it') }}</button>
             </div>
             <ul class="links">
               <li v-for="(l, i) in mine.links" :key="i">
-                <p><b>Said:</b> {{ l.statement }}</p><p><b>But:</b> {{ l.clue }}</p><p v-if="l.note" class="hand">{{ l.note }}</p>
-                <button type="button" class="rm" :aria-label="`Remove contradiction ${i + 1}`" @click="mine.links.splice(i, 1)">✕</button>
+                <p><b>{{ $t('Said:') }}</b> {{ l.statement }}</p><p><b>{{ $t('But:') }}</b> {{ l.clue }}</p><p v-if="l.note" class="hand">{{ l.note }}</p>
+                <button type="button" class="rm" :aria-label="$t('Remove contradiction {0}', [(i + 1)])" @click="mine.links.splice(i, 1)">✕</button>
               </li>
             </ul>
           </template>
 
           <!-- DOCUMENTS -->
           <template v-else-if="page === 'documents'">
-            <h2>Documents &amp; observations</h2>
-            <h3>Case files consulted</h3>
-            <p v-if="!files.length" class="dim">None yet. The police case files are on a table in the library.</p>
+            <h2>{{ $t('Documents & observations') }}</h2>
+            <h3>{{ $t('Case files consulted') }}</h3>
+            <p v-if="!files.length" class="dim">{{ $t('None yet. The police case files are on a table in the library.') }}</p>
             <div v-for="(f, i) in files" :key="i" class="qa"><p class="q">“{{ f.q }}”</p><p>{{ f.a }}</p></div>
-            <h3>Things I examined</h3>
-            <p v-if="!notesFound.length" class="dim">Nothing noted yet.</p>
+            <h3>{{ $t('Things I examined') }}</h3>
+            <p v-if="!notesFound.length" class="dim">{{ $t('Nothing noted yet.') }}</p>
             <div v-for="(n, i) in notesFound" :key="i" class="qa"><p class="q">{{ objectName(n.object) }}</p><p>{{ n.text }}</p></div>
           </template>
 
           <!-- TIMELINE -->
           <template v-else-if="page === 'timeline'">
-            <h2>Timeline</h2>
-            <p class="dim small">Build the night as you understand it. Only you see this.</p>
+            <h2>{{ $t('Timeline') }}</h2>
+            <p class="dim small">{{ $t('Build the night as you understand it. Only you see this.') }}</p>
             <form class="tlf" @submit.prevent="addTime">
-              <input v-model="tl.time" maxlength="12" placeholder="time" aria-label="Time">
-              <input v-model="tl.text" maxlength="160" placeholder="what happened" aria-label="Event">
-              <button type="submit" class="pin" :disabled="!tl.text.trim()">Add</button>
+              <input v-model="tl.time" maxlength="12" :placeholder="$t('time')" :aria-label="$t('Time')">
+              <input v-model="tl.text" maxlength="160" :placeholder="$t('what happened')" :aria-label="$t('Event')">
+              <button type="submit" class="pin" :disabled="!tl.text.trim()">{{ $t('Add') }}</button>
             </form>
             <ol class="tl">
               <li v-for="(e, i) in mine.timeline" :key="i"><span class="t">{{ e.time || '—' }}</span> {{ e.text }}
-                <button type="button" class="rm" :aria-label="`Remove event ${i + 1}`" @click="mine.timeline.splice(i, 1)">✕</button></li>
+                <button type="button" class="rm" :aria-label="$t('Remove event {0}', [(i + 1)])" @click="mine.timeline.splice(i, 1)">✕</button></li>
             </ol>
           </template>
 
           <!-- NOTES -->
           <template v-else>
-            <h2>Personal notes</h2>
-            <label class="sr-only" for="nb-notes">Personal notes</label>
-            <textarea id="nb-notes" v-model="mine.notes" class="ta" maxlength="4000" placeholder="Theories, hunches, things to ask…" />
+            <h2>{{ $t('Personal notes') }}</h2>
+            <label class="sr-only" for="nb-notes">{{ $t('Personal notes') }}</label>
+            <textarea id="nb-notes" v-model="mine.notes" class="ta" maxlength="4000" :placeholder="$t('Theories, hunches, things to ask…')" />
           </template>
         </article>
       </div>
-      <button type="button" class="close" @click="emit('close')">Close notebook <kbd>Esc</kbd></button>
+      <button type="button" class="close" @click="emit('close')">{{ $t('Close notebook') }} <kbd>{{ $t('Esc') }}</kbd></button>
     </div>
   </section>
 </template>
@@ -208,6 +209,7 @@ p { margin: 0 0 4px; }
 .accuse { margin-top: 12px; font: 600 var(--fs-small) var(--font-ui); color: #fff; background: #641f2a; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; min-height: 44px; }
 .people { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .people li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.5; }
+.victim { float: right; width: 110px; height: 110px; margin: 0 0 8px 12px; border-radius: 8px; background: #2b1d3a; border: 3px solid #fff; box-shadow: 0 2px 6px #0005; transform: rotate(2deg); }
 .ph { width: 64px; height: 74px; object-fit: cover; border-radius: 4px; border: 3px solid #fff; box-shadow: 0 2px 6px #0005; transform: rotate(-2deg); flex: none; }
 .alibi { font-style: italic; }
 .stm { margin-bottom: 6px; }

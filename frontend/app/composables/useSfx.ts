@@ -1,6 +1,9 @@
-// Original game sounds, synthesised with the Web Audio API (no audio files, nothing to license).
+// Original game sounds, synthesised with the Web Audio API. Background music for the lobby and the classic boards
+// is the recorded loop for that world (utils/musicLoop.ts, public/audio/music/).
 // Muted by default; nothing plays until the player enables sound. Every event is also shown on screen,
 // so sound is never needed to understand the game.
+import { loopMusic } from '~/utils/musicLoop'
+
 type Cue =
   | 'click' | 'hover' | 'evidence' | 'step' | 'tick' | 'tickUrgent' | 'correct' | 'wrong'
   | 'victory' | 'failure' | 'reveal' | 'select' | 'error'
@@ -10,6 +13,11 @@ type Ambient = 'mystery' | 'kitchen' | 'quiz' | 'lobby' | null
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let ambient: { stop: () => void; name: Ambient } | null = null
+// The world the layout asks for, and how many game screens have taken the music over. A 2D/3D game plays its
+// own track (and its own background sounds) through its engine, so the layout's copy must stay silent there;
+// otherwise the same track plays twice, slightly out of step.
+let requested: Ambient = null
+let claims = 0
 
 function audio() {
   if (!import.meta.client) return null
@@ -75,40 +83,12 @@ const CUES: Record<Cue, () => void> = {
   error: () => { tone(300, 0, 0.1, 'square', 0.06); tone(240, 0.1, 0.16, 'square', 0.06) },
 }
 
-/** Soft generated loops: a low drone with slow movement, quiet enough to sit under the game. */
+/** The world's recorded music loop, fading in under the game. */
 function startAmbient(name: Exclude<Ambient, null>) {
   const a = audio()
   if (!a || !master) return null
-  const out = a.createGain()
-  out.gain.value = 0
-  out.gain.linearRampToValueAtTime(0.06, a.currentTime + 2)
-  out.connect(master)
-  const notes = { mystery: [55, 82.4, 110], kitchen: [98, 146.8, 196], quiz: [73.4, 110, 146.8], lobby: [65.4, 98, 130.8] }[name]
-  const oscs = notes.map((f, i) => {
-    const o = a.createOscillator()
-    o.type = i === 0 ? 'sine' : 'triangle'
-    o.frequency.value = f
-    const lfo = a.createOscillator()
-    const lg = a.createGain()
-    lfo.frequency.value = 0.07 + i * 0.05
-    lg.gain.value = f * 0.01
-    lfo.connect(lg).connect(o.frequency)
-    const g = a.createGain()
-    g.gain.value = 0.33 / (i + 1)
-    o.connect(g).connect(out)
-    o.start(); lfo.start()
-    return [o, lfo]
-  }).flat()
-  return {
-    name,
-    stop: () => {
-      const t = a.currentTime
-      out.gain.cancelScheduledValues(t)
-      out.gain.setValueAtTime(out.gain.value, t)
-      out.gain.linearRampToValueAtTime(0, t + 0.8)
-      setTimeout(() => oscs.forEach((o) => { try { o.stop() } catch { /* already */ } }), 900)
-    },
-  }
+  const loop = loopMusic(a, master, name)
+  return { name, stop: () => loop.stop() }
 }
 
 export function useSfx() {
@@ -117,13 +97,21 @@ export function useSfx() {
     if (!settings.value.sound || !import.meta.client) return
     try { CUES[cue]() } catch { /* audio is optional */ }
   }
-  function music(name: Ambient) {
+  function apply() {
     if (!import.meta.client) return
-    const want = settings.value.sound && settings.value.music ? name : null
+    const want = claims === 0 && settings.value.sound && settings.value.music ? requested : null
     if (ambient?.name === want) return
     ambient?.stop()
     ambient = null
     if (want && !document.hidden) ambient = startAmbient(want)
   }
-  return { play, music }
+  /** The layout's background music for a world (null = silence). */
+  function music(name: Ambient) { requested = name; apply() }
+  /** A game screen takes the music over while it is open; call the returned function when it closes. */
+  function claimMusic() {
+    claims++; apply()
+    let done = false
+    return () => { if (done) return; done = true; claims = Math.max(0, claims - 1); apply() }
+  }
+  return { play, music, claimMusic }
 }

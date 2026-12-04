@@ -17,10 +17,10 @@ const spec = computed(() => CHARACTERS[props.id])
     <span class="frame"><CharacterPortrait :id="id" :state="state" /></span>
     <span class="info">
       <b class="nm">{{ name || spec?.name }}</b>
-      <small class="tt">{{ title || spec?.title }}</small>
+      <small class="tt">{{ $t(title || spec?.title || '') }}</small>
       <small v-if="status" class="status"><span class="pip" aria-hidden="true" />{{ status }}</small>
     </span>
-    <span v-if="selected" class="sel meta" aria-hidden="true">Selected</span>
+    <span v-if="selected" class="sel meta" aria-hidden="true">{{ $t('Selected') }}</span>
   </component>
 </template>
 

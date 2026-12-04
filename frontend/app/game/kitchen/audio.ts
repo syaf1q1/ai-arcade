@@ -1,6 +1,8 @@
-// Fridge Wars soundscape, synthesised with Web Audio (no audio files to license). Three buses: music,
+// Fridge Wars soundscape in Web Audio. Three buses: music (the recorded loop public/audio/music/fridge_wars_bgm.ogg),
 // ambience (restaurant murmur, kitchen hum) and effects. Silent until the player turns sound on; every
 // cue also has an on-screen equivalent, so nothing depends on hearing it.
+import { loopMusic, type MusicLoop } from '~/utils/musicLoop'
+
 export interface Volumes { music: number; ambience: number; sfx: number }
 export type Cue = 'drop' | 'lift' | 'step' | 'plate' | 'sizzle' | 'chop' | 'scan' | 'whoosh' | 'bowl' | 'boil'
   | 'suspense' | 'reveal' | 'victory' | 'fail' | 'bell' | 'click' | 'error'
@@ -15,6 +17,7 @@ export class KitchenAudio {
   private nodes: AudioScheduledSourceNode[] = []
   private enabled = false
   private musicOn = true
+  private track: MusicLoop | null = null
   private vols: Volumes = { music: 0.4, ambience: 0.6, sfx: 0.8 }
 
   private ensure() {
@@ -76,19 +79,9 @@ export class KitchenAudio {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
     o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.05)
   }
-  /** A light, bouncy original loop (major-key plucks over a walking bass). */
+  /** The Fridge Wars theme, looped on the music bus. */
   private music() {
-    const c = this.ctx!
-    const bars = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]]
-    let i = 0
-    const play = () => {
-      if (!this.enabled || !this.musicOn) return
-      const chord = bars[i % bars.length]!
-      for (let n = 0; n < 8; n++) this.tone(this.bus.music, chord[n % 3]! * (n % 4 === 3 ? 2 : 1), 0.22, 0.035, 'triangle', n * 0.25)
-      this.tone(this.bus.music, chord[0]! / 2, 0.9, 0.05, 'sine', 0); this.tone(this.bus.music, chord[1]! / 2, 0.9, 0.04, 'sine', 1)
-      i++
-    }
-    this.timers.push(window.setInterval(play, 2000))
+    this.track = loopMusic(this.ctx!, this.bus.music, 'kitchen', { gain: 1.2, on: this.musicOn })
   }
 
   setEnabled(on: boolean) {
@@ -96,7 +89,7 @@ export class KitchenAudio {
     if (on) this.ensure()
     if (this.ctx) on ? this.ctx.resume() : this.ctx.suspend()
   }
-  setMusic(on: boolean) { this.musicOn = on }
+  setMusic(on: boolean) { this.musicOn = on; this.track?.setOn(on) }
   setVolumes(v: Volumes) {
     this.vols = { ...v }
     if (!this.ctx) return

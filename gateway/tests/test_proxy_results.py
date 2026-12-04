@@ -17,7 +17,7 @@ def test_allowlist():
 def test_forward_strips_private_fields_and_records_once(client, monkeypatch):
     calls = []
 
-    async def fake_forward(game, path, method, player, body, request_id="", run_id=""):
+    async def fake_forward(game, path, method, player, body, request_id="", run_id="", lang="en"):
         calls.append((game, path, player))
         return 200, {"id": "case123456", "status": "won", "_final": {"outcome": "won", "points": 1, "effort": 4},
                      "_usage": {"input_tokens": 10, "output_tokens": 5}}
@@ -43,7 +43,7 @@ def test_no_public_score_route(client):
 def test_client_cannot_choose_player(client, monkeypatch):
     seen = {}
 
-    async def fake_forward(game, path, method, player, body, request_id="", run_id=""):
+    async def fake_forward(game, path, method, player, body, request_id="", run_id="", lang="en"):
         seen["player"] = player
         return 200, {"id": "x"}
 
@@ -85,3 +85,19 @@ def test_ranking_rules_and_delete_removes_from_boards(client):
     client.post("/api/auth/login", json={"email": a["email"], "password": PASSWORD})
     top = client.get("/api/leaderboard/mystery").json()["top"]
     assert all(t["game_id"] != b["game_id"] for t in top)
+
+
+def test_language_is_forwarded(client, monkeypatch):
+    seen = []
+
+    async def fake_forward(game, path, method, player, body, request_id="", run_id="", lang="en"):
+        seen.append(lang)
+        return 200, {"id": "case123456", "status": "playing"}
+
+    monkeypatch.setattr(proxy, "forward", fake_forward)
+    new_user(client)
+    client.get("/api/games/mystery/games/case123456", headers={"x-arcade-lang": "ms"})
+    client.get("/api/games/mystery/games/case123456", headers={"x-arcade-lang": "fr; drop"})
+    client.get("/api/games/mystery/games/case123456")
+    assert seen == ["ms", "en", "en"]  # only en/ms ever reach a game
+    assert proxy._headers("AA-1", lang="ms")["x-lang"] == "ms"

@@ -1,47 +1,57 @@
 <script setup lang="ts">
 // Pause menu and settings: graphics, mouse, audio buses, subtitles, intro, classic view.
-const emit = defineEmits<{ resume: []; classic: [] }>()
+// While walking, the mouse is captured by the 3D view, so the HUD buttons cannot be clicked; Esc opens this menu,
+// which therefore also offers the notebook, the map and the accusation.
+defineProps<{ canAccuse: boolean }>()
+const emit = defineEmits<{ resume: []; classic: []; open: ['notebook' | 'map' | 'deduce'] }>()
 const ms = useMansionSettings()
 const { settings } = useSettings()
 const btn = ref<HTMLButtonElement | null>(null)
+const help = useHowTo()
 onMounted(() => btn.value?.focus())
 </script>
 
 <template>
   <section class="pause" role="dialog" aria-modal="true" aria-labelledby="pause-h">
     <div class="sheet">
-      <h2 id="pause-h">Paused</h2>
-      <button ref="btn" type="button" class="btn" @click="emit('resume')">Resume investigation</button>
+      <h2 id="pause-h">{{ $t('Paused') }}</h2>
+      <button ref="btn" type="button" class="btn" @click="emit('resume')">{{ $t('Resume investigation') }}</button>
+      <div class="row">
+        <button type="button" class="btn ghost" @click="help.show()">{{ $t('How to play') }}</button>
+        <button type="button" class="btn ghost" @click="emit('open', 'notebook')">{{ $t('Notebook') }}</button>
+        <button type="button" class="btn ghost" @click="emit('open', 'map')">{{ $t('Map') }}</button>
+        <button v-if="canAccuse" type="button" class="btn accuse" @click="emit('open', 'deduce')">{{ $t('⚖ Make accusation') }}</button>
+      </div>
 
-      <fieldset><legend>Graphics</legend>
-        <div class="seg" role="radiogroup" aria-label="Graphics quality">
+      <fieldset><legend>{{ $t('Graphics') }}</legend>
+        <div class="seg" role="radiogroup" :aria-label="$t('Graphics quality')">
           <button v-for="q in (['low', 'medium', 'high'] as const)" :key="q" type="button" role="radio" :aria-checked="ms.quality === q" @click="ms.quality = q">{{ q }}</button>
         </div>
-        <p class="dim">Low: no shadows, lower resolution. High: sharper shadows and floating dust.</p>
+        <p class="dim">{{ $t('Low: no shadows, lower resolution. High: sharper shadows and floating dust.') }}</p>
       </fieldset>
 
-      <fieldset><legend>Controls</legend>
-        <label class="rng">Mouse sensitivity <input v-model.number="ms.sensitivity" type="range" min="0.3" max="2.5" step="0.1"><output>{{ ms.sensitivity.toFixed(1) }}</output></label>
-        <label class="chk"><input v-model="ms.invertY" type="checkbox"> Invert vertical look</label>
-        <p class="dim">WASD / arrows move · Shift runs · mouse or drag looks · E interact · F inspect · Tab or N notebook · M map · Esc pause</p>
+      <fieldset><legend>{{ $t('Controls') }}</legend>
+        <label class="rng">{{ $t('Mouse sensitivity') }} <input v-model.number="ms.sensitivity" type="range" min="0.3" max="2.5" step="0.1"><output>{{ ms.sensitivity.toFixed(1) }}</output></label>
+        <label class="chk"><input v-model="ms.invertY" type="checkbox"> {{ $t('Invert vertical look') }}</label>
+        <p class="dim">{{ $t('WASD / arrows move · Shift runs · mouse or drag looks · E interact · F inspect · Tab or N notebook · M map · Esc pause') }}</p>
       </fieldset>
 
-      <fieldset><legend>Sound</legend>
-        <label class="chk"><input v-model="settings.sound" type="checkbox"> Sound on</label>
-        <label class="chk"><input v-model="settings.music" type="checkbox" :disabled="!settings.sound"> Music</label>
-        <label class="rng">Music <input v-model.number="ms.music" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
-        <label class="rng">Ambience <input v-model.number="ms.ambience" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
-        <label class="rng">Effects <input v-model.number="ms.sfx" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+      <fieldset><legend>{{ $t('Sound') }}</legend>
+        <label class="chk"><input v-model="settings.sound" type="checkbox"> {{ $t('Sound on') }}</label>
+        <label class="chk"><input v-model="settings.music" type="checkbox" :disabled="!settings.sound"> {{ $t('Music') }}</label>
+        <label class="rng">{{ $t('Music') }} <input v-model.number="ms.music" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+        <label class="rng">{{ $t('Ambience') }} <input v-model.number="ms.ambience" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+        <label class="rng">{{ $t('Effects') }} <input v-model.number="ms.sfx" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
       </fieldset>
 
-      <fieldset><legend>Story</legend>
-        <label class="chk"><input v-model="ms.subtitles" type="checkbox"> Subtitles</label>
-        <label class="chk"><input v-model="ms.intro" type="checkbox"> Play the opening cinematic on new cases</label>
+      <fieldset><legend>{{ $t('Story') }}</legend>
+        <label class="chk"><input v-model="ms.subtitles" type="checkbox"> {{ $t('Subtitles') }}</label>
+        <label class="chk"><input v-model="ms.intro" type="checkbox"> {{ $t('Play the opening cinematic on new cases') }}</label>
       </fieldset>
 
       <div class="row">
-        <button type="button" class="btn ghost" @click="emit('classic')">Switch to classic board</button>
-        <NuxtLink to="/" class="btn ghost">Leave the manor</NuxtLink>
+        <button type="button" class="btn ghost" @click="emit('classic')">{{ $t('Switch to classic board') }}</button>
+        <NuxtLink to="/" class="btn ghost">{{ $t('Leave the manor') }}</NuxtLink>
       </div>
     </div>
   </section>
@@ -64,4 +74,5 @@ legend { font: 600 11px var(--font-mono); letter-spacing: .16em; text-transform:
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { font: 600 var(--fs-small) var(--font-ui); color: #1a0f05; background: var(--m-candle); border: 0; border-radius: 8px; padding: 0 16px; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn.ghost { color: var(--m-paper); background: transparent; border: 1px solid rgb(198 161 91 / .5); }
+.btn.accuse { color: #fff; background: linear-gradient(180deg, #7a2633, var(--m-wine)); border: 1px solid #a8434f; }
 </style>

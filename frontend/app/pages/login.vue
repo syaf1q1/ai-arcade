@@ -14,8 +14,8 @@ watch(tab, () => { error.value = ''; notice.value = '' })
 
 const pwHint = computed(() => {
   if (tab.value !== 'register' || !form.password) return ''
-  if (form.password.length < 10) return 'At least 10 characters — a short phrase works well.'
-  if (form.again && form.again !== form.password) return 'The two passwords do not match.'
+  if (form.password.length < 10) return tr('At least 10 characters — a short phrase works well.')
+  if (form.again && form.again !== form.password) return tr('The two passwords do not match.')
   return ''
 })
 
@@ -29,7 +29,7 @@ async function submit() {
     else if (tab.value === 'register') await register(form.email, form.username, form.password, form.again)
     else {
       const r = await api<any>('/api/auth/forgot', { method: 'POST', body: { email: form.email } })
-      notice.value = r.message + (r.email_enabled ? '' : ' (Password-reset email is switched off on this computer.)')
+      notice.value = tr(r.message) + (r.email_enabled ? '' : tr(' (Password-reset email is switched off on this computer.)'))
       return
     }
     form.password = form.again = ''
@@ -52,25 +52,25 @@ async function submit() {
       <div class="mini"><SceneArt kind="stage" /></div>
     </div>
     <div class="panel raised card">
-      <p class="eyebrow">AI Arcade · After Hours</p>
-      <h1>{{ tab === 'forgot' ? 'Reset your password' : 'Welcome to the arcade' }}</h1>
-      <p class="dim">Three AI games. One sign-in.</p>
-      <div v-if="tab !== 'forgot'" class="seg" role="tablist" aria-label="Account">
-        <button role="tab" type="button" :aria-selected="tab === 'login'" @click="tab = 'login'">Sign in</button>
-        <button role="tab" type="button" :aria-selected="tab === 'register'" @click="tab = 'register'">Create account</button>
+      <p class="eyebrow">{{ $t('AI Arcade · After Hours') }}</p>
+      <h1>{{ tab === 'forgot' ? $t('Reset your password') : $t('Welcome to the arcade') }}</h1>
+      <p class="dim">{{ $t('Three AI games. One sign-in.') }}</p>
+      <div v-if="tab !== 'forgot'" class="seg" role="tablist" :aria-label="$t('Account')">
+        <button role="tab" type="button" :aria-selected="tab === 'login'" @click="tab = 'login'">{{ $t('Sign in') }}</button>
+        <button role="tab" type="button" :aria-selected="tab === 'register'" @click="tab = 'register'">{{ $t('Create account') }}</button>
       </div>
       <form class="stack frm" @submit.prevent="submit">
-        <label class="field">Email <input v-model="form.email" type="email" autocomplete="email" required maxlength="254"></label>
-        <label v-if="tab === 'register'" class="field">Username
+        <label class="field">{{ $t('Email') }} <input v-model="form.email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label v-if="tab === 'register'" class="field">{{ $t('Username') }}
           <input v-model="form.username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" maxlength="20"
-                 title="3-20 letters, numbers or underscores">
+                 :title="$t('3-20 letters, numbers or underscores')">
         </label>
         <template v-if="tab !== 'forgot'">
-          <label class="field">Password
+          <label class="field">{{ $t('Password') }}
             <input v-model="form.password" type="password" :autocomplete="tab === 'login' ? 'current-password' : 'new-password'"
                    required maxlength="256" :minlength="tab === 'register' ? 10 : 1">
           </label>
-          <label v-if="tab === 'register'" class="field">Password again
+          <label v-if="tab === 'register'" class="field">{{ $t('Password again') }}
             <input v-model="form.again" type="password" autocomplete="new-password" required maxlength="256">
           </label>
         </template>
@@ -78,12 +78,12 @@ async function submit() {
         <GameError v-if="error" :message="error" />
         <p v-if="notice" class="msg ok" role="status"><span aria-hidden="true">✓</span>{{ notice }}</p>
         <GameButton type="submit" variant="primary" size="lg" wide :loading="busy" :sound="null">
-          {{ busy ? 'Please wait…' : tab === 'login' ? 'Enter the arcade' : tab === 'register' ? 'Create account' : 'Send reset link' }}
+          {{ busy ? $t('Please wait…') : tab === 'login' ? $t('Enter the arcade') : tab === 'register' ? $t('Create account') : $t('Send reset link') }}
         </GameButton>
       </form>
-      <button v-if="tab === 'login' && resetEmail" type="button" class="link" @click="tab = 'forgot'">Forgot your password?</button>
-      <p v-else-if="tab === 'login'" class="muted small foot">Password reset is off (no email is set up on this computer).</p>
-      <button v-else-if="tab === 'forgot'" type="button" class="link" @click="tab = 'login'">← Back to sign in</button>
+      <button v-if="tab === 'login' && resetEmail" type="button" class="link" @click="tab = 'forgot'">{{ $t('Forgot your password?') }}</button>
+      <p v-else-if="tab === 'login'" class="muted small foot">{{ $t('Password reset is off (no email is set up on this computer).') }}</p>
+      <button v-else-if="tab === 'forgot'" type="button" class="link" @click="tab = 'login'">{{ $t('← Back to sign in') }}</button>
     </div>
   </section>
 </template>

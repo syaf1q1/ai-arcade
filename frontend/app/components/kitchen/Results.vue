@@ -16,37 +16,37 @@ onMounted(() => root.value?.querySelector<HTMLButtonElement>('.row button')?.foc
 <template>
   <section ref="root" class="results" :class="o.status" role="dialog" aria-modal="true" aria-labelledby="res-h">
     <div class="card">
-      <p class="tag">{{ served ? 'Order complete' : 'Order closed' }}</p>
-      <h2 id="res-h">{{ served ? o.dish?.recipe?.title : STATUS[o.status] || o.status }}</h2>
-      <div class="score" :aria-label="score !== undefined ? `Score ${score} out of 10` : 'No score'">
+      <p class="tag">{{ served ? $t('Order complete') : $t('Order closed') }}</p>
+      <h2 id="res-h">{{ served ? o.dish?.recipe?.title : $t(STATUS[o.status] || o.status) }}</h2>
+      <div class="score" :aria-label="score !== undefined ? $t('Score {0} out of 10', [(score)]) : $t('No score')">
         <b>{{ score ?? '—' }}</b><span>/10</span>
       </div>
-      <p v-if="served && o.dish?.verdict?.comment" class="quote">“{{ o.dish.verdict.comment }}” <span class="who">— Judge Kai</span></p>
+      <p v-if="served && o.dish?.verdict?.comment" class="quote">“{{ o.dish.verdict.comment }}” <span class="who">{{ $t('— Judge Kai') }}</span></p>
       <p v-else-if="!served" class="why">{{ o.reason }}</p>
 
       <dl class="facts">
-        <div><dt>Status</dt><dd :class="o.status">{{ STATUS[o.status] || o.status }}</dd></div>
-        <div><dt>Attempts</dt><dd>{{ o.attempt || 0 }} / {{ o.max_attempts }}</dd></div>
-        <div><dt>Redos</dt><dd>{{ redos }} / {{ (o.max_attempts || 3) - 1 }}</dd></div>
-        <div v-if="served"><dt>Nutrition</dt><dd>{{ o.dish?.nutrition?.calories_per_serving }} kcal / serving</dd></div>
-        <div v-else-if="lastTry?.safe && lastTry?.score"><dt>Last score</dt><dd>{{ lastTry.score }}/10 (pass mark {{ o.pass_score }})</dd></div>
+        <div><dt>{{ $t('Status') }}</dt><dd :class="o.status">{{ $t(STATUS[o.status] || o.status) }}</dd></div>
+        <div><dt>{{ $t('Attempts') }}</dt><dd>{{ o.attempt || 0 }} / {{ o.max_attempts }}</dd></div>
+        <div><dt>{{ $t('Redos') }}</dt><dd>{{ redos }} / {{ (o.max_attempts || 3) - 1 }}</dd></div>
+        <div v-if="served"><dt>{{ $t('Nutrition') }}</dt><dd>{{ $t('{0} kcal / serving', [(o.dish?.nutrition?.calories_per_serving)]) }}</dd></div>
+        <div v-else-if="lastTry?.safe && lastTry?.score"><dt>{{ $t('Last score') }}</dt><dd>{{ $t('{0}/10 (pass mark {1})', [(lastTry.score), (o.pass_score)]) }}</dd></div>
       </dl>
 
       <ol v-if="o.attempts?.length" class="tries">
         <li v-for="a in o.attempts" :key="a.attempt" :class="{ bad: !a.safe || a.score < o.pass_score }">
-          Attempt {{ a.attempt }} ·
-          <template v-if="a.safe">{{ a.score }}/10 {{ a.score >= o.pass_score ? '✓' : `✕ below ${o.pass_score}` }}<span v-if="a.improvement && a.improvement !== 'none' && a.score < o.pass_score"> — needs better {{ a.improvement }}</span></template>
-          <template v-else>✕ stopped by the safety check</template>
+          {{ $t('Attempt {0} ·', [(a.attempt)]) }}
+          <template v-if="a.safe">{{ a.score }}/10 {{ a.score >= o.pass_score ? '✓' : $t('✕ below {0}', [(o.pass_score)]) }}<span v-if="a.improvement && a.improvement !== 'none' && a.score < o.pass_score"> {{ $t('— needs better {0}', [(a.improvement)]) }}</span></template>
+          <template v-else>{{ $t('✕ stopped by the safety check') }}</template>
         </li>
       </ol>
 
       <div class="row">
-        <button v-if="served" type="button" class="btn ghost" @click="emit('recipe')">View recipe</button>
-        <button type="button" class="btn" @click="emit('again')">Play again</button>
-        <NuxtLink to="/games/kitchen/leaderboard" class="btn ghost">Leaderboard</NuxtLink>
-        <NuxtLink to="/" class="btn ghost">Return to arcade</NuxtLink>
+        <button v-if="served" type="button" class="btn ghost" @click="emit('recipe')">{{ $t('View recipe') }}</button>
+        <button type="button" class="btn" @click="emit('again')">{{ $t('Play again') }}</button>
+        <NuxtLink to="/games/kitchen/leaderboard" class="btn ghost">{{ $t('Leaderboard') }}</NuxtLink>
+        <NuxtLink to="/" class="btn ghost">{{ $t('Return to arcade') }}</NuxtLink>
       </div>
-      <p class="dim"><span aria-hidden="true">ⓘ</span> A fun simulation, not medical or food-safety advice.</p>
+      <p class="dim"><span aria-hidden="true">ⓘ</span> {{ $t('A fun simulation, not medical or food-safety advice.') }}</p>
     </div>
   </section>
 </template>

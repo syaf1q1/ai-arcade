@@ -10,33 +10,33 @@ const n = computed(() => props.dish?.nutrition || {})
 <template>
   <article class="recipe" aria-labelledby="rc-h">
     <header>
-      <p class="tag">Signature dish · recipe card</p>
+      <p class="tag">{{ $t('Signature dish · recipe card') }}</p>
       <h2 id="rc-h">{{ r.title }}</h2>
-      <button type="button" class="x" aria-label="Close the recipe card" @click="emit('close')">✕</button>
+      <button type="button" class="x" :aria-label="$t('Close the recipe card')" @click="emit('close')">✕</button>
     </header>
     <div class="body">
       <section>
-        <h3>Ingredients <span class="meta">· serves {{ servings }}</span></h3>
+        <h3>{{ $t('Ingredients') }} <span class="meta">{{ $t('· serves {0}', [(servings)]) }}</span></h3>
         <ul class="ing"><li v-for="i in r.ingredients" :key="i">{{ labelOf(i) }}</li></ul>
-        <p v-if="setAside?.length" class="dim small">Set aside by the crew: {{ setAside.map(labelOf).join(', ') }}</p>
+        <p v-if="setAside?.length" class="dim small">{{ $t('Set aside by the crew: {0}', [(setAside.map(labelOf).join(', '))]) }}</p>
       </section>
       <section>
-        <h3>Method</h3>
+        <h3>{{ $t('Method') }}</h3>
         <ol class="steps"><li v-for="(s, i) in r.steps" :key="i">{{ s }}</li></ol>
       </section>
       <section class="nut">
-        <h3>Nutrition <span class="meta">· estimated by Nutritionist Mei</span></h3>
-        <p><b>{{ n.calories_per_serving }}</b> kcal per serving</p>
+        <h3>{{ $t('Nutrition') }} <span class="meta">{{ $t('· estimated by Nutritionist Mei') }}</span></h3>
+        <p><b>{{ n.calories_per_serving }}</b> {{ $t('kcal per serving') }}</p>
         <p v-if="n.tip" class="dim">{{ n.tip }}</p>
-        <p v-if="n.allergens?.length" class="small">Allergens noted: {{ n.allergens.join(', ') }}</p>
+        <p v-if="n.allergens?.length" class="small">{{ $t('Allergens noted: {0}', [(n.allergens.join(', '))]) }}</p>
       </section>
       <section v-if="showVerdict && dish?.verdict" class="judge">
-        <h3>Judge Kai</h3>
+        <h3>{{ $t('Judge Kai') }}</h3>
         <p class="quote">“{{ dish.verdict.comment }}”</p>
         <p class="small"><b>{{ dish.verdict.score }}/10</b></p>
       </section>
-      <p v-if="illustrative" class="dim small">The 3D plate is an illustration built from the recipe's ingredients, not a photo of the dish.</p>
-      <p class="dim small"><span aria-hidden="true">ⓘ</span> A fun simulation, not medical or food-safety advice.</p>
+      <p v-if="illustrative" class="dim small">{{ $t('The 3D plate is an illustration built from the recipe\'s ingredients, not a photo of the dish.') }}</p>
+      <p class="dim small"><span aria-hidden="true">ⓘ</span> {{ $t('A fun simulation, not medical or food-safety advice.') }}</p>
     </div>
   </article>
 </template>
