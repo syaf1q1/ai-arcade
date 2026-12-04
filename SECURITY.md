@@ -32,16 +32,25 @@
   Scripts: `scripts/capture/` (`capture.py` records, `render.py` draws the images below from tshark's decode,
   `cleanup.py` deletes the account).
 
-  **Plain HTTP** (`http://127.0.0.1:3100`): the `POST /api/auth/login` body is decoded as JSON and the password is
-  readable (highlighted). A byte search of the capture file for the password also finds it.
+  **Plain HTTP** (`http://127.0.0.1:3100`), Wireshark filter `http.request.method == POST`: the `POST /api/auth/login`
+  body is decoded as JSON, and the selected field `String value` under `Member: password` shows the password in clear
+  text (the matching bytes are highlighted in the bytes pane). A byte search of the capture file also finds it.
 
-  ![Sign-in over HTTP: password readable](docs/security/capture_http_signin.png)
+  ![Wireshark: sign-in over HTTP, password readable](docs/security/wireshark_http_signin.png)
 
-  **HTTPS** (`https://arcade.localhost:8443`, Caddy v2.11.9 with its local CA, `tls internal`): only a TLS 1.3 handshake
-  and encrypted Application Data records; Wireshark finds no HTTP at all, and a byte search of the capture file for
-  the password finds nothing.
+  **HTTPS** (`https://arcade.localhost:8443`, Caddy v2.11.9 with its local CA, `tls internal`), filter `tls`: only a
+  TLS 1.3 handshake (`Client Hello (SNI=arcade.localhost)`, `Server Hello`) and `Application Data` records. The sign-in
+  request (packet 10) is only `Encrypted Application Data`.
 
-  ![Sign-in over HTTPS: only encrypted TLS records](docs/security/capture_https_signin.png)
+  ![Wireshark: sign-in over HTTPS, only encrypted Application Data](docs/security/wireshark_https_signin.png)
+
+  The same HTTPS capture with filter `http`: **Displayed: 0** of 20 packets. Nothing is readable as HTTP, and a byte
+  search of the capture file for the password finds nothing.
+
+  ![Wireshark: no HTTP in the HTTPS capture](docs/security/wireshark_https_no_http.png)
+
+  The same decodes as text from Wireshark's command-line tool (tshark), drawn by `scripts/capture/render.py`:
+  [HTTP](docs/security/capture_http_signin.png) · [HTTPS](docs/security/capture_https_signin.png).
 
   On a single computer Caddy forwards to Nuxt on `127.0.0.1:3100` in plain HTTP; that hop never leaves the machine (the
   brief's localhost rule). The certificate came from Caddy's own CA kept in the capture folder (`skip_install_trust`),
