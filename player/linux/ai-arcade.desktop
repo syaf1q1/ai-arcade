@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Arcade
+Comment=Three AI games in your browser
+Exec=AppRun
+Icon=ai-arcade
+Categories=Game;
+Terminal=false

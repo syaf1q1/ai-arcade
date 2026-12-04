@@ -1,0 +1,13 @@
+# Capture-only Caddy config: HTTPS on 8443 with Caddy's own local CA kept in this folder.
+# skip_install_trust: nothing is added to the Windows certificate store.
+{
+	skip_install_trust
+	admin off
+	storage file_system ./caddy-data
+}
+
+https://arcade.localhost:8443 {
+	tls internal
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:3100
+}
