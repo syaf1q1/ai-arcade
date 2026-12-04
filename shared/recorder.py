@@ -12,7 +12,25 @@ from arcade import data_dir, setting
 CALLS = []
 RUN_ID = contextvars.ContextVar("run_id", default="")
 REQUEST_ID = contextvars.ContextVar("request_id", default="")
+# The player's chosen language ("en" or "ms"), sent by the gateway in the x-lang header.
+LANG = contextvars.ContextVar("lang", default="en")
+MALAY_RULE = ("Write every sentence you produce in Bahasa Malaysia (Malay), in natural, simple language. "
+              "Keep people's names, JSON field names and any fixed codes or values you are told to use exactly as given.")
+# The player's chosen language ("en" or "ms"), sent by the gateway in the x-lang header.
+LANG = contextvars.ContextVar("lang", default="en")
+MALAY_RULE = ("Write every sentence you produce in Bahasa Malaysia (Malay), in natural, simple language. "
+              "Keep people's names, JSON field names and any fixed codes or values you are told to use exactly as given.")
 _lock = threading.Lock()
+
+
+def lang_from(value):
+    """Only two languages exist; anything else means English."""
+    return "ms" if str(value or "").strip().lower() == "ms" else "en"
+
+
+def language_rule(lang=None):
+    """Extra system-prompt sentence for the player's language (empty for English)."""
+    return "\n" + MALAY_RULE if (lang or LANG.get()) == "ms" else ""
 
 
 def _iso(ts):

@@ -1,6 +1,7 @@
 // The ingredients on the Fridge Wars counter. Every `id` is a name the kitchen service accepts as-is
 // (kitchen/rules.py CATALOG or SAFE_STAPLES), so what the bowl shows is exactly what gets submitted.
 // No three.js here, so the 2D UI can use it without loading the 3D engine.
+import { tr } from '~/utils/i18n'
 export type Category = 'veg' | 'protein' | 'carbs' | 'season'
 export interface Food { id: string; label: string; cat: Category; color: string }
 
@@ -51,4 +52,5 @@ export const CONTAINS: Record<string, string[]> = {
   egg: ['egg'], noodles: ['wheat', 'egg'], 'soy sauce': ['soy', 'wheat'], tofu: ['soy'], butter: ['dairy'],
   cheese: ['dairy'], bread: ['wheat'], pasta: ['wheat'], shrimp: ['shellfish'], fish: ['fish'],
 }
-export const labelOf = (id: string) => FOOD[id]?.label || id.replace(/\b\w/g, (c) => c.toUpperCase())
+/** The ingredient's name in the current language (special orders keep what the player typed). */
+export const labelOf = (id: string) => FOOD[id] ? tr(FOOD[id].label) : id.replace(/\b\w/g, (c) => c.toUpperCase())

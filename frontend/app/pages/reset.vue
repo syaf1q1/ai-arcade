@@ -29,15 +29,15 @@ async function submit() {
 <template>
   <section class="auth">
     <div class="panel raised card">
-      <p class="eyebrow">Account</p>
-      <h1>Choose a new password</h1>
-      <p v-if="msg" class="msg ok" role="status"><span aria-hidden="true">✓</span><span>{{ msg }} <NuxtLink to="/login">Sign in</NuxtLink></span></p>
-      <GameError v-else-if="!token" message="This page needs the link from your reset email." />
+      <p class="eyebrow">{{ $t('Account') }}</p>
+      <h1>{{ $t('Choose a new password') }}</h1>
+      <p v-if="msg" class="msg ok" role="status"><span aria-hidden="true">✓</span><span>{{ msg }} <NuxtLink to="/login">{{ $t('Sign in') }}</NuxtLink></span></p>
+      <GameError v-else-if="!token" :message="$t('This page needs the link from your reset email.')" />
       <form v-else class="stack frm" @submit.prevent="submit">
-        <label class="field">New password <input v-model="pw" type="password" autocomplete="new-password" minlength="10" maxlength="256" required></label>
-        <label class="field">Again <input v-model="again" type="password" autocomplete="new-password" maxlength="256" required></label>
+        <label class="field">{{ $t('New password') }} <input v-model="pw" type="password" autocomplete="new-password" minlength="10" maxlength="256" required></label>
+        <label class="field">{{ $t('Again') }} <input v-model="again" type="password" autocomplete="new-password" maxlength="256" required></label>
         <GameError v-if="error" :message="error" />
-        <GameButton type="submit" variant="primary" size="lg" wide :loading="busy">Change password</GameButton>
+        <GameButton type="submit" variant="primary" size="lg" wide :loading="busy">{{ $t('Change password') }}</GameButton>
       </form>
     </div>
   </section>

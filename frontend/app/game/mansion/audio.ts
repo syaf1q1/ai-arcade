@@ -1,7 +1,9 @@
-// Mansion soundscape, synthesised with Web Audio (no audio files). Three separate buses: music, ambience
+// Mansion soundscape in Web Audio. Three separate buses: music (the recorded loop
+// public/audio/music/midnight_mansion_bgm.ogg), ambience
 // (rain, fire, clock) and effects (steps, doors, thunder). Silent until the player turns sound on, and every
 // sound has an on-screen equivalent (subtitles, prompts), so nothing depends on hearing it.
 import type { RoomKey } from './layout'
+import { loopMusic } from '~/utils/musicLoop'
 
 export interface Volumes { music: number; ambience: number; sfx: number }
 
@@ -77,25 +79,9 @@ export class MansionAudio {
   }
   private crackle() { if (this.enabled && this.ctx && this.fireGain.gain.value > 0.01 && Math.random() < 0.35) this.burst(this.fireGain, 0.03 + Math.random() * 0.04, 0.5, 1800 + Math.random() * 2500) }
   private tick() { if (this.enabled && this.ctx && this.clockGain.gain.value > 0.01) this.tone(this.clockGain, 1900, 0.05, 0.25, 'square') }
-  /** Slow minor pads: an original, generative score. */
+  /** The Midnight Mansion score, looped on the music bus (its volume and on/off follow the music slider). */
   private music() {
-    const c = this.ctx!
-    const chords = [[110, 130.81, 164.81], [98, 116.54, 146.83], [87.31, 110, 130.81], [82.41, 98, 123.47]]
-    let i = 0
-    const filter = c.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 700; filter.connect(this.bus.music)
-    const play = () => {
-      if (!this.enabled) return
-      const t = c.currentTime
-      for (const f of chords[i % chords.length]!) for (const det of [-4, 4]) {
-        const o = c.createOscillator(), g = c.createGain()
-        o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.025, t + 2.5); g.gain.linearRampToValueAtTime(0.0001, t + 8.5)
-        o.connect(g).connect(filter); o.start(t); o.stop(t + 9)
-      }
-      i++
-    }
-    play()
-    this.timers.push(window.setInterval(play, 8000))
+    loopMusic(this.ctx!, this.bus.music, 'mystery', { gain: 1, fadeIn: 3 })
   }
 
   setEnabled(on: boolean) {

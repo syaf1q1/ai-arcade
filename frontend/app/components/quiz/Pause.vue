@@ -1,40 +1,49 @@
 <script setup lang="ts">
 // Pause menu. The question clock runs on the server, so pausing here does not stop it.
-defineProps<{ live: boolean }>()
-const emit = defineEmits<{ resume: []; classic: [] }>()
+defineProps<{ live: boolean; flat?: boolean; can3d?: boolean }>()
+const emit = defineEmits<{ resume: []; classic: []; view: [v: '2d' | '3d'] }>()
 const qs = useQuizSettings()
 const { settings } = useSettings()
 const btn = ref<HTMLButtonElement | null>(null)
+const help = useHowTo()
 onMounted(() => btn.value?.focus())
 </script>
 
 <template>
   <section class="pause" role="dialog" aria-modal="true" aria-labelledby="qp-h">
     <div class="sheet">
-      <h2 id="qp-h">Paused</h2>
-      <p v-if="live" class="warn">The question clock keeps running on the server while this menu is open.</p>
-      <button ref="btn" type="button" class="btn" @click="emit('resume')">Back to the studio</button>
-      <fieldset><legend>Graphics</legend>
-        <div class="seg" role="radiogroup" aria-label="Graphics quality">
+      <h2 id="qp-h">{{ $t('Paused') }}</h2>
+      <p v-if="live" class="warn">{{ $t('The question clock keeps running on the server while this menu is open.') }}</p>
+      <button ref="btn" type="button" class="btn" @click="emit('resume')">{{ $t('Back to the studio') }}</button>
+      <fieldset><legend>{{ $t('Studio') }}</legend>
+        <div class="seg" role="radiogroup" :aria-label="$t('Studio style')">
+          <button type="button" role="radio" :aria-checked="!!flat" @click="!flat && emit('view', '2d')">{{ $t('2D cartoon') }}</button>
+          <button type="button" role="radio" :aria-checked="!flat" :disabled="!can3d && !!flat" @click="flat && emit('view', '3d')">{{ $t('3D studio') }}</button>
+        </div>
+        <p class="dim">{{ $t('2D cartoon is the lightest and smoothest. Switching restarts the studio view; your game and score stay on the server.') }}</p>
+      </fieldset>
+      <fieldset v-if="!flat"><legend>{{ $t('Graphics') }}</legend>
+        <div class="seg" role="radiogroup" :aria-label="$t('Graphics quality')">
           <button v-for="q in (['low', 'medium', 'high'] as const)" :key="q" type="button" role="radio" :aria-checked="qs.quality === q" @click="qs.quality = q">{{ q }}</button>
         </div>
-        <p class="dim">Low: no shadows, no light beams, still LED wall. High adds a soft bloom on the LEDs.</p>
+        <p class="dim">{{ $t('Low: no shadows, no light beams, still LED wall. High adds a soft bloom on the LEDs.') }}</p>
       </fieldset>
-      <fieldset><legend>Sound</legend>
-        <label class="chk"><input v-model="settings.sound" type="checkbox"> Sound on</label>
-        <label class="chk"><input v-model="settings.music" type="checkbox" :disabled="!settings.sound"> Theme music</label>
-        <label class="rng">Music <input v-model.number="qs.music" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
-        <label class="rng">Audience <input v-model.number="qs.audience" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
-        <label class="rng">Effects <input v-model.number="qs.sfx" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
-        <p class="dim">The host speaks in subtitles; there is no recorded voice.</p>
+      <fieldset><legend>{{ $t('Sound') }}</legend>
+        <label class="chk"><input v-model="settings.sound" type="checkbox"> {{ $t('Sound on') }}</label>
+        <label class="chk"><input v-model="settings.music" type="checkbox" :disabled="!settings.sound"> {{ $t('Theme music') }}</label>
+        <label class="rng">{{ $t('Music') }} <input v-model.number="qs.music" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+        <label class="rng">{{ $t('Audience') }} <input v-model.number="qs.audience" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+        <label class="rng">{{ $t('Effects') }} <input v-model.number="qs.sfx" type="range" min="0" max="1" step="0.05" :disabled="!settings.sound"></label>
+        <p class="dim">{{ $t('The host speaks in subtitles; there is no recorded voice.') }}</p>
       </fieldset>
-      <fieldset><legend>Show</legend>
-        <label class="chk"><input v-model="qs.intro" type="checkbox"> Play the opening and contestant introductions</label>
+      <fieldset><legend>{{ $t('The show') }}</legend>
+        <label class="chk"><input v-model="qs.intro" type="checkbox"> {{ $t('Play the opening and contestant introductions') }}</label>
       </fieldset>
-      <p class="dim">Keys: A–D or 1–4 answer · Enter next round · Esc this menu</p>
+      <p class="dim">{{ $t('Keys: A–D or 1–4 answer · Enter next round · Esc this menu') }}</p>
       <div class="row">
-        <button type="button" class="btn ghost" @click="emit('classic')">Switch to classic board</button>
-        <NuxtLink to="/" class="btn ghost">Return to arcade</NuxtLink>
+        <button type="button" class="btn ghost" @click="help.show()">{{ $t('How to play') }}</button>
+        <button type="button" class="btn ghost" @click="emit('classic')">{{ $t('Switch to classic board') }}</button>
+        <NuxtLink to="/" class="btn ghost">{{ $t('Return to arcade') }}</NuxtLink>
       </div>
     </div>
   </section>
@@ -50,6 +59,7 @@ legend { font: 800 11px var(--font-mono); letter-spacing: .16em; text-transform:
 .seg { display: flex; gap: 6px; }
 .seg button { flex: 1; text-transform: capitalize; font: 700 13px var(--font-ui); color: var(--qs-text); background: transparent; border: 1px solid rgb(255 255 255 / .25); border-radius: 8px; min-height: 38px; cursor: pointer; }
 .seg button[aria-checked='true'] { background: #a855f7; border-color: #a855f7; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
 .rng { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; font-size: 13px; }
 .rng input, .chk input { accent-color: #22d3ee; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; }

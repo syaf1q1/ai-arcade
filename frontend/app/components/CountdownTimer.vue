@@ -7,7 +7,7 @@ const C = 2 * Math.PI * 44
 </script>
 
 <template>
-  <div class="timer" :class="{ urgent, out: left <= 0 }" role="timer" :aria-label="`${left} seconds left`">
+  <div class="timer" :class="{ urgent, out: left <= 0 }" role="timer" :aria-label="$t('{0} seconds left', [(left)])">
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="44" class="track" />
       <circle cx="50" cy="50" r="44" class="bar" :stroke-dasharray="C" :stroke-dashoffset="C * (1 - frac)" />

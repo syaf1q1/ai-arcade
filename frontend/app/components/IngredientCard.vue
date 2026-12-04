@@ -6,9 +6,9 @@ defineEmits<{ toggle: [] }>()
 
 <template>
   <button type="button" class="ingc" :class="{ selected, removable, flagged: !!flag }" :aria-pressed="removable ? undefined : !!selected"
-          :disabled="disabled" :aria-label="removable ? `Remove ${name}` : undefined" @click="$emit('toggle')">
+          :disabled="disabled" :aria-label="removable ? $t('Remove {0}', [$t(name)]) : undefined" @click="$emit('toggle')">
     <span class="art"><IngredientIcon :name="name" /></span>
-    <span class="nm">{{ name }}</span>
+    <span class="nm">{{ $t(name) }}</span>
     <span v-if="selected && !removable" class="chk" aria-hidden="true">✓</span>
     <span v-if="removable" class="x" aria-hidden="true">✕</span>
     <span v-if="flag" class="flag">{{ flag }}</span>

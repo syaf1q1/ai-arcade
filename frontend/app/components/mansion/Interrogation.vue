@@ -20,7 +20,7 @@ const exchanges = computed(() => {
   return list
 })
 const last = computed(() => exchanges.value[exchanges.value.length - 1])
-const suggestions = [
+const SUGGESTIONS = [
   'Where were you when the lights went out?',
   'What did you see or hear during the blackout?',
   'Who can confirm where you were?',
@@ -28,9 +28,10 @@ const suggestions = [
   'Did anyone act strangely tonight?',
   'Is there anything you have not told me?',
 ]
+const suggestions = computed(() => SUGGESTIONS.map((x) => tr(x)))
 function present(c: any) {
-  const head = 'I found this: "'
-  const tail = '" What can you tell me about it?'
+  const head = tr('I found this: "')
+  const tail = tr('" What can you tell me about it?')
   const room = max.value - head.length - tail.length
   const text = c.text.length > room ? c.text.slice(0, room - 1) + '…' : c.text
   q.value = head + text + tail
@@ -47,7 +48,7 @@ onMounted(() => setTimeout(() => input.value?.focus(), 400))
 </script>
 
 <template>
-  <section class="talk" role="dialog" aria-modal="false" :aria-label="`Interrogation: ${s?.name}`">
+  <section class="talk" role="dialog" aria-modal="false" :aria-label="$t('Interrogation: {0}', [(s?.name)])">
     <div class="bar">
       <div class="who">
         <img v-if="portrait" :src="portrait" alt="" class="face">
@@ -55,38 +56,38 @@ onMounted(() => setTimeout(() => input.value?.focus(), 400))
           <p class="name">{{ s?.name }}</p>
           <p class="role">{{ s?.role }}</p>
         </div>
-        <span class="left" :class="{ warn: game.questions_left <= 3 }">{{ game.questions_left }} questions left</span>
-        <button type="button" class="x" @click="emit('close')">Step back <kbd>Esc</kbd></button>
+        <span class="left" :class="{ warn: game.questions_left <= 3 }">{{ $t('{0} questions left', [(game.questions_left)]) }}</span>
+        <button type="button" class="x" @click="emit('close')">{{ $t('Step back') }} <kbd>{{ $t('Esc') }}</kbd></button>
       </div>
 
       <div class="speech" aria-live="polite">
         <template v-if="pending">
           <p class="mine">“{{ pending }}”</p>
           <p v-if="streaming" class="ans">{{ streaming }}<span class="caret" aria-hidden="true" /></p>
-          <p v-else class="ans dim">{{ s?.name }} considers the question…</p>
+          <p v-else class="ans dim">{{ $t('{0} considers the question…', [(s?.name)]) }}</p>
         </template>
         <template v-else-if="last">
           <p v-if="last.q" class="mine">“{{ last.q }}”</p>
           <p class="ans">{{ last.a }}</p>
         </template>
-        <p v-else class="ans dim">Alibi on record: “{{ s?.alibi }}”</p>
+        <p v-else class="ans dim">{{ $t('Alibi on record: “{0}”', [(s?.alibi)]) }}</p>
         <p v-if="error" class="err" role="alert">{{ error }}</p>
       </div>
 
-      <div v-if="!out" class="chips" aria-label="Suggested questions">
+      <div v-if="!out" class="chips" :aria-label="$t('Suggested questions')">
         <button v-for="t in suggestions" :key="t" type="button" class="chip" :disabled="busy" @click="send(t)">{{ t }}</button>
       </div>
       <form v-if="!out" class="ask" @submit.prevent="send()">
-        <label class="sr-only" :for="`q-${suspect}`">Your question for {{ s?.name }}</label>
-        <input :id="`q-${suspect}`" ref="input" v-model="q" class="in" :maxlength="max" :disabled="busy" placeholder="Ask your own question…" autocomplete="off">
-        <button type="button" class="btn ghost" :disabled="!game.clues.length || busy" :aria-expanded="presenting" @click="presenting = !presenting">Present evidence</button>
-        <button type="submit" class="btn" :disabled="busy || !q.trim()">Ask</button>
+        <label class="sr-only" :for="`q-${suspect}`">{{ $t('Your question for {0}', [(s?.name)]) }}</label>
+        <input :id="`q-${suspect}`" ref="input" v-model="q" class="in" :maxlength="max" :disabled="busy" :placeholder="$t('Ask your own question…')" autocomplete="off">
+        <button type="button" class="btn ghost" :disabled="!game.clues.length || busy" :aria-expanded="presenting" @click="presenting = !presenting">{{ $t('Present evidence') }}</button>
+        <button type="submit" class="btn" :disabled="busy || !q.trim()">{{ $t('Ask') }}</button>
       </form>
-      <p v-else class="dim small">{{ game.status !== 'playing' ? 'The case is closed.' : 'You have used all twelve questions. Examine, read the files, or make your accusation.' }}</p>
+      <p v-else class="dim small">{{ game.status !== 'playing' ? $t('The case is closed.') : $t('You have used all twelve questions. Examine, read the files, or make your accusation.') }}</p>
       <ul v-if="presenting" class="evlist">
         <li v-for="(c, i) in game.clues" :key="c.id"><button type="button" @click="present(c)"><b>#{{ i + 1 }}</b> {{ c.text }}</button></li>
       </ul>
-      <button type="button" class="logbtn" :aria-expanded="showLog" @click="showLog = !showLog">{{ showLog ? 'Hide' : 'Show' }} earlier statements ({{ exchanges.length }})</button>
+      <button type="button" class="logbtn" :aria-expanded="showLog" @click="showLog = !showLog">{{ $t('{0} earlier statements ({1})', [(showLog ? $t('Hide') : $t('Show')), (exchanges.length)]) }}</button>
       <ol v-if="showLog" class="log">
         <li v-for="(e, i) in exchanges" :key="i"><p v-if="e.q" class="mine">“{{ e.q }}”</p><p>{{ e.a }}</p></li>
       </ol>
@@ -98,7 +99,7 @@ onMounted(() => setTimeout(() => input.value?.focus(), 400))
 .talk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 12; display: flex; justify-content: center; padding: 0 16px 16px; pointer-events: none; }
 .bar { pointer-events: auto; width: min(980px, 100%); max-height: 62vh; overflow-y: auto; background: linear-gradient(180deg, rgb(8 13 25 / .88), rgb(8 13 25 / .96)); border: 1px solid rgb(198 161 91 / .4); border-radius: 12px; padding: 14px 18px; box-shadow: 0 20px 60px #000a; }
 .who { display: flex; align-items: center; gap: 12px; }
-.face { width: 48px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--m-gold); }
+.face { width: 64px; height: 64px; object-fit: cover; object-position: 50% 20%; border-radius: 10px; border: 1px solid var(--m-gold); }
 .name { margin: 0; font: 600 1.15rem var(--m-serif); color: var(--m-candle); }
 .role { margin: 0; font-size: 12px; color: #b9ab90; }
 .left { margin-left: auto; font: 500 12px var(--font-mono); color: #d8ccb4; }

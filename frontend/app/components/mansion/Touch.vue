@@ -29,9 +29,9 @@ function up(e: PointerEvent) { if (e.pointerId !== id) return; id = -1; knob.on 
       <span class="knob" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }" />
     </div>
     <div class="btns">
-      <button type="button" class="act" :disabled="!prompt" @click="emit('interact')">{{ prompt ? (prompt.kind === 'suspect' ? 'Talk' : prompt.kind === 'door' ? 'Door' : 'Examine') : 'Use' }}</button>
-      <button type="button" class="sm" @click="emit('open', 'notebook')">Notebook</button>
-      <button type="button" class="sm" @click="emit('open', 'map')">Map</button>
+      <button type="button" class="act" :disabled="!prompt" @click="emit('interact')">{{ prompt ? (prompt.kind === 'suspect' ? $t('Talk') : prompt.kind === 'door' ? $t('Door') : $t('Examine')) : $t('Use') }}</button>
+      <button type="button" class="sm" @click="emit('open', 'notebook')">{{ $t('Notebook') }}</button>
+      <button type="button" class="sm" @click="emit('open', 'map')">{{ $t('Map') }}</button>
     </div>
   </div>
 </template>

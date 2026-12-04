@@ -11,7 +11,7 @@ defineEmits<{ retry: [] }>()
       <b v-if="title">{{ title }}</b>
       <span>{{ message }}</span>
     </div>
-    <GameButton v-if="retry" size="sm" variant="ghost" @click="$emit('retry')">Try again</GameButton>
+    <GameButton v-if="retry" size="sm" variant="ghost" @click="$emit('retry')">{{ $t('Try again') }}</GameButton>
   </div>
 </template>
 

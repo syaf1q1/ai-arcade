@@ -21,15 +21,15 @@ const [main, sub] = (props.title || "The Clockmaker's Last Chime").split(/:\s*/)
           <p v-for="(l, i) in lines.slice(0, shown)" :key="i" class="line">{{ l }}</p>
         </TransitionGroup>
       </div>
-      <button type="button" class="skip" @click="emit('skip')">Skip ▸▸ <span class="k">Esc</span></button>
+      <button type="button" class="skip" @click="emit('skip')">{{ $t('Skip ▸▸') }} <span class="k">{{ $t('Esc') }}</span></button>
     </template>
     <div v-else class="card" role="dialog" aria-labelledby="mm-title">
-      <p class="kicker">{{ phase === 'resume' ? 'Case in progress' : 'Vale Manor · Midnight' }}</p>
-      <h1 id="mm-title" class="logo">Midnight Mansion</h1>
+      <p class="kicker">{{ phase === 'resume' ? $t('Case in progress') : $t('Vale Manor · Midnight') }}</p>
+      <h1 id="mm-title" class="logo">{{ $t('Midnight Mansion') }}</h1>
       <p class="sub">{{ main }}<template v-if="sub">: {{ sub }}</template></p>
-      <p class="obj"><span>Objective</span> Investigate the death of Adrian Vale</p>
-      <GameButton variant="primary" size="lg" data-autofocus @click="emit('begin')">{{ phase === 'resume' ? 'Continue the investigation' : 'Enter the manor' }}</GameButton>
-      <p class="hint">{{ touch ? 'Left stick to walk · drag to look · tap objects and people' : 'Click to capture the mouse · WASD to walk · E to interact · Esc to pause' }}</p>
+      <p class="obj"><span>{{ $t('Objective') }}</span> {{ $t('Investigate the death of Adrian Vale') }}</p>
+      <GameButton variant="primary" size="lg" data-autofocus @click="emit('begin')">{{ phase === 'resume' ? $t('Continue the investigation') : $t('Enter the manor') }}</GameButton>
+      <p class="hint">{{ touch ? $t('Left stick to walk · drag to look · tap objects and people') : $t('Click to capture the mouse · WASD to walk · E to interact · Esc to pause') }}</p>
     </div>
   </div>
 </template>

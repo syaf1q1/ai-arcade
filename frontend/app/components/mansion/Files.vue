@@ -23,23 +23,23 @@ onMounted(() => input.value?.focus())
   <section class="files" role="dialog" aria-modal="true" aria-labelledby="files-h">
     <div class="sheet">
       <header>
-        <div><p class="kicker">Police case files</p><h2 id="files-h">What do the records say?</h2></div>
-        <button type="button" class="x" @click="emit('close')">Close <kbd>Esc</kbd></button>
+        <div><p class="kicker">{{ $t('Police case files') }}</p><h2 id="files-h">{{ $t('What do the records say?') }}</h2></div>
+        <button type="button" class="x" @click="emit('close')">{{ $t('Close') }} <kbd>{{ $t('Esc') }}</kbd></button>
       </header>
       <form class="ask" @submit.prevent="send">
-        <label class="sr-only" for="files-q">Question for the case files</label>
+        <label class="sr-only" for="files-q">{{ $t('Question for the case files') }}</label>
         <input id="files-q" ref="input" v-model="q" class="in" :maxlength="game.limits.max_question_length" :disabled="busy || game.status !== 'playing'"
-               placeholder="e.g. What does the access reader record?" autocomplete="off">
-        <button type="submit" class="btn" :disabled="busy || !q.trim() || game.status !== 'playing'">Search</button>
+               :placeholder="$t('e.g. What does the access reader record?')" autocomplete="off">
+        <button type="submit" class="btn" :disabled="busy || !q.trim() || game.status !== 'playing'">{{ $t('Search') }}</button>
       </form>
-      <p class="dim small">Consulting the files does not use a question.</p>
-      <p v-if="busy" class="dim" role="status">Leafing through the files…</p>
+      <p class="dim small">{{ $t('Consulting the files does not use a question.') }}</p>
+      <p v-if="busy" class="dim" role="status">{{ $t('Leafing through the files…') }}</p>
       <p v-if="error" class="err" role="alert">{{ error }}</p>
       <ol class="list">
         <li v-for="(e, i) in entries" :key="i">
           <p v-if="e.q" class="mine">“{{ e.q }}”</p>
           <p>{{ e.a }}</p>
-          <details v-if="e.sources.length"><summary>Sources ({{ e.sources.length }})</summary>
+          <details v-if="e.sources.length"><summary>{{ $t('Sources ({0})', [(e.sources.length)]) }}</summary>
             <p v-for="(s, j) in e.sources" :key="j" class="src"><b>{{ s.title }}<span v-if="s.heading"> — {{ s.heading }}</span>:</b> {{ s.excerpt }}</p>
           </details>
         </li>

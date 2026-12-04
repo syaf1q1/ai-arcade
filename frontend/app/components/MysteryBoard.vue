@@ -3,6 +3,7 @@
 // All rules, limits and the verdict come from the mystery service; this board only stages them.
 const props = defineProps<{ m: ReturnType<typeof useMystery>; can3d?: boolean }>()
 const emit = defineEmits<{ mode3d: [] }>()
+const help = useHowTo()
 const m = props.m
 const { game, busy, error, streaming } = m
 const { play } = useSfx()
@@ -52,10 +53,10 @@ const roomKind = (name: string) => {
 const currentRoom = computed(() => game.value?.rooms?.find((r: any) => r.id === room.value) || game.value?.rooms?.[0])
 const verdictLine = computed(() => [...(game.value?.history || [])].reverse().find((h: any) => h.who === 'Verdict')?.text)
 const hud = computed(() => game.value ? [
-  { label: 'Questions left', icon: '?', value: `${game.value.questions_left}/${game.value.limits.max_questions}`, tone: game.value.questions_left <= 3 ? 'warn' : 'accent' },
-  { label: 'Clues', icon: '◆', value: `${game.value.clues.length}/6`, tone: 'good' },
-  { label: 'Rooms searched', icon: '⌂', value: `${game.value.searched.length}/${game.value.rooms.length}` },
-  { label: 'Case', icon: '●', value: { playing: 'Open', confirming: 'Accusing', won: 'Solved', lost: 'Closed' }[game.value.status as string] || game.value.status,
+  { label: tr('Questions left'), icon: '?', value: `${game.value.questions_left}/${game.value.limits.max_questions}`, tone: game.value.questions_left <= 3 ? 'warn' : 'accent' },
+  { label: tr('Clues'), icon: '◆', value: `${game.value.clues.length}/6`, tone: 'good' },
+  { label: tr('Rooms searched'), icon: '⌂', value: `${game.value.searched.length}/${game.value.rooms.length}` },
+  { label: tr('Case'), icon: '●', value: tr({ playing: 'Open', confirming: 'Accusing', won: 'Solved', lost: 'Closed' }[game.value.status as string] || game.value.status),
     tone: game.value.status === 'won' ? 'good' : game.value.status === 'lost' ? 'bad' : undefined },
 ] as any[] : [])
 const suspectState = (id: string) => {
@@ -105,12 +106,13 @@ function speaker(h: any) {
 </script>
 
 <template>
-  <GameEnvironment eyebrow="Detective · LangChain + LangGraph" :title="game?.title || 'Midnight Mansion'"
-                   :subtitle="game ? undefined : 'Storm night at Vale Manor.'">
+  <GameEnvironment :eyebrow="$t('Detective · LangChain + LangGraph')" :title="game?.title || $t('Midnight Mansion')"
+                   :subtitle="game ? undefined : $t('Storm night at Vale Manor.')">
     <template #actions>
-      <GameButton v-if="can3d" variant="ghost" @click="emit('mode3d')">Enter the 3D mansion</GameButton>
-      <GameButton to="/games/mystery/leaderboard" variant="ghost">Leaderboard</GameButton>
-      <GameButton v-if="game" :loading="busy && action === 'new'" :disabled="busy" @click="newCase">New case</GameButton>
+      <GameButton variant="ghost" @click="help.show()">{{ $t('How to play') }}</GameButton>
+      <GameButton v-if="can3d" variant="ghost" @click="emit('mode3d')">{{ $t('Enter the 3D mansion') }}</GameButton>
+      <GameButton to="/games/mystery/leaderboard" variant="ghost">{{ $t('Leaderboard') }}</GameButton>
+      <GameButton v-if="game" :loading="busy && action === 'new'" :disabled="busy" @click="newCase">{{ $t('New case') }}</GameButton>
     </template>
     <template v-if="game" #hud><GameHUD :items="hud" /></template>
 
@@ -120,27 +122,26 @@ function speaker(h: any) {
     <div v-if="!game" class="opening panel raised">
       <div class="op-art" aria-hidden="true"><SceneArt kind="mansion" /></div>
       <div class="op-txt">
-        <p class="eyebrow">Case file №1</p>
-        <h2 class="op-title">The Clockmaker's Last Chime</h2>
-        <p class="dim">Storm night at Vale Manor. You have twelve questions, four rooms to search and the police case files.
-          When you are sure, name the culprit and the weapon. A wrong accusation closes the case for good.</p>
+        <p class="eyebrow">{{ $t('Case file №1') }}</p>
+        <h2 class="op-title">{{ $t('The Clockmaker\'s Last Chime') }}</h2>
+        <p class="dim">{{ $t('Storm night at Vale Manor. You have twelve questions, four rooms to search and the police case files. When you are sure, name the culprit and the weapon. A wrong accusation closes the case for good.') }}</p>
         <div class="faces" aria-hidden="true"><span v-for="id in ['s1', 's2', 's3', 's4', 's5']" :key="id"><CharacterPortrait :id="id" /></span></div>
-        <GameButton variant="primary" size="lg" :loading="busy" @click="newCase"><span aria-hidden="true">🕯</span> Begin the investigation</GameButton>
+        <GameButton variant="primary" size="lg" :loading="busy" @click="newCase"><span aria-hidden="true">🕯</span> {{ $t('Begin the investigation') }}</GameButton>
       </div>
     </div>
 
     <div v-else class="board">
       <!-- Suspects -->
-      <aside class="col suspects" aria-label="Suspects">
-        <h2 class="panel-title">Suspects</h2>
+      <aside class="col suspects" :aria-label="$t('Suspects')">
+        <h2 class="panel-title">{{ $t('Suspects') }}</h2>
         <div class="stack">
           <CharacterCard v-for="s in game.suspects" :id="s.id" :key="s.id" as="button" :name="s.name" :title="s.role"
                          :selected="mode === 'ask' && suspect === s.id" :state="suspectState(s.id)"
-                         :status="suspectState(s.id) === 'talking' ? 'Speaking…' : suspectState(s.id) === 'thinking' ? 'Thinking…' : undefined"
+                         :status="suspectState(s.id) === 'talking' ? $t('Speaking…') : suspectState(s.id) === 'thinking' ? $t('Thinking…') : undefined"
                          :disabled="!playing" @select="suspect = s.id; mode = 'ask'; play('select')" />
         </div>
         <p v-if="game.suspects.find((s: any) => s.id === suspect)" class="alibi dim small">
-          <span class="meta">Alibi · {{ nameOf(suspect) }}</span>
+          <span class="meta">{{ $t('Alibi · {0}', [(nameOf(suspect))]) }}</span>
           “{{ game.suspects.find((s: any) => s.id === suspect).alibi }}”
         </p>
       </aside>
@@ -152,54 +153,54 @@ function speaker(h: any) {
           <div class="sweep" aria-hidden="true" />
           <div class="scene-ui">
             <div>
-              <p class="eyebrow">Now viewing</p>
+              <p class="eyebrow">{{ $t('Now viewing') }}</p>
               <h2 class="room-name">{{ currentRoom?.name }}</h2>
             </div>
             <GameButton v-if="currentRoom" variant="secondary" :disabled="!playing || busy || game.searched.includes(currentRoom.id)"
                         :loading="searching === currentRoom.id" :state="game.searched.includes(currentRoom.id) ? 'success' : null" @click="search(currentRoom.id)">
-              {{ game.searched.includes(currentRoom.id) ? 'Searched' : searching === currentRoom.id ? 'Searching…' : 'Search this room' }}
+              {{ game.searched.includes(currentRoom.id) ? $t('Searched') : searching === currentRoom.id ? $t('Searching…') : $t('Search this room') }}
             </GameButton>
           </div>
         </div>
-        <div class="rooms" role="group" aria-label="Rooms">
+        <div class="rooms" role="group" :aria-label="$t('Rooms')">
           <button v-for="r in game.rooms" :key="r.id" type="button" class="roomtile" :class="{ on: room === r.id, done: game.searched.includes(r.id) }"
                   :aria-pressed="room === r.id" @click="room = r.id; play('click')">
             <span class="thumb" aria-hidden="true"><SceneArt :kind="roomKind(r.name)" /></span>
             <span class="rn">{{ r.name }}</span>
-            <span class="rs">{{ game.searched.includes(r.id) ? '✓ Searched' : 'Not searched' }}</span>
+            <span class="rs">{{ game.searched.includes(r.id) ? $t('✓ Searched') : $t('Not searched') }}</span>
           </button>
         </div>
 
         <div class="dialogue panel">
           <p class="intro dim small">{{ game.intro }}</p>
-          <div ref="chat" class="log" role="log" aria-live="polite" aria-label="Investigation log">
+          <div ref="chat" class="log" role="log" aria-live="polite" :aria-label="$t('Investigation log')">
             <CharacterDialogue v-for="(h, i) in game.history" :key="i" v-bind="speaker(h)" :who="h.who" :text="h.text" :to="h.to">
               <details v-if="h.sources?.length" class="sources">
-                <summary>Sources ({{ h.sources.length }})</summary>
+                <summary>{{ $t('Sources ({0})', [(h.sources.length)]) }}</summary>
                 <p v-for="(s, j) in h.sources" :key="j"><b>{{ s.title }}<span v-if="s.heading"> — {{ s.heading }}</span>:</b> {{ s.excerpt }}</p>
               </details>
             </CharacterDialogue>
-            <CharacterDialogue v-if="pendingQuestion" who="Detective" :text="pendingQuestion" kind="player" side="right"
+            <CharacterDialogue v-if="pendingQuestion" :who="$t('Detective')" :text="pendingQuestion" kind="player" side="right"
                                :to="mode === 'ask' ? nameOf(suspect) : 'Case files'" />
             <CharacterDialogue v-if="streaming && action === 'ask'" :who="nameOf(suspect)" :text="streaming" :portrait="suspect" streaming />
             <p v-if="busy && !streaming && (action === 'ask' || action === 'files')" class="thinking dim small" role="status">
-              <span class="dots" aria-hidden="true"><i /><i /><i /></span>{{ action === 'ask' ? `${nameOf(suspect)} is thinking…` : 'Checking the case files…' }}
+              <span class="dots" aria-hidden="true"><i /><i /><i /></span>{{ action === 'ask' ? $t('{0} is thinking…', [(nameOf(suspect))]) : $t('Checking the case files…') }}
             </p>
           </div>
           <form v-if="playing" class="ask" @submit.prevent="send">
-            <div class="seg" role="tablist" aria-label="Who to ask">
-              <button type="button" role="tab" :aria-selected="mode === 'ask'" @click="mode = 'ask'">Ask {{ nameOf(suspect) }}</button>
-              <button type="button" role="tab" :aria-selected="mode === 'files'" @click="mode = 'files'">Consult case files</button>
+            <div class="seg" role="tablist" :aria-label="$t('Who to ask')">
+              <button type="button" role="tab" :aria-selected="mode === 'ask'" @click="mode = 'ask'">{{ $t('Ask {0}', [(nameOf(suspect))]) }}</button>
+              <button type="button" role="tab" :aria-selected="mode === 'files'" @click="mode = 'files'">{{ $t('Consult case files') }}</button>
             </div>
             <div class="askrow">
-              <label class="sr-only" for="q">{{ mode === 'ask' ? `Question for ${nameOf(suspect)}` : 'Question for the case files' }}</label>
+              <label class="sr-only" for="q">{{ mode === 'ask' ? $t('Question for {0}', [(nameOf(suspect))]) : $t('Question for the case files') }}</label>
               <input id="q" v-model="question" class="input" :maxlength="game.limits.max_question_length"
-                     :placeholder="mode === 'ask' ? 'Where were you when the lights went out?' : 'What does the access reader record?'"
+                     :placeholder="mode === 'ask' ? $t('Where were you when the lights went out?') : $t('What does the access reader record?')"
                      :disabled="busy || (mode === 'ask' && game.questions_left === 0)">
-              <GameButton type="submit" variant="primary" :loading="busy && (action === 'ask' || action === 'files')" :disabled="busy || !question.trim() || (mode === 'ask' && game.questions_left === 0)" :sound="null">Send</GameButton>
+              <GameButton type="submit" variant="primary" :loading="busy && (action === 'ask' || action === 'files')" :disabled="busy || !question.trim() || (mode === 'ask' && game.questions_left === 0)" :sound="null">{{ $t('Send') }}</GameButton>
             </div>
             <div class="spread small dim">
-              <span>{{ mode === 'ask' ? 'Uses one question.' : 'Case files are free to consult.' }}<template v-if="mode === 'ask' && game.questions_left === 0"> No questions left — search, read the files or accuse.</template></span>
+              <span>{{ mode === 'ask' ? $t('Uses one question.') : $t('Case files are free to consult.') }}<template v-if="mode === 'ask' && game.questions_left === 0"> {{ $t('No questions left — search, read the files or accuse.') }}</template></span>
               <span class="mono">{{ question.length }}/{{ game.limits.max_question_length }}</span>
             </div>
           </form>
@@ -207,33 +208,33 @@ function speaker(h: any) {
       </div>
 
       <!-- Evidence -->
-      <aside class="col evidence" aria-label="Evidence board">
-        <h2 class="panel-title">Evidence board</h2>
+      <aside class="col evidence" :aria-label="$t('Evidence board')">
+        <h2 class="panel-title">{{ $t('Evidence board') }}</h2>
         <div class="corkboard">
           <TransitionGroup name="fade">
             <EvidenceCard v-for="(c, i) in game.clues" :key="c.id" :text="c.text" :index="i + 1" :fresh="fresh.has(c.id)" />
           </TransitionGroup>
-          <p v-if="!game.clues.length" class="empty small">Search the rooms to find evidence. Up to six clues are hidden in the manor.</p>
+          <p v-if="!game.clues.length" class="empty small">{{ $t('Search the rooms to find evidence. Up to six clues are hidden in the manor.') }}</p>
         </div>
         <GameButton v-if="playing" variant="danger" size="lg" wide :disabled="busy" @click="accusing = true; play('reveal')">
-          <span aria-hidden="true">⚖</span> Make accusation
+          <span aria-hidden="true">⚖</span> {{ $t('Make accusation') }}
         </GameButton>
       </aside>
     </div>
 
     <!-- Accusation: pick suspect + weapon -->
-    <ConfirmationDialog :open="accusing" title="Name the culprit" confirm-label="Accuse" tone="danger" wide
+    <ConfirmationDialog :open="accusing" :title="$t('Name the culprit')" :confirm-label="$t('Accuse')" tone="danger" wide
                         :confirm-disabled="!pick.suspect || !pick.weapon" @confirm="accuse" @cancel="accusing = false">
-      <p>Choose who did it and with what. The server checks your answer — you will get one more chance to back out.</p>
+      <p>{{ $t('Choose who did it and with what. The server checks your answer — you will get one more chance to back out.') }}</p>
       <fieldset class="pickset">
-        <legend class="meta">Who?</legend>
+        <legend class="meta">{{ $t('Who?') }}</legend>
         <div class="pickgrid">
           <CharacterCard v-for="s in game?.suspects" :id="s.id" :key="s.id" as="button" compact :name="s.name" :title="s.role"
                          :selected="pick.suspect === s.id" @select="pick.suspect = s.id; play('select')" />
         </div>
       </fieldset>
       <fieldset class="pickset">
-        <legend class="meta">With what?</legend>
+        <legend class="meta">{{ $t('With what?') }}</legend>
         <div class="weapons">
           <button v-for="w in game?.weapons" :key="w.id" type="button" class="toggle" :aria-pressed="pick.weapon === w.id"
                   @click="pick.weapon = w.id; play('select')">{{ pick.weapon === w.id ? '✓ ' : '' }}{{ w.name }}</button>
@@ -242,28 +243,27 @@ function speaker(h: any) {
     </ConfirmationDialog>
 
     <!-- Server asks for confirmation -->
-    <ConfirmationDialog :open="game?.status === 'confirming'" title="Are you sure?" confirm-label="Yes, I am sure" cancel-label="No, keep investigating"
+    <ConfirmationDialog :open="game?.status === 'confirming'" :title="$t('Are you sure?')" :confirm-label="$t('Yes, I am sure')" :cancel-label="$t('No, keep investigating')"
                         tone="danger" :busy="busy" :dismissable="false" @confirm="action = 'confirm'; m.confirm(true)" @cancel="action = 'confirm'; m.confirm(false)">
       <template #art>
         <div v-if="game?.pending" class="accused" aria-hidden="true"><CharacterPortrait :id="game.pending.suspect" state="sad" /></div>
       </template>
-      You are about to accuse <b>{{ nameOf(game?.pending?.suspect) }}</b> with the <b>{{ nameOf(game?.pending?.weapon, 'weapons') }}</b>.
-      A wrong accusation ends the case.
+      {{ $t('You are about to accuse') }} <b>{{ nameOf(game?.pending?.suspect) }}</b> {{ $t('with the') }} <b>{{ nameOf(game?.pending?.weapon, 'weapons') }}</b>{{ $t('. A wrong accusation ends the case.') }}
     </ConfirmationDialog>
 
     <!-- Verdict (from the server) -->
-    <GameResult :open="over && !resultClosed" :outcome="game?.status === 'won' ? 'win' : 'lose'" eyebrow="Verdict"
-                :title="game?.status === 'won' ? 'Case solved!' : 'Case closed — not solved'" @close="resultClosed = true">
-      <p class="dim">{{ game?.status === 'won' ? 'Your evidence held up.' : 'Your accusation did not match the evidence.' }}</p>
+    <GameResult :open="over && !resultClosed" :outcome="game?.status === 'won' ? 'win' : 'lose'" :eyebrow="$t('Verdict')"
+                :title="game?.status === 'won' ? $t('Case solved!') : $t('Case closed — not solved')" @close="resultClosed = true">
+      <p class="dim">{{ game?.status === 'won' ? $t('Your evidence held up.') : $t('Your accusation did not match the evidence.') }}</p>
       <p v-if="verdictLine" class="verdict-line">{{ verdictLine }}</p>
       <div class="row stats">
-        <ScoreDisplay :value="game?.questions_used || 0" label="Questions used" />
-        <ScoreDisplay :value="game?.clues?.length || 0" :max="6" label="Clues found" />
+        <ScoreDisplay :value="game?.questions_used || 0" :label="$t('Questions used')" />
+        <ScoreDisplay :value="game?.clues?.length || 0" :max="6" :label="$t('Clues found')" />
       </div>
       <template #actions>
-        <GameButton variant="ghost" @click="resultClosed = true">Review the case</GameButton>
-        <GameButton to="/games/mystery/leaderboard" variant="secondary">Leaderboard</GameButton>
-        <GameButton variant="primary" :loading="busy" @click="newCase">Open a new case</GameButton>
+        <GameButton variant="ghost" @click="resultClosed = true">{{ $t('Review the case') }}</GameButton>
+        <GameButton to="/games/mystery/leaderboard" variant="secondary">{{ $t('Leaderboard') }}</GameButton>
+        <GameButton variant="primary" :loading="busy" @click="newCase">{{ $t('Open a new case') }}</GameButton>
       </template>
     </GameResult>
   </GameEnvironment>

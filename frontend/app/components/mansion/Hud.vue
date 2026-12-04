@@ -4,46 +4,49 @@
 import type { Target } from '~/game/mansion/engine'
 defineProps<{ game: any; objective: string; room: string; prompt: Target | null; nearby: Target[]; subtitle: { who: string; text: string } | null; locked: boolean; touch: boolean; busy: boolean }>()
 const emit = defineEmits<{ use: [Target]; open: ['notebook' | 'map' | 'pause' | 'deduce'] }>()
-const verb = (t: Target) => t.kind === 'suspect' ? 'Question' : t.kind === 'door' ? 'Use' : t.kind === 'files' ? 'Read' : t.examined ? 'Look again at' : 'Examine'
+const help = useHowTo()
+const verb = (t: Target) => tr(t.kind === 'suspect' ? 'Question' : t.kind === 'door' ? 'Use' : t.kind === 'files' ? 'Read' : t.examined ? 'Look again at' : 'Examine')
 </script>
 
 <template>
   <div class="hud">
     <div class="tl">
       <p class="obj">{{ objective }}</p>
-      <p class="room">{{ room }}</p>
+      <p class="room">{{ $t(room) }}</p>
     </div>
     <div class="tr">
-      <span class="stat" :class="{ warn: game.questions_left <= 3 }" :title="'Questions left'"><b>{{ game.questions_left }}</b>/{{ game.limits.max_questions }} questions</span>
-      <span class="stat"><b>{{ game.clues.length }}</b>/6 evidence</span>
-      <span class="stat">{{ { playing: 'Case open', confirming: 'Accusing', won: 'Solved', lost: 'Unsolved' }[game.status as string] }}</span>
-      <button type="button" class="hb" @click="emit('open', 'notebook')">Notebook <kbd>Tab</kbd></button>
-      <button type="button" class="hb" @click="emit('open', 'map')">Map <kbd>M</kbd></button>
-      <button type="button" class="hb" aria-label="Pause menu" @click="emit('open', 'pause')">☰ <kbd>Esc</kbd></button>
+      <span class="stat" :class="{ warn: game.questions_left <= 3 }" :title="$t('Questions left')"><b>{{ game.questions_left }}</b>{{ $t('/{0} questions', [(game.limits.max_questions)]) }}</span>
+      <span class="stat"><b>{{ game.clues.length }}</b>{{ $t('/6 evidence') }}</span>
+      <span class="stat">{{ { playing: $t('Case open'), confirming: $t('Accusing'), won: $t('Solved'), lost: $t('Unsolved') }[game.status as string] }}</span>
+      <button type="button" class="hb" @click="emit('open', 'notebook')">{{ $t('Notebook') }} <kbd>{{ $t('Tab') }}</kbd></button>
+      <button type="button" class="hb" @click="emit('open', 'map')">{{ $t('Map') }} <kbd>M</kbd></button>
+      <button type="button" class="hb" :aria-label="$t('How to play')" :title="$t('How to play')" @click="help.show()">?</button>
+      <button type="button" class="hb" :aria-label="$t('Pause menu')" @click="emit('open', 'pause')">☰ <kbd>{{ $t('Esc') }}</kbd></button>
     </div>
 
     <div class="cross" :class="{ on: !!prompt }" aria-hidden="true" />
     <p v-if="prompt" class="prompt" role="status">
-      <kbd>{{ touch ? 'Tap' : 'E' }}</kbd> {{ verb(prompt) }} <b>{{ prompt.label }}</b>
-      <span v-if="prompt.examined" class="seen">examined</span>
+      <kbd>{{ touch ? $t('Tap') : 'E' }}</kbd> {{ verb(prompt) }} <b>{{ $t(prompt.label) }}</b>
+      <span v-if="prompt.examined" class="seen">{{ $t('examined') }}</span>
     </p>
-    <p v-else-if="!locked && !touch" class="clickhint">Click the view to look around · or drag</p>
+    <p v-else-if="!locked && !touch" class="clickhint">{{ $t('Click the view to look around · or drag') }}</p>
+    <p v-if="locked && !touch && game.status === 'playing'" class="lockhint"><kbd>{{ $t('Esc') }}</kbd> {{ $t('menu · notebook · accusation') }}</p>
 
-    <p v-if="busy" class="busy" role="status"><span class="dot" />Working…</p>
+    <p v-if="busy" class="busy" role="status"><span class="dot" />{{ $t('Working…') }}</p>
 
     <div v-if="subtitle" class="subs" aria-live="polite">
       <b v-if="subtitle.who">{{ subtitle.who }}:</b> {{ subtitle.text }}
     </div>
 
-    <nav v-if="nearby.length" class="near" aria-label="Nearby">
-      <p class="nt">Nearby</p>
+    <nav v-if="nearby.length" class="near" :aria-label="$t('Nearby')">
+      <p class="nt">{{ $t('Nearby') }}</p>
       <button v-for="n in nearby" :key="n.kind + n.id" type="button" class="ni" @click="emit('use', n)">
         <span class="ic" aria-hidden="true">{{ n.kind === 'suspect' ? '◉' : n.kind === 'door' ? '⌂' : n.kind === 'files' ? '▤' : n.examined ? '✓' : '◇' }}</span>
-        {{ verb(n) }} {{ n.label }}
+        {{ verb(n) }} {{ $t(n.label) }}
       </button>
     </nav>
 
-    <button v-if="game.status === 'playing'" type="button" class="accuse" @click="emit('open', 'deduce')">⚖ Make accusation</button>
+    <button v-if="game.status === 'playing'" type="button" class="accuse" @click="emit('open', 'deduce')">{{ $t('⚖ Make accusation') }}</button>
   </div>
 </template>
 
@@ -66,6 +69,7 @@ kbd { font: 500 10px var(--font-mono); padding: 1px 5px; border-radius: 4px; bor
 .prompt kbd { margin: 0 6px 0 0; color: var(--m-candle); border-color: var(--m-gold); }
 .seen { margin-left: 6px; font: 500 10px var(--font-mono); color: #9fd6a8; }
 .clickhint { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); margin: 0; font: 500 11px var(--font-mono); color: rgb(237 230 214 / .55); }
+.lockhint { position: absolute; right: 16px; bottom: 72px; margin: 0; font: 500 11px var(--font-mono); color: rgb(237 230 214 / .6); text-shadow: 0 1px 6px #000; }
 .busy { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); margin: 0; font: 500 12px var(--font-mono); color: var(--m-candle); display: flex; gap: 6px; align-items: center; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--m-candle); animation: pulse 1s infinite; }
 .subs { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: min(820px, 86vw); text-align: center; font: 1.05rem/1.45 var(--m-serif); color: #fff; background: rgb(0 0 0 / .62); padding: 10px 18px; border-radius: 6px; }
@@ -81,6 +85,7 @@ kbd { font: 500 10px var(--font-mono); padding: 1px 5px; border-radius: 4px; bor
   .tr .stat:nth-child(3) { display: none; }
   .near { bottom: 170px; max-width: 220px; }
   .accuse { bottom: 170px; }
+  .lockhint { bottom: 222px; }
   .subs { bottom: 150px; }
 }
 </style>

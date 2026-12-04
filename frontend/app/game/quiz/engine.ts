@@ -3,6 +3,7 @@
 // It holds no rules and never sees an answer key: the Vue layer tells it what the server has already said
 // (scores, who was right after the round locked) and it only shows that.
 import * as THREE from 'three'
+import { tr } from '~/utils/i18n'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -236,17 +237,9 @@ export class QuizEngine {
       h.group.add(av.root)
       this.avatars[k] = av
       if (k === 'host' && this.mic && av.hand) { av.hand.add(this.mic); this.mic.position.set(0, 0.08, 0.04); this.mic.rotation.set(0, 0, 0); this.mic.scale.setScalar(1 / av.scale) }
-      if (k === 'professor' && av.head) av.head.add(this.glasses(1 / av.scale))
       if (k !== 'host') this.syncMood(k)
     }
     this.r.shadowMap.needsUpdate = true
-  }
-  private glasses(s: number) {
-    const g = new THREE.Group(), m = std('#facc15', 0.3, { metalness: 0.8 })
-    for (const x of [-0.045, 0.045]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.006, 8, 20), m); r.position.set(x, 0, 0); g.add(r) }
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.006, 0.006), m); g.add(b)
-    g.position.set(0, 0.11 * s, 0.13 * s); g.scale.setScalar(s * 0.85)
-    return g
   }
   private syncMood(who: Who) {
     const av = this.avatars[who]; if (!av) return
@@ -297,7 +290,7 @@ export class QuizEngine {
     g.fillText(p.name.toUpperCase(), W / 2, 54, W - 30)
     g.fillStyle = p.state === 'winner' ? '#facc15' : '#f8fafc'; g.font = '900 150px "Courier New", monospace'
     g.fillText(String(p.score), W / 2, 200)
-    const c = STATE_COLOR[p.state], label = STATE_TEXT[p.state]
+    const c = STATE_COLOR[p.state], label = tr(STATE_TEXT[p.state])
     if (label) {
       g.fillStyle = c; g.fillRect(40, 300, W - 80, 64)
       g.fillStyle = p.state === 'wrong' ? '#fff' : '#10091f'; g.font = '800 40px Arial, sans-serif'; g.fillText(label, W / 2, 334)

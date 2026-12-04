@@ -46,8 +46,14 @@ def allowed(game, path, method="GET"):
     return any(m == method and pattern.match(path) for m, pattern in _PATTERNS.get(game, []))
 
 
-def _headers(player, request_id="", run_id=""):
-    headers = {"x-internal-secret": INTERNAL_SECRET, "x-player-id": player, "x-request-id": request_id}
+def lang_of(request):
+    """The player's language from the arcade's x-arcade-lang header: \"ms\" or \"en\"."""
+    return "ms" if request.headers.get("x-arcade-lang", "").strip().lower() == "ms" else "en"
+
+
+def _headers(player, request_id="", run_id="", lang="en"):
+    headers = {"x-internal-secret": INTERNAL_SECRET, "x-player-id": player, "x-request-id": request_id,
+               "x-lang": lang}
     if run_id:
         headers["x-run-id"] = run_id
     return headers
@@ -76,13 +82,13 @@ def _upstream_error(response):
     return HTTPException(status, {"code": code, "message": message}, headers=headers)
 
 
-async def forward(game, path, method, player, body, request_id="", run_id=""):
+async def forward(game, path, method, player, body, request_id="", run_id="", lang="en"):
     if game not in SERVICES or not allowed(game, path, method):
         raise _error(404, "not_found", "Not found.")
     url = f"{SERVICES[game]}/{path}"
     try:
         response = await client().request(method, url, json=body if method != "GET" else None,
-                                          headers=_headers(player, request_id, run_id))
+                                          headers=_headers(player, request_id, run_id, lang))
     except httpx.TimeoutException:
         raise _error(504, "timeout", "The game took too long to answer. Your saved progress is safe; try again.")
     except httpx.HTTPError:
@@ -95,11 +101,11 @@ async def forward(game, path, method, player, body, request_id="", run_id=""):
         raise _error(502, "bad_gateway", "The game sent an unreadable answer.")
 
 
-async def open_stream(game, path, player, body, request_id="", run_id=""):
+async def open_stream(game, path, player, body, request_id="", run_id="", lang="en"):
     """Open a streaming POST to a game. Returns the httpx response (caller closes it)."""
     if not allowed(game, path, "POST"):
         raise _error(404, "not_found", "Not found.")
-    req = client().build_request("POST", f"{SERVICES[game]}/{path}", json=body, headers=_headers(player, request_id, run_id))
+    req = client().build_request("POST", f"{SERVICES[game]}/{path}", json=body, headers=_headers(player, request_id, run_id, lang))
     try:
         response = await client().send(req, stream=True)
     except httpx.TimeoutException:

@@ -1,0 +1,93 @@
+/* Quiz Showdown 2D stage (see stage2d.ts). Everything inside .q2-stage is in stage pixels (1920×1080);
+   the whole stage is scaled with one transform. Only transform and opacity animate, so it stays smooth. */
+.q2 { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, #2a1650, #10091f 70%); }
+.q2-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; user-select: none; }
+.q2-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+/* fade the bottom edge into the page colour when the page is taller than the stage */
+.q2-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 1078px; height: 600px; background: linear-gradient(#0c0718, #10091f 40%); }
+
+/* LED wall text (behind Lumi) */
+.q2-screen { position: absolute; left: 735px; top: 128px; width: 450px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 14px; background: linear-gradient(180deg, rgb(37 25 120 / .92), rgb(70 40 170 / .85)); box-shadow: 0 0 24px rgb(120 90 255 / .5); text-align: center; color: #fff; }
+.q2-screen:empty, .q2-screen:has(.q2-screen-top:empty):has(.q2-screen-mid:empty) { display: none; }
+.q2-screen-top { font: 800 15px var(--font-mono, monospace); letter-spacing: .2em; color: #67e8f9; white-space: nowrap; }
+.q2-screen-mid { font: 900 30px var(--font-display, sans-serif); letter-spacing: .04em; line-height: 1.05; color: #fde68a; text-shadow: 0 0 12px rgb(250 204 21 / .8);
+  white-space: nowrap; max-width: 440px; overflow: hidden; text-overflow: ellipsis; }
+
+/* each character layer is clipped at its podium top */
+.q2-slot { position: absolute; inset: 0; pointer-events: none; }
+.q2-who { position: absolute; transform-origin: 50% 65%; animation: q2-breathe 3.2s ease-in-out infinite; will-change: transform; }
+.q2-pose { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .12s linear; }
+.q2-pose.on { opacity: 1; }
+.q2-who[data-mood='thinking'] { animation: q2-sway 2.6s ease-in-out infinite; }
+.q2-who[data-mood='happy'] { animation: q2-hop .9s ease-in-out 2; }
+.q2-who[data-mood='celebrate'] { animation: q2-hop .7s ease-in-out infinite; }
+.q2-who[data-mood='sad'] { animation: q2-sink .6s ease-out both; }
+.q2-host .q2-who[data-mood='talking'], .q2-host .q2-who[data-mood='presenting'] { animation: q2-talk .5s ease-in-out infinite; }
+.q2-who.swap .q2-pose.on { animation: q2-swap .22s ease-out; }
+.q2-who.nod .q2-pose.on { animation: q2-nod .3s ease-out; }
+@keyframes q2-breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.006, .996); } }
+@keyframes q2-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg) translateY(-2px); } }
+@keyframes q2-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-18px) scale(1.02, .98); } 60% { transform: translateY(-14px); } }
+@keyframes q2-sink { to { transform: translateY(8px) scale(1, .985); } }
+@keyframes q2-talk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes q2-swap { 0% { transform: scale(1.03, .96); } 100% { transform: none; } }
+@keyframes q2-nod { 40% { transform: translateY(6px); } }
+
+/* glow on the wall behind a contestant */
+.q2-glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; opacity: 0; transition: opacity .3s, background .3s; background: radial-gradient(closest-side, rgb(255 255 255 / .55), transparent); }
+.q2-glow[data-state='thinking'] { opacity: .35; background: radial-gradient(closest-side, rgb(168 85 247 / .7), transparent); animation: q2-pulse 1.6s ease-in-out infinite; }
+.q2-glow[data-state='locked'] { opacity: .6; background: radial-gradient(closest-side, rgb(34 211 238 / .7), transparent); }
+.q2-glow[data-state='correct'] { opacity: .85; background: radial-gradient(closest-side, rgb(34 197 94 / .85), transparent); }
+.q2-glow[data-state='wrong'] { opacity: .7; background: radial-gradient(closest-side, rgb(239 68 68 / .8), transparent); }
+.q2-glow[data-state='timeout'] { opacity: .6; background: radial-gradient(closest-side, rgb(245 158 11 / .8), transparent); }
+.q2-glow[data-state='spotlight'] { opacity: .8; background: radial-gradient(closest-side, rgb(255 255 255 / .7), transparent); }
+.q2-glow[data-state='winner'] { opacity: 1; background: radial-gradient(closest-side, rgb(250 204 21 / .95), transparent); animation: q2-pulse 1.2s ease-in-out infinite; }
+@keyframes q2-pulse { 50% { transform: scale(1.08); } }
+
+/* spotlight beams from the rig */
+.q2-beam { position: absolute; top: 0; width: 300px; opacity: 0; transition: opacity .35s; pointer-events: none; mix-blend-mode: screen;
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 240 / .38)); }
+.q2-beam.on { opacity: 1; }
+.q2-beam[data-state='winner'] { background: linear-gradient(180deg, rgb(250 204 21 / .05), rgb(250 204 21 / .45)); }
+
+/* name and score on the lit strip of each podium */
+.q2-plate { position: absolute; height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; box-sizing: border-box;
+  border-radius: 10px; background: linear-gradient(180deg, #1d1145, #120a2b); border: 3px solid var(--c); box-shadow: 0 0 14px -2px var(--c), inset 0 1px 0 rgb(255 255 255 / .2);
+  color: #fff; transition: border-color .25s, box-shadow .25s, transform .25s; }
+.q2-name { font: 800 17px var(--font-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.q2-score { font: 900 24px var(--font-mono, monospace); color: #fde68a; }
+.q2-plate[data-state='locked'] { border-color: #22d3ee; box-shadow: 0 0 18px #22d3ee; }
+.q2-plate[data-state='thinking'] { animation: q2-platepulse 1.6s ease-in-out infinite; }
+.q2-plate[data-state='correct'] { border-color: #22c55e; box-shadow: 0 0 26px #22c55e; background: linear-gradient(180deg, #166534, #0f3d22); }
+.q2-plate[data-state='wrong'] { border-color: #ef4444; box-shadow: 0 0 20px #ef4444; background: linear-gradient(180deg, #7f1d1d, #450a0a); }
+.q2-plate[data-state='timeout'] { border-color: #f59e0b; box-shadow: 0 0 18px #f59e0b; background: linear-gradient(180deg, #78350f, #451a03); }
+.q2-plate[data-state='spotlight'] { transform: scale(1.08); box-shadow: 0 0 30px #fff; }
+.q2-plate[data-state='winner'] { border-color: #facc15; box-shadow: 0 0 34px #facc15; background: linear-gradient(180deg, #a16207, #713f12); transform: scale(1.1); }
+.q2-plate.counting .q2-score { animation: q2-tick .3s ease-in-out infinite; }
+@keyframes q2-platepulse { 50% { box-shadow: 0 0 22px var(--c); } }
+@keyframes q2-tick { 50% { transform: scale(1.18); } }
+
+/* the player's button flash */
+.q2-flash { position: absolute; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(255 255 255 / .95), rgb(255 80 80 / .6) 50%, transparent); }
+.q2-flash.on { animation: q2-flash .45s ease-out; }
+@keyframes q2-flash { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* lights down / gold finale / opening sweep */
+.q2-dim { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle at 963px 300px, transparent 140px, rgb(8 4 20 / .85) 300px); }
+.q2-dim.black { background: #07040f; }
+.q2-gold { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(80% 70% at 50% 30%, rgb(250 204 21 / .9), rgb(234 88 12 / .5)); }
+.q2.gold .q2-gold { opacity: 1; }
+.q2.sweep .q2-stage::before { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / .28) 48%, transparent 60%); background-size: 300% 100%; animation: q2-sweep 1.6s ease-in-out; }
+@keyframes q2-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.q2-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.q2-confetti i { position: absolute; top: -30px; width: 14px; height: 22px; border-radius: 3px; animation: q2-fall linear infinite; }
+@keyframes q2-fall { to { transform: translateY(1140px) rotate(720deg); } }
+
+/* pause stops every loop; reduced motion turns them off */
+.q2.paused * { animation-play-state: paused !important; }
+.q2.reduced *, .q2.reduced .q2-stage::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .q2 *, .q2 .q2-stage::before { animation: none !important; transition: none !important; } }

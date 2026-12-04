@@ -17,7 +17,7 @@ function pick(a: string) {
 }
 const warnings = computed(() => props.items.flatMap((i) => {
   const hit = (CONTAINS[i] || []).filter((a) => answer.value.list.includes(a))
-  return hit.length ? [`${labelOf(i)} usually contains ${hit.join(' and ')}.`] : []
+  return hit.length ? [tr('{0} usually contains {1}.', [labelOf(i), hit.map((x) => tr(x)).join(tr(' and '))])] : []
 }))
 const custom = computed(() => props.items.filter((i) => !FOOD[i]))
 const first = ref<HTMLButtonElement | null>(null)
@@ -27,43 +27,43 @@ onMounted(() => first.value?.focus())
 <template>
   <section class="order" role="dialog" aria-modal="true" aria-labelledby="order-h">
     <div class="card">
-      <p class="tag">Order card</p>
-      <h2 id="order-h">Any allergies or dietary needs?</h2>
-      <p class="dim">Choose <b>None</b>, or every allergy that applies. The kitchen checks the finished recipe against these.</p>
+      <p class="tag">{{ $t('Order card') }}</p>
+      <h2 id="order-h">{{ $t('Any allergies or dietary needs?') }}</h2>
+      <p class="dim">{{ $t('Choose') }} <b>{{ $t('None') }}</b>{{ $t(', or every allergy that applies. The kitchen checks the finished recipe against these.') }}</p>
 
-      <div class="chips" role="group" aria-label="Allergies">
+      <div class="chips" role="group" :aria-label="$t('Allergies')">
         <button ref="first" type="button" class="chip none" :aria-pressed="answer.none" @click="pickNone">
-          <span aria-hidden="true">{{ answer.none ? '✓' : '○' }}</span> None
+          <span aria-hidden="true">{{ answer.none ? '✓' : '○' }}</span> {{ $t('None') }}
         </button>
         <button v-for="a in ALLERGIES" :key="a" type="button" class="chip" :aria-pressed="answer.list.includes(a)" @click="pick(a)">
-          <span aria-hidden="true">{{ answer.list.includes(a) ? '⚠' : '+' }}</span> {{ a }}
+          <span aria-hidden="true">{{ answer.list.includes(a) ? '⚠' : '+' }}</span> {{ $t(a) }}
         </button>
       </div>
 
       <div class="serv">
-        <span id="serv-l">Servings</span>
+        <span id="serv-l">{{ $t('Servings') }}</span>
         <div class="stepper" role="group" aria-labelledby="serv-l">
-          <button type="button" :disabled="servings <= 1" aria-label="Fewer servings" @click="servings--">−</button>
+          <button type="button" :disabled="servings <= 1" :aria-label="$t('Fewer servings')" @click="servings--">−</button>
           <output aria-live="polite">{{ servings }}</output>
-          <button type="button" :disabled="servings >= 4" aria-label="More servings" @click="servings++">+</button>
+          <button type="button" :disabled="servings >= 4" :aria-label="$t('More servings')" @click="servings++">+</button>
         </div>
       </div>
 
       <ul v-if="warnings.length" class="warn" role="status">
-        <li v-for="w in warnings" :key="w">⚠ {{ w }} The safety check will decide whether this dish can be served.</li>
+        <li v-for="w in warnings" :key="w">{{ $t('⚠ {0} The safety check will decide whether this dish can be served.', [(w)]) }}</li>
       </ul>
-      <p v-if="custom.length" class="dim small">Special orders are checked by Inspector Hana; anything the kitchen does not recognise is set aside.</p>
+      <p v-if="custom.length" class="dim small">{{ $t('Special orders are checked by Inspector Hana; anything the kitchen does not recognise is set aside.') }}</p>
 
       <p v-if="error" class="err" role="alert">{{ error }}</p>
-      <p class="disclaimer"><span aria-hidden="true">ⓘ</span> A fun simulation, not medical or food-safety advice. Never rely on an AI recipe for a real allergy.</p>
+      <p class="disclaimer"><span aria-hidden="true">ⓘ</span> {{ $t('A fun simulation, not medical or food-safety advice. Never rely on an AI recipe for a real allergy.') }}</p>
 
       <div class="row">
-        <button type="button" class="btn ghost" :disabled="busy" @click="emit('back')">Back to the counter</button>
+        <button type="button" class="btn ghost" :disabled="busy" @click="emit('back')">{{ $t('Back to the counter') }}</button>
         <button type="button" class="btn" :disabled="!answered || !items.length || busy" @click="emit('send', answer.none ? [] : answer.list, servings)">
-          <span v-if="busy" class="spin" aria-hidden="true" />{{ busy ? 'Sending…' : 'Hand the bowl over' }}
+          <span v-if="busy" class="spin" aria-hidden="true" />{{ busy ? $t('Sending…') : $t('Hand the bowl over') }}
         </button>
       </div>
-      <p v-if="!answered" class="dim small">Pick “None” or at least one allergy to continue.</p>
+      <p v-if="!answered" class="dim small">{{ $t('Pick “None” or at least one allergy to continue.') }}</p>
     </div>
   </section>
 </template>

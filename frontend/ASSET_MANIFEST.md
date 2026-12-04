@@ -14,7 +14,10 @@ The game is fully playable without any of them.
 | 20+ ingredient illustrations | `app/components/IngredientIcon.vue` | Matched by name; custom typed ingredients get a labelled jar. |
 | Plated dish, evidence cards, podiums, LED wall | inside the game pages / components | CSS + SVG. |
 | World backdrops + particles (rain, embers/steam, stage glints, dust) | `app/components/CinematicBackground.vue` | Canvas 2D. Runs only on "HI" quality with motion allowed; stops while the tab is hidden. |
-| Sound effects + ambience | `app/composables/useSfx.ts` | Synthesised with the Web Audio API, so there are no audio files to license. **Muted by default.** Every cue is also shown on screen. |
+| Sound effects + ambience | `app/composables/useSfx.ts` | Effects synthesised with the Web Audio API. **Muted by default.** Every cue is also shown on screen. |
+| Background music | `public/audio/music/{arcade_menu,midnight_mansion,fridge_wars,quiz_showdown}_bgm.ogg`, played by `app/utils/musicLoop.ts` | Supplied by the project owner (AI_Arcade_Music_Pack and Retro Audio Pack). Gapless Web Audio loops, balanced to the same loudness. Only one place plays at a time: the lobby plays `arcade_menu_bgm`; a 2D/3D game takes the music over (`useSfx().claimMusic`) and plays its own track through its engine; a classic board plays its game's track. The **Music** switch turns off all background sound (music and the game's ambience / audience bed); the **Sound** switch turns off everything. If a file fails to load (e.g. OGG on old Safari) the game just stays silent. |
+| 3D cast looks | `app/game/avatars.ts` (`Extra` add-ons), `app/game/kitchen/models.ts`, `app/game/quiz/avatars.ts` | The CC0 rigged models are recoloured and given add-ons (chef hat, glasses, beards, caps, headphones, buns, aprons, bow tie…) sized from each model's own face and body, so the 3D Fridge Wars and Quiz Showdown cast match their 2D art. The suit model's pistol is hidden. |
+| How to play guide | `app/components/HowToPlay.vue`, `app/composables/useHowTo.ts` | Text only. Opens on a player's first visit to each game (remembered in localStorage `aa-howto-seen`); reopened from **?** buttons, pause menus and classic boards. |
 | Fonts: Space Grotesk, Inter, JetBrains Mono | npm `@fontsource-variable/*` (bundled, SIL OFL) | No external font CDN. |
 
 ## 2. Planned prerendered art (does not exist yet)
@@ -46,6 +49,27 @@ from primitives (boxes, lathes, spheres) with PBR materials and textures painted
 It is atmospheric and fully playable, but it is **not** production-quality art and should not be presented
 as realistic. The characters in particular are simple stylised mannequins with idle breathing, blinking,
 head tracking and a mouth flap. They have no facial rig, no skinned animation and no lip-sync.
+
+### Drawn suspect portraits (2D)
+
+The 3D mansion stays as it is. The 2D art is used for the suspect faces.
+
+- **Art:** supplied by the project owner (AI-generated originals, 21 files), following `ART_ASSET_LIST.md`.
+  - **Originals:** in `frontend/art-src/mansion/` (PNG, 768×768).
+  - **Shipped copies:** in `public/art/mansion/` (WebP, 384×384, about 0.5 MB in total).
+  - **Fixed set (replaces the first 20 portraits):** every suspect is drawn at the same size with room around them, the talking hand stays inside the frame, and Clara's and Mira's sad poses now have brown eyes like their other poses. Because the new drawings sit low in the frame, the export crops **the same square for all 20** (680×680 from the bottom centre, then 384×384), so the faces read at small sizes. `victim_card` is unchanged.
+  - **Files:** `clara|elias|victor|mira|noah` × `idle|talking|happy|sad`, plus `victim_card`.
+- **Where they show:**
+  - The notebook's suspect list, and the victim card on the notebook's victim page.
+  - The interrogation bar. The talking pose is used while an answer streams in.
+  - The accusation screens.
+  - The ending, where the caught culprit uses the sad pose. This only happens after the server's verdict.
+  - The classic board, through `CharacterPortrait.vue`.
+- **Code:** `app/utils/mansionArt.ts`. Suspects are matched by the case's first names.
+- **Fairness:**
+  - The portraits are used all five or none. If any picture fails to load, the 3D game keeps its rendered snapshots.
+  - Every suspect has the same poses, crop and lighting, and nobody holds an object.
+  - A pose never comes from anything the player has not been told.
 
 ### Shipped now (original, generated in code)
 
@@ -114,6 +138,41 @@ with PBR materials and canvas-painted textures. The crew reuse the stylised mann
 facial rig, no skinned animation, no hand/finger animation and no lip-sync**. Chopping, stirring and tasting are arm
 swings, not mocap. It is bright and playable, but it is not production-quality character art.
 
+### 2D cartoon kitchen (default view)
+
+The default view is now a flat cartoon kitchen. It is plain DOM and CSS with no WebGL. The 3D restaurant is
+still in the pause menu ("Restaurant → 3D restaurant"), and so is the classic board.
+
+- **Art:** supplied by the project owner (AI-generated, 36 files), following `ART_ASSET_LIST.md`.
+  - **Originals:** in `frontend/art-src/fridge/` (PNG), together with the pack's own README and manifest.
+  - **Shipped copies:** in `public/art/fridge/` (WebP), about 1.9 MB in total instead of about 22 MB. Characters are 512×768 and the kitchen is 1920×1080.
+- **Where everyone is:**
+  - Inspector Hana stands at the pass (the back counter under the window).
+  - Chef Ray and Nutritionist Mei stand behind the right island.
+  - **Three layers:** the kitchen picture, then the people, then the counters (the pass counter with its tap, and the right island with its stove and pot) cut out of the same kitchen picture and drawn on top. The counters hide the lower bodies the way the room would; Mei's legs show past the end of the island. Outlines: `PASS_FRONT` and `ISLAND_FRONT` in `stage2d.ts`.
+  - **Anchoring:** every person has one box anchored at the feet (bottom centre, `SLOT` in `stage2d.ts`). All poses are stacked in that box at their natural aspect ratio and cross-fade, so a pose change never moves or resizes anyone.
+  - The waiter walks on the floor.
+  - Judge Kai sits at a separate "Judge's table" panel.
+  - The diners appear beside the verdict card: happy when the dish is served, sad when it is refused.
+- **Bowl and plate:** both are drawn in CSS from the real ingredient list, as coloured pieces. The plate is an illustration of the recipe, the same as in 3D.
+- **Code:** `app/game/kitchen/stage2d.ts` and `stage2d.css`. It implements the `KitchenView` interface (`app/game/kitchen/stage.ts`) shared with the 3D engine, so `Game.vue` runs the same server-driven order on both. The measured positions are in `SLOT` and the spots at the top of `stage2d.ts`.
+- **Honest limits of this art pack.** The pack's README says some poses are drafts; I checked each one:
+  - **Fixed set (11 replacement files):** `hana_writing`, `mei_checking`, `ray_cooking`, all five `kai_*`, `waiter_carry` and both walk frames were redrawn as full-body pictures on the feet line.
+    - `hana_writing` and `mei_checking` match their idle poses and are shipped as they are.
+    - `ray_cooking` has the same head size as `ray_idle` but is drawn with the head 85 px lower, so the export moves it up 85 px (no scaling) to keep his head still when he starts cooking. His feet are hidden by the island. The pan sits at waist height behind the island, so he reads as cooking at the island's stove.
+  - **Kai:** now full body, with grey hair and beard, a white suit, a blue tie and a clipboard, as the spec asks. He still works at the judge's table panel (the optional `kitchen_judge.png` was not made), where the table covers his legs.
+  - **`waiter_carry`:** now used. When the waiter takes the bowl he switches to this pose; the CSS bowl hides and its food pile is drawn into the bowl he holds (`CARRY_BOWL` in `stage2d.ts`).
+  - **`waiter_walk1` / `walk2`:** used only when he brings out the covered plate. The two frames are close but not a perfectly matched cycle.
+  - **Edges:** the redrawn work poses and walk frames were upscaled from lower-resolution art, so their edges are a little soft (less than before).
+- **Fallback:** if any picture fails to load, the page uses the 3D restaurant instead, or the classic board when there is no WebGL.
+- **Tested:**
+  - The stage alone, on a test page:
+    - The order flow: intro, collect, each crew stage, the safety scan, judging, redo, served with the close-up and tasting, and refused.
+    - Phone portrait.
+    - About 144 fps on this machine.
+  - `nuxi build` passes.
+- **Not yet tested:** a full logged-in order in the real app.
+
 ### Shipped now (original, generated in code)
 
 | Asset | Where | Notes |
@@ -176,6 +235,36 @@ Code: `app/game/quiz/engine.ts` (scene, cameras, podiums, cinematics), `app/game
 `app/game/quiz/cast.ts` (names, colours, topic art, predetermined host lines), `app/components/quiz/*.vue` (HUD,
 lobby, countdown, results, pause). The classic board (`app/components/QuizBoard.vue`) is the fallback without WebGL
 and can be chosen in the pause menu.
+
+### 2D cartoon stage (default view)
+
+The default view is now a flat cartoon stage. It is plain DOM and CSS with no WebGL, so it is light and smooth. The
+3D studio below is still available from the pause menu ("Studio → 3D studio"). The classic board is still there too.
+
+- **Art:** supplied by the project owner (AI-generated originals, 26 files), following `ART_ASSET_LIST.md`.
+  - **Originals:** in `frontend/art-src/quiz/` (PNG). Characters are 1024×1536, transparent, with the feet on the same line. The stage is 1920×1080.
+  - **Shipped copies:** in `public/art/quiz/` (WebP), about 1.5 MB in total instead of about 17 MB. Characters are 512×768 and the stage is 1920×1080.
+  - **Re-export:** if the art changes, export the PNGs to WebP again at the same sizes.
+- **Cast and poses:**
+  - You = `you_*`, Riko = `riko_*`, Dr. Vega = `vega_*`, Jax = `jax_*`, each with idle / talking / thinking / happy / sad.
+  - Lumi = `lumi_*`, with idle / talking / presenting / happy / sad.
+  - Each contestant stands at the podium that matches their outfit: You blue, Dr. Vega yellow, Riko red, Jax green.
+- **Code:** `app/game/quiz/stage2d.ts` and `stage2d.css`. It implements the same `ShowStage` interface (`app/game/quiz/stage.ts`) as the 3D engine, so `Game.vue` runs the same server-driven show on both.
+  - **Podiums:** they are painted into the background. Each character layer is clipped at its podium's top edge, with a rounded notch so the red button stays in front. The measured positions are in `SLOT` in `stage2d.ts`.
+  - **Pose changes:**
+    - Everyone thinks while the clock runs.
+    - After the server's recap, each contestant shows happy or sad, with green, red or amber lights.
+    - Lumi uses talking or presenting during her lines and the intros.
+    - On the final screen, everyone who shares the top score gets the gold winner light. Confetti only appears when the player is a winner.
+  - **Motion:** only transform and opacity are animated. Animations stop while paused and are turned off by reduced motion.
+- **Fallback:** if any picture fails to load, the page uses the 3D studio instead, or the classic board when there is no WebGL.
+- **Fairness is unchanged:**
+  - The stage only shows what the server has sent.
+  - Rivals keep the same thinking pose until the recap, so a pose never hints at an answer.
+- **Tested:**
+  - The stage alone, on a test page: intro, thinking, reveal, a tie at the final, phone portrait, and about 120 fps on this machine.
+  - `nuxi build` passes.
+- **Not yet tested:** a full logged-in game in the real app.
 
 ### Shipped now (original, generated in code)
 

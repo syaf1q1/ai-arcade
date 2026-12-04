@@ -38,13 +38,14 @@ key (`"correct"` absent from the open quiz round), the mystery solution (only af
 (`_final`, `_usage` stripped) and cross-player access (404). The eval drivers repeat these scans on every run
 (`secret_absent`, `no_final`, `other_player_blocked` graders).
 
-## Dependency audits (2026-12-04)
+## Dependency audits (npm 2026-12-04; Python, Caddy, Mailpit 2026-12-05)
 
 | Component | Result | Action |
 |---|---|---|
 | Nuxt frontend (`npm audit`) | 10 findings: 9 moderate (Nitro/`archiver`/`readdir-glob`/`minimatch` chain inside Nuxt 4.7.1) and 1 high (`tar` 7.5.24, reached only through the build-time file tracer `@vercel/nft` → `@mapbox/node-pre-gyp`) | `npm audit fix` applied (no change to these); npm's only offered fix is *downgrading* Nuxt to 4.6.3, which we decline. None of these packages run in the production page server (`.output`); they are build tools. Re-check on each Nuxt release |
-| Python services (`pip-audit`) | **not run yet** — `pip-audit` is not installed in the four environments | run `python -m pip install pip-audit && python -m pip_audit -r <service>/requirements.txt` in each environment before release and record the result here |
-| Caddy | use a current Caddy 2 release; check its advisories at install time | — |
+| Python services (`pip-audit` 2.x) | **No known vulnerabilities** in any of the four environments: gateway (34 packages), mystery (59), kitchen (126), quiz (56). Every installed package was checked, none skipped | pip-audit ran from its own throwaway environment so the service environments were not changed: `pip freeze > frozen.txt`, then `pip-audit -r frozen.txt --no-deps --disable-pip`. Re-run before each release and after any dependency change |
+| Caddy | **Pinned: v2.11.9 or newer.** Advisories read on 2026-12-05: 2026-06-08 high (Windows `file_server` encoded backslash, fixed 2.11.4); 2026-07-10 medium (`forward_auth` + `reverse_proxy` wrong upstream, fixed 2.11.5); 2026-10-13 low (hop-by-hop headers leaked, fixed 2.11.5); 2026-11-04 one high and four medium (`file_server`, `rewrite`, `file` matcher, `php_fastcgi`, private keys under `./caddy`, fixed 2.11.8). None published after 2.11.8 | We use only `reverse_proxy`, so most of these never applied, but 2.11.9 (the newest release, 2026-11-05) is the first after all fixes. The `Caddyfile` states the minimum; check with `caddy version` |
+| Mailpit (development mailbox) | **Pinned: `axllent/mailpit:v1.34.1`** (was `:latest`). Advisories up to 2026-11-17 are all fixed by 1.34.0 or earlier (SMTP parser crash, thumbnail CPU/memory, WebSocket origin bypass, SSRF in Link Check) | Its web page is not published (port commented out in `docker-compose.yml`); it receives mail only from the gateway on the private network. Bump the pin after reading new advisories |
 
 ## Before you push
 

@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import jobs
 from arcade import api_docs, from_gateway, setting
-from recorder import REQUEST_ID, RUN_ID
+from recorder import LANG, REQUEST_ID, RUN_ID, lang_from
 
 app = FastAPI(title="Fridge Wars", **api_docs())
 store = None
@@ -26,6 +26,7 @@ def get_store():
 async def context(request: Request, call_next):
     RUN_ID.set(request.headers.get("x-run-id", "")[:40])
     REQUEST_ID.set(request.headers.get("x-request-id", "")[:40])
+    LANG.set(lang_from(request.headers.get("x-lang")))
     return await call_next(request)
 
 
