@@ -5,7 +5,35 @@
 import * as THREE from 'three'
 
 export type Clip = 'Idle' | 'Idle_Neutral' | 'Walk' | 'Wave' | 'Interact' | 'HitRecieve' | 'HitRecieve_2'
-export interface Look { file: 'Casual' | 'Adventurer' | 'Formal' | 'Punk' | 'Suit' | 'Man_Farmer' | 'Man_Suit' | 'Man_Casual_2'; height: number; colors: Record<string, string> }
+/**
+ * Small add-ons that make a shared model look like that character's 2D art: hats, glasses, hair shapes, aprons…
+ * They are sized from the model's own head and body, then fixed to a bone so they move with the animation.
+ */
+export type Extra =
+  | { kind: 'glasses'; color: string }
+  | { kind: 'beard'; color: string; full?: boolean }
+  | { kind: 'chefHat' }
+  | { kind: 'cap'; color: string; brim?: string; back?: boolean }
+  | { kind: 'headphones'; color: string }
+  | { kind: 'headband'; color: string; bow?: boolean }
+  | { kind: 'bun'; color: string; double?: boolean }
+  | { kind: 'afro'; color: string }
+  | { kind: 'curls'; color: string }
+  | { kind: 'apron'; color: string; long?: boolean }
+  | { kind: 'neckerchief'; color: string }
+  | { kind: 'bowtie'; color: string }
+  | { kind: 'panel'; color: string }
+export interface Look {
+  file: 'Casual' | 'Adventurer' | 'Formal' | 'Punk' | 'Suit' | 'Man_Farmer' | 'Man_Suit' | 'Man_Casual_2'
+  height: number
+  /** Material name → colour. */
+  colors: Record<string, string>
+  /** Materials to hide (e.g. a hat that belongs to the model file). */
+  hide?: string[]
+  /** Body width relative to the model (1 = as modelled). */
+  girth?: number
+  extras?: Extra[]
+}
 export const PEOPLE_DIR = '/models/people/'
 
 const ARM_BONES = /^(Shoulder|UpperArm|LowerArm|Wrist|Index|Middle|Ring|Pinky|Thumb)/
@@ -26,11 +54,13 @@ export class Avatar {
 
   constructor(model: THREE.Object3D, clips: THREE.AnimationClip[], look: Look) {
     model.traverse((o: any) => {
+      if (o.name === 'Pistol') o.visible = false   // the suit model comes holding a pistol; nobody here carries one
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false
         const ms = (Array.isArray(o.material) ? o.material : [o.material]).map((m: THREE.MeshStandardMaterial) => {
           const c = m.clone()
           const hex = look.colors[m.name]; if (hex) c.color.set(hex)
+          if (look.hide?.includes(m.name)) c.visible = false
           c.roughness = Math.min(c.roughness, 0.75)
           return c
         })
@@ -61,6 +91,8 @@ export class Avatar {
     const box = new THREE.Box3().setFromObject(model, true)
     const h = box.max.y - box.min.y
     if (h > 0.01) { this.scale = look.height / h; model.scale.setScalar(this.scale); model.position.y = -box.min.y * this.scale }
+    if (look.girth) { model.scale.x *= look.girth; model.scale.z *= look.girth }
+    if (look.extras?.length) dress(this.root, model, look.extras)
   }
   /** The moment in "Interact" where the right hand is furthest forward (used to hold a carry pose). */
   private findReachPeak(model: THREE.Object3D) {
@@ -134,4 +166,157 @@ export async function loadAvatars<K extends string>(looks: Record<K, Look>, base
     out[k] = new Avatar(SkeletonUtils.clone(g.scene), g.animations, looks[k])   // always a fresh copy of the file's scene
   }
   return out
+}
+
+// ───────────────────────── add-ons ─────────────────────────
+const boneKey = (n: string) => n.replace(/\./g, '')
+/** Bounding box (in the avatar root's space) of the vertices mostly driven by the given bones. */
+function partBox(root: THREE.Object3D, model: THREE.Object3D, bones: string[], onlyMat?: RegExp) {
+  const want = new Set(bones.map(boneKey))
+  const box = new THREE.Box3(), v = new THREE.Vector3(), inv = new THREE.Matrix4().copy(root.matrixWorld).invert()
+  model.traverse((o: any) => {
+    if (!o.isSkinnedMesh) return
+    if (onlyMat && !onlyMat.test((Array.isArray(o.material) ? o.material[0] : o.material).name)) return
+    const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight
+    const names: string[] = o.skeleton.bones.map((b: THREE.Bone) => boneKey(b.name))
+    for (let i = 0; i < pos.count; i++) {
+      let best = 0, bw = -1
+      for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k) } }
+      if (!want.has(names[best])) continue
+      v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).applyMatrix4(inv)
+      box.expandByPoint(v)
+    }
+  })
+  return box
+}
+function findBone(model: THREE.Object3D, name: string) {
+  let b: THREE.Bone | null = null
+  model.traverse((o: any) => { if (!b && o.isBone && boneKey(o.name) === name) b = o })
+  return b as THREE.Bone | null
+}
+const matCache = new Map<string, THREE.MeshStandardMaterial>()
+function mat(color: string, rough = 0.7, metal = 0) {
+  const k = `${color}|${rough}|${metal}`
+  if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }))
+  return matCache.get(k)!
+}
+function put(g: THREE.Group, geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) {
+  const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz)
+  o.castShadow = true; g.add(o); return o
+}
+
+function dress(root: THREE.Object3D, model: THREE.Object3D, extras: Extra[]) {
+  root.updateMatrixWorld(true)
+  const head = partBox(root, model, ['Head'])
+  const chest = partBox(root, model, ['Chest', 'Torso'])
+  const hips = partBox(root, model, ['Hips', 'Abdomen'])
+  const legs = partBox(root, model, ['UpperLeg.L', 'UpperLeg.R'])
+  if (head.isEmpty()) return
+  // the face is the skin part of the head: chin to hairline, without the hair
+  let face = partBox(root, model, ['Head'], /^Skin$/)
+  if (face.isEmpty()) face = head
+  const hc = head.getCenter(new THREE.Vector3()), hs = head.getSize(new THREE.Vector3())
+  const w = hs.x / 2, d = hs.z / 2, hb = head.min.y, ht = head.max.y, hh = hs.y
+  const front = face.max.z
+  const fb = face.min.y, fh = face.max.y - face.min.y, fw = (face.max.x - face.min.x) / 2
+  const eyeY = fb + fh * 0.6
+  const neckY = hb + 0.02
+  const byBone: Record<string, THREE.Group> = {}
+  const group = (bone: string) => (byBone[bone] ??= new THREE.Group())
+
+  for (const e of extras) {
+    switch (e.kind) {
+      case 'glasses': {
+        const g = group('Head'), m = mat(e.color, 0.35, 0.3), y = eyeY, z = front + 0.004, r = fw * 0.3
+        for (const s of [-1, 1]) put(g, new THREE.TorusGeometry(r, r * 0.17, 8, 24), m, hc.x + s * fw * 0.42, y, z)
+        put(g, new THREE.BoxGeometry(fw * 0.26, r * 0.25, r * 0.25), m, hc.x, y + r * 0.2, z)
+        for (const s of [-1, 1]) put(g, new THREE.BoxGeometry(r * 0.25, r * 0.25, d * 1.1), m, hc.x + s * fw * 0.74, y + r * 0.2, z - d * 0.55)
+        break
+      }
+      case 'beard': {
+        const g = group('Head'), m = mat(e.color, 0.95)
+        // the lower half of a squashed sphere around the jaw, plus a moustache under the nose
+        put(g, new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m, hc.x, fb + fh * 0.4, front - d * 0.5, fw * (e.full ? 1.02 : 0.92), fh * (e.full ? 0.36 : 0.3), d * 0.55)
+        put(g, new THREE.BoxGeometry(fw * 0.7, fh * 0.05, d * 0.14), m, hc.x, fb + fh * 0.43, front - d * 0.03)
+        break
+      }
+      case 'chefHat': {
+        const g = group('Head'), m = mat('#fbfbf7', 0.85)
+        put(g, new THREE.CylinderGeometry(w * 1.02, w * 1.0, hh * 0.38, 24), m, hc.x, ht - hh * 0.02, hc.z)
+        for (const [x, z] of [[0, 0], [-0.45, 0.1], [0.45, 0.1], [0, -0.35]]) put(g, new THREE.SphereGeometry(w * 0.72, 18, 12), m, hc.x + x * w, ht + hh * 0.3, hc.z + z * d)
+        put(g, new THREE.CylinderGeometry(w * 1.03, w * 1.03, hh * 0.06, 24, 1, true), mat('#e6532f', 0.6), hc.x, ht - hh * 0.12, hc.z)
+        break
+      }
+      case 'cap': {
+        const g = group('Head'), m = mat(e.color, 0.7), mb = mat(e.brim || e.color, 0.7), sgn = e.back ? -1 : 1
+        const cy = fb + fh * 0.86
+        put(g, new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m, hc.x, cy, hc.z, w * 1.06, Math.max(0.04, ht - cy + 0.01), d * 1.06)
+        put(g, new THREE.CylinderGeometry(w * 0.85, w * 0.85, hh * 0.03, 24, 1, false, -Math.PI / 2, Math.PI), mb, hc.x, cy, hc.z + sgn * d * 0.75, 1, 1, 0.9, 0, e.back ? Math.PI : 0, 0)
+        break
+      }
+      case 'headphones': {
+        const g = group('Neck'), m = mat(e.color, 0.5, 0.2), y = neckY - hh * 0.06
+        put(g, new THREE.TorusGeometry(w * 0.9, w * 0.11, 8, 28, Math.PI * 1.3), m, hc.x, y, hc.z, 1, 1, 1, Math.PI / 2, 0, -Math.PI * 0.15 + Math.PI)
+        for (const s of [-1, 1]) put(g, new THREE.CylinderGeometry(w * 0.32, w * 0.32, w * 0.22, 18), mat('#2b6cb0', 0.45), hc.x + s * w * 0.6, y, hc.z + d * 0.35, 1, 1, 1, Math.PI / 2, 0, 0)
+        break
+      }
+      case 'headband': {
+        const g = group('Head'), m = mat(e.color, 0.6)
+        put(g, new THREE.TorusGeometry(1, 0.1, 8, 32), m, hc.x, fb + fh * 0.98, hc.z, w * 1.02, d * 1.04, w * 0.9, Math.PI / 2 - 0.3, 0, 0)
+        if (e.bow) for (const s of [-1, 1]) put(g, new THREE.SphereGeometry(1, 12, 8), m, hc.x + s * w * 0.32, ht + hh * 0.02, hc.z - d * 0.15, w * 0.3, hh * 0.13, d * 0.12, 0, 0, s * 0.5)
+        break
+      }
+      case 'bun': {
+        const g = group('Head'), m = mat(e.color, 0.85)
+        if (e.double) for (const s of [-1, 1]) put(g, new THREE.SphereGeometry(w * 0.42, 16, 12), m, hc.x + s * w * 0.62, ht - hh * 0.04, hc.z - d * 0.1)
+        else put(g, new THREE.SphereGeometry(w * 0.5, 16, 12), m, hc.x, ht + hh * 0.02, hc.z - d * 0.35)
+        break
+      }
+      case 'afro': {
+        const g = group('Head'), m = mat(e.color, 0.95)
+        put(g, new THREE.SphereGeometry(1, 20, 16), m, hc.x, fb + fh * 0.95, hc.z - d * 0.5, w * 1.6, hh * 0.62, d * 1.25)
+        break
+      }
+      case 'curls': {
+        const g = group('Head'), m = mat(e.color, 0.9)
+        for (const [x, z] of [[-0.55, 0.35], [0, 0.45], [0.55, 0.35], [-0.6, -0.2], [0.6, -0.2], [0, -0.3], [-0.25, 0.05], [0.25, 0.05]]) put(g, new THREE.SphereGeometry(w * 0.42, 12, 10), m, hc.x + x * w, ht - hh * 0.12, hc.z + z * d)
+        break
+      }
+      case 'apron': {
+        if (hips.isEmpty()) break
+        const g = group('Hips'), m = mat(e.color, 0.8)
+        const top = hips.max.y - (hips.max.y - hips.min.y) * 0.2, bottom = legs.isEmpty() ? hips.min.y : legs.min.y + (e.long ? 0 : (legs.max.y - legs.min.y) * 0.45)
+        // a skirt wrapped round the front half of the hips, flaring a little towards the knees
+        const both = legs.isEmpty() ? hips : hips.clone().union(legs)
+        const cx = (both.max.x + both.min.x) / 2, cz = (both.max.z + both.min.z) / 2
+        const rx = (both.max.x - both.min.x) / 2 * 1.06, rz = (both.max.z - both.min.z) / 2 * 1.12
+        const side = new THREE.MeshStandardMaterial({ color: e.color, roughness: 0.8, side: THREE.DoubleSide })
+        put(g, new THREE.CylinderGeometry(1, 1.12, top - bottom, 20, 1, true, -Math.PI * 0.42, Math.PI * 0.84), side, cx, (top + bottom) / 2, cz, rx, 1, rz)
+        put(g, new THREE.TorusGeometry(1, 0.04, 6, 28), m, cx, top, cz, rx * 1.01, rz * 1.01, 0.45, Math.PI / 2, 0, 0)   // waistband
+        break
+      }
+      case 'neckerchief': {
+        const g = group('Chest'), m = mat(e.color, 0.7)
+        put(g, new THREE.TorusGeometry(w * 0.7, w * 0.16, 8, 24), m, hc.x, chest.max.y - 0.01, hc.z + d * 0.05, 1, 1, 1, Math.PI / 2, 0, 0)
+        put(g, new THREE.ConeGeometry(w * 0.32, hh * 0.32, 4), m, hc.x, chest.max.y - hh * 0.18, chest.max.z - 0.01, 1, 1, 0.35, Math.PI, Math.PI / 4, 0)
+        break
+      }
+      case 'bowtie': {
+        const g = group('Chest'), m = mat(e.color, 0.6)
+        for (const s of [-1, 1]) put(g, new THREE.ConeGeometry(w * 0.2, w * 0.34, 4), m, hc.x + s * w * 0.17, chest.max.y - 0.02, chest.max.z - 0.005, 1, 1, 0.5, 0, 0, s * Math.PI / 2)
+        put(g, new THREE.SphereGeometry(w * 0.09, 8, 6), m, hc.x, chest.max.y - 0.02, chest.max.z)
+        break
+      }
+      case 'panel': {
+        if (chest.isEmpty()) break
+        const g = group('Chest'), m = mat(e.color, 0.8), hgt = (chest.max.y - chest.min.y) * 0.8
+        put(g, new THREE.BoxGeometry((chest.max.x - chest.min.x) * 0.36, hgt, 0.01), m, hc.x, chest.max.y - hgt / 2 - 0.03, chest.max.z + 0.003)
+        break
+      }
+    }
+  }
+  for (const [name, g] of Object.entries(byBone)) {
+    const bone = findBone(model, name); if (!bone) continue
+    root.add(g); root.updateMatrixWorld(true); bone.attach(g)   // keep the placement, then follow the bone
+  }
 }

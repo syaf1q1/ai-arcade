@@ -17,12 +17,12 @@ const games = [
 <template>
   <section class="lobby">
     <header class="hero">
-      <p class="eyebrow">Tonight's line-up · 3 games</p>
-      <h1 class="title">The arcade is <span>open late.</span></h1>
-      <p class="dim lede">Three AI worlds, one account. Every score is checked by the code, not the model.</p>
+      <p class="eyebrow">{{ $t('Tonight\'s line-up · 3 games') }}</p>
+      <h1 class="title">{{ $t('The arcade is') }} <span>{{ $t('open late.') }}</span></h1>
+      <p class="dim lede">{{ $t('Three AI worlds, one account. Every score is checked by the code, not the model.') }}</p>
       <div v-if="me" class="player">
-        <span class="meta">Player</span><b>{{ me.username }}</b>
-        <span class="meta">Game ID</span><code>{{ me.game_id }}</code>
+        <span class="meta">{{ $t('Player') }}</span><b>{{ me.username }}</b>
+        <span class="meta">{{ $t('Game ID') }}</span><code>{{ me.game_id }}</code>
       </div>
     </header>
     <div class="cards">

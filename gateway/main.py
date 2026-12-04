@@ -363,7 +363,8 @@ async def play(request, db, user, game, path, method="POST", body=None, kind="ac
     if (game, action) in MODEL_ACTIONS or (game == "quiz" and kind == "new"):
         limits.take_daily_model_action(user.game_id)
     run_id = request.headers.get("x-run-id", "")[:40]
-    _, data = await proxy.forward(game, path, method, user.game_id, body, request.state.request_id, run_id)
+    _, data = await proxy.forward(game, path, method, user.game_id, body, request.state.request_id, run_id,
+                                  proxy.lang_of(request))
     return _settle(db, user, game, data)
 
 
@@ -394,7 +395,8 @@ async def mystery_ask_stream(gid: str, body: AskBody, request: Request, user: Pl
     limits.take("action", user.game_id, "Slow down a little.")
     limits.take_daily_model_action(user.game_id)
     upstream = await proxy.open_stream("mystery", f"games/{_id(gid)}/ask/stream", user.game_id, body.model_dump(),
-                                       request.state.request_id, request.headers.get("x-run-id", "")[:40])
+                                       request.state.request_id, request.headers.get("x-run-id", "")[:40],
+                                       proxy.lang_of(request))
 
     async def relay():
         try:

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import rules
 from arcade import data_dir
 from logs import log_event
-from recorder import RUN_ID
+from recorder import LANG, RUN_ID
 
 STAGES = ["inspecting", "cooking", "reviewing", "checking", "judging"]
 ACTIVE = {"queued", "inspecting", "cooking", "reviewing", "checking", "judging", "retrying"}
@@ -103,7 +103,8 @@ class JobStore:
             servings = rules.clean_servings(servings)
         except rules.BadOrder as exc:
             raise JobError(422, "invalid_input", str(exc))
-        request = {"ingredients": usable, "rejected": rejected, "allergies": allergies, "servings": servings}
+        request = {"ingredients": usable, "rejected": rejected, "allergies": allergies, "servings": servings,
+                   "lang": LANG.get()}
         with self.lock:  # atomic: one running job per player
             if owner in self.running:
                 raise JobError(409, "job_running", "Your kitchen is busy. Wait for the current dish.")
@@ -122,6 +123,7 @@ class JobStore:
     def _work(self, owner, oid, request, run_id=""):
         from flow import CookingFlow
         RUN_ID.set(run_id)
+        LANG.set(request.get("lang", "en"))  # kept with the order, so a restarted job keeps it
 
         def progress(stage, attempt):
             self._update(oid, status=stage, stage=stage, attempt=attempt)

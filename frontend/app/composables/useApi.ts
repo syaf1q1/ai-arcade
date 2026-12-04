@@ -1,4 +1,7 @@
 // One fetch wrapper for every page: same-origin /api, one silent refresh on 401, friendly errors.
+// Every call says which language the player chose, so the AI characters can answer in it.
+import { lang } from '~/utils/i18n'
+
 export interface ApiError { status: number; code: string; message: string; retryAfter?: number }
 
 let refreshing: Promise<boolean> | null = null
@@ -22,13 +25,14 @@ export function toApiError(e: any): ApiError {
     message = status === 0 ? 'Cannot reach the arcade. Check your connection.'
       : status === 429 ? 'Too many requests. Please wait a moment.'
       : status >= 500 ? 'The arcade had a problem. Please try again.' : 'That did not work.'
+    // translated where it is shown (retryText)
   }
   return { status, code: data?.code || 'error', message, retryAfter: retry }
 }
 
 export async function api<T = any>(path: string, opts: any = {}, retried = false): Promise<T> {
   try {
-    return await $fetch<T>(path, opts)
+    return await $fetch<T>(path, { ...opts, headers: { ...(opts.headers || {}), 'x-arcade-lang': lang.value } })
   } catch (e: any) {
     const status = e?.response?.status
     if (status === 401 && !retried && !path.startsWith('/api/auth/')) {
@@ -44,7 +48,7 @@ export async function api<T = any>(path: string, opts: any = {}, retried = false
 export async function apiStream(path: string, body: any, onToken: (t: string) => void, retried = false): Promise<any> {
   const res = await fetch(path, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+    headers: { 'content-type': 'application/json', accept: 'text/event-stream', 'x-arcade-lang': lang.value },
     body: JSON.stringify(body),
   })
   if (res.status === 401 && !retried && (await refreshSession())) return apiStream(path, body, onToken, true)
@@ -81,5 +85,7 @@ export async function apiStream(path: string, body: any, onToken: (t: string) =>
 
 export function retryText(err: ApiError | null) {
   if (!err) return ''
-  return err.retryAfter && !err.message.includes('seconds') ? `${err.message} (wait ${err.retryAfter}s)` : err.message
+  // Server and network messages are fixed sentences, so they translate like any other text.
+  const m = tr(err.message)
+  return err.retryAfter && !err.message.includes('seconds') ? tr('{0} (wait {1}s)', [m, err.retryAfter]) : m
 }

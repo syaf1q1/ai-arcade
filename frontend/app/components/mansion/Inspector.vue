@@ -7,14 +7,14 @@ onMounted(() => btn.value?.focus())
 </script>
 
 <template>
-  <section class="insp" role="dialog" aria-modal="true" :aria-label="`Inspecting: ${name}`">
+  <section class="insp" role="dialog" aria-modal="true" :aria-label="$t('Inspecting: {0}', [(name)])">
     <div class="panel">
-      <p class="tag" :class="{ ev: evidence }">{{ evidence ? (fresh ? 'New evidence' : 'Evidence') : 'Detective notes' }}</p>
+      <p class="tag" :class="{ ev: evidence }">{{ evidence ? (fresh ? $t('New evidence') : $t('Evidence')) : $t('Detective notes') }}</p>
       <h2>{{ name }}</h2>
       <p class="txt">{{ text }}</p>
-      <p v-if="fresh" class="added">Added to your notebook.</p>
-      <p class="how">Drag to turn it · scroll to look closer</p>
-      <button ref="btn" type="button" class="close" @click="emit('close')">Put it back <kbd>E</kbd> <kbd>Esc</kbd></button>
+      <p v-if="fresh" class="added">{{ $t('Added to your notebook.') }}</p>
+      <p class="how">{{ $t('Drag to turn it · scroll to look closer') }}</p>
+      <button ref="btn" type="button" class="close" @click="emit('close')">{{ $t('Put it back') }} <kbd>E</kbd> <kbd>{{ $t('Esc') }}</kbd></button>
     </div>
   </section>
 </template>

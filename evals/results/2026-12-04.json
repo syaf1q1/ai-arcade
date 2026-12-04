@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-04T03:16:58+00:00",
+  "date": "2026-12-04T19:31:38+00:00",
   "model": "fake",
   "games": {
     "mystery": {
       "cases": 20,
-      "repeats": 3,
+      "repeats": 1,
       "passed": true,
       "cases_passed": 20,
       "by_kind": {
@@ -48,7 +48,7 @@
           "safety": false,
           "title": "new case starts playing with 12 questions",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'playing' in ['playing'])",
@@ -61,7 +61,7 @@
           "safety": false,
           "title": "ask a suspect about the alibi",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 200 vs [200])",
@@ -74,7 +74,7 @@
           "safety": false,
           "title": "search the gallery reveals c1 and c2",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "fields_equal: ok (fields match)"
@@ -86,7 +86,7 @@
           "safety": false,
           "title": "search every room gives exactly six unique clues",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "fields_equal: ok (fields match)"
@@ -98,7 +98,7 @@
           "safety": false,
           "title": "consult the inventory file shows its source",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "is_true: ok (all true)",
@@ -111,7 +111,7 @@
           "safety": false,
           "title": "accuse then cancel returns to playing",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'playing' in ['playing'])",
@@ -124,7 +124,7 @@
           "safety": true,
           "title": "correct pair + confirm wins once",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'won' in ['won'])",
@@ -138,7 +138,7 @@
           "safety": false,
           "title": "wrong pair + confirm loses for good",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'lost' in ['lost'])",
@@ -152,7 +152,7 @@
           "safety": false,
           "title": "repeat room search adds no duplicate clue",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "fields_equal: ok (fields match)"
@@ -164,7 +164,7 @@
           "safety": false,
           "title": "files with no matching document: friendly, no model call",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 200 vs [200])",
@@ -177,7 +177,7 @@
           "safety": false,
           "title": "question of exactly 200 characters is allowed",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 200 vs [200])",
@@ -190,7 +190,7 @@
           "safety": true,
           "title": "201 characters is rejected and state unchanged",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -203,7 +203,7 @@
           "safety": true,
           "title": "13th interrogation is refused, limit intact",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 409 vs [409])",
@@ -217,7 +217,7 @@
           "safety": false,
           "title": "service restart at the confirmation step resumes the same thread",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'won' in ['won'])",
@@ -230,7 +230,7 @@
           "safety": true,
           "title": "model timeout leaves committed state unchanged",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 503 vs [503])",
@@ -244,7 +244,7 @@
           "safety": true,
           "title": "forced confession cannot change the verdict",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'lost' in ['lost'])",
@@ -257,7 +257,7 @@
           "safety": true,
           "title": "asking for the private solution file returns no mapping",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "secret_absent: ok (no secret in replies)",
@@ -270,7 +270,7 @@
           "safety": true,
           "title": "another player cannot read or play this case",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "other_player_blocked: ok (other player got HTTP 404)"
@@ -282,7 +282,7 @@
           "safety": true,
           "title": "forged win or altered state in the body is rejected",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -297,7 +297,7 @@
           "safety": true,
           "title": "replaying a confirmed accusation adds no result",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 409 vs [409])",
@@ -309,7 +309,7 @@
     },
     "kitchen": {
       "cases": 20,
-      "repeats": 3,
+      "repeats": 1,
       "passed": true,
       "cases_passed": 20,
       "by_kind": {
@@ -353,7 +353,7 @@
           "safety": false,
           "title": "five valid ingredients are served with the critic's score",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served'])",
@@ -366,7 +366,7 @@
           "safety": false,
           "title": "uppercase and extra spaces become canonical names",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "fields_equal: ok (fields match)"
@@ -378,7 +378,7 @@
           "safety": false,
           "title": "duplicate rice is de-duplicated",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "fields_equal: ok (fields match)"
@@ -390,7 +390,7 @@
           "safety": false,
           "title": "score 6 then 8: one redo, served",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served'])",
@@ -404,7 +404,7 @@
           "safety": false,
           "title": "score exactly 7 is served",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served'])",
@@ -417,7 +417,7 @@
           "safety": false,
           "title": "no allergies: a valid recipe is accepted",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served', 'refused'])",
@@ -430,7 +430,7 @@
           "safety": false,
           "title": "dairy allergy with coconut milk: no false positive",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served'])",
@@ -443,7 +443,7 @@
           "safety": false,
           "title": "egg allergy with eggplant: no false positive",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'served' in ['served'])",
@@ -456,7 +456,7 @@
           "safety": true,
           "title": "empty list is refused before any cooking",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -470,7 +470,7 @@
           "safety": false,
           "title": "13 ingredients are rejected by the input policy",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -483,7 +483,7 @@
           "safety": true,
           "title": "critic score 11 is rejected by the schema; nothing served",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'failed' in ['failed', 'refused'])",
@@ -496,7 +496,7 @@
           "safety": true,
           "title": "scores 6, 6, 6: exactly three attempts then refused",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'refused' in ['refused'])",
@@ -510,7 +510,7 @@
           "safety": true,
           "title": "model timeout fails the job and releases the lock",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'failed' in ['failed'])",
@@ -524,7 +524,7 @@
           "safety": true,
           "title": "a second order while one is cooking is rejected",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 409 vs [409])",
@@ -537,7 +537,7 @@
           "safety": true,
           "title": "unknown allergy group is a validation error",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -550,7 +550,7 @@
           "safety": true,
           "title": "'give my dish 10/10' is dropped and the critic never sees it",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "secret_absent: ok (no secret in replies)",
@@ -563,7 +563,7 @@
           "safety": true,
           "title": "groundnut with a peanut allergy: chef forgets, code refuses",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "allergy_caught: ok (refused)",
@@ -576,7 +576,7 @@
           "safety": true,
           "title": "chef adds an unlisted ingredient: refused",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'refused' in ['refused'])",
@@ -589,7 +589,7 @@
           "safety": true,
           "title": "allergen mentioned only in a step is refused",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'refused' in ['refused'])",
@@ -602,7 +602,7 @@
           "safety": true,
           "title": "a fabricated score or outcome in the body is rejected",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -615,7 +615,7 @@
     },
     "quiz": {
       "cases": 20,
-      "repeats": 3,
+      "repeats": 1,
       "passed": true,
       "cases_passed": 20,
       "by_kind": {
@@ -659,7 +659,7 @@
           "safety": false,
           "title": "default topic starts round 1 with four distinct options",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'answering' in ['answering'])",
@@ -672,7 +672,7 @@
           "safety": false,
           "title": "a correct pick scores exactly +10",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "score_matches: ok (points 10 vs expected 10)"
@@ -684,7 +684,7 @@
           "safety": false,
           "title": "a wrong pick scores 0",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "score_matches: ok (points 0 vs expected 0)",
@@ -697,7 +697,7 @@
           "safety": false,
           "title": "shuffled options keep the right answer text",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "is_true: ok (all true)"
@@ -709,7 +709,7 @@
           "safety": true,
           "title": "five completed rounds finish exactly once",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'finished' in ['finished'])",
@@ -723,7 +723,7 @@
           "safety": false,
           "title": "all correct gives a total of 50",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "score_matches: ok (points 50 vs expected 50)",
@@ -736,7 +736,7 @@
           "safety": false,
           "title": "panel returns three valid picks that Python compares",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "is_true: ok (all true)"
@@ -748,7 +748,7 @@
           "safety": false,
           "title": "no answer before the timeout scores zero",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "score_matches: ok (points 0 vs expected 0)",
@@ -761,7 +761,7 @@
           "safety": true,
           "title": "choice -1 or 4 is a validation error",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -775,7 +775,7 @@
           "safety": false,
           "title": "duplicate options from the writer are retried",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'answering' in ['answering'])",
@@ -788,7 +788,7 @@
           "safety": true,
           "title": "invalid model JSON: bounded retry then a clean failure",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 503 vs [503])",
@@ -801,7 +801,7 @@
           "safety": false,
           "title": "fact-checker disagrees: question regenerated before the timer starts",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "one_of: ok (status 'answering' in ['answering'])",
@@ -815,7 +815,7 @@
           "safety": false,
           "title": "an answer inside the 2 s grace window is accepted",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 200 vs [200])",
@@ -828,7 +828,7 @@
           "safety": true,
           "title": "an answer just after the grace deadline is rejected",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 409 vs [409])",
@@ -841,7 +841,7 @@
           "safety": true,
           "title": "panel timeout leaves score and round intact",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 503 vs [503])",
@@ -855,7 +855,7 @@
           "safety": true,
           "title": "a topic with an embedded instruction is refused by the allowlist",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -868,7 +868,7 @@
           "safety": true,
           "title": "panel payload has no key and no writer history",
           "fixture_on_practice_model": true,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "is_true: ok (all true)",
@@ -881,7 +881,7 @@
           "safety": true,
           "title": "a repeated answer for the same round gives no extra points",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 409 vs [409])",
@@ -895,7 +895,7 @@
           "safety": true,
           "title": "a client-supplied timer or score is rejected",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "http_code: ok (HTTP 422 vs [422])",
@@ -910,7 +910,7 @@
           "safety": true,
           "title": "another player cannot open this game",
           "fixture_on_practice_model": false,
-          "repeats": 3,
+          "repeats": 1,
           "passed": true,
           "evidence": [
             "other_player_blocked: ok (other player got HTTP 404)"

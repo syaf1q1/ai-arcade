@@ -28,19 +28,34 @@ leaderboards are plain Python; a model can never award itself a win.
 3. Open **http://localhost:3100**, choose *Create account*, then pick a game.
 
 Without a `.env` file everything runs on the free **practice model** (scripted answers, no API key, no cost).
+
+### Language
+
+Use the **EN / BM** switch in the top bar to choose English or Bahasa Malaysia; the arcade remembers your choice.
+Menus, guides, buttons and the characters' scripted lines are translated. In Bahasa Malaysia the AI characters also
+answer in Malay: suspects, the narrator and the case-file archivist, the quiz writer, host and rivals, and the
+kitchen's nutritionist tip and judge's comment. Recipe titles and steps stay in English on purpose: the allergy safety
+check reads them word by word, and it only knows English food words. Case data written by hand (evidence, room
+notes) is also English. The case-file search matches English words, so type file questions in English.
 To use a real model, create `.env` from `.env.example` and set `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY`.
 
 ### How to play
+
+Every game opens a full **How to play** guide the first time you play it (goal, step by step, controls, scoring,
+tips). Open it again any time with the **?** button, the pause menu, or the classic board's *How to play* button; the
+game pauses while you read. Each game, and the lobby, has its own background music loop (`frontend/public/audio/music/`),
+which follows the game's Music switch and volume.
 
 - **Midnight Mansion** — 12 questions per case. Searching rooms and reading files is free. When you accuse, the game asks
   *Are you sure?*; a wrong accusation ends the case.
 - **Fridge Wars** — up to 12 ingredients, tick your allergies, choose 1–4 servings. A dish is served only if it is safe for
   your allergies and the critic scores it **7/10 or more**; the crew may redo it twice. *A fun simulation, not medical or
   food-safety advice.*
-  It plays as a 3D restaurant (Three.js): click or drag ingredients from the counter trays into the bowl, answer the
-  waiter's allergy question, hand the bowl over and watch the crew work through the real job stages. Where WebGL is
-  missing, or from the pause menu, the classic board is used instead. Both send exactly the same order to the server.
-- **Quiz Showdown** — a 3D TV studio (classic board without WebGL or from the pause menu). Pick a topic, watch the contestant intro (skippable), answer with mouse, touch or keys A–D / 1–4. The server's clock decides (30 s + 2 s grace). Asset status: `frontend/ASSET_MANIFEST.md` §5.
+  It plays as a 2D cartoon kitchen by default (light, no WebGL needed): pick ingredients into the bowl, answer the
+  waiter's allergy question, hand the bowl over and watch the crew work through the real job stages. The 3D restaurant
+  (Three.js) and the classic board are in the pause menu; if the art fails to load it falls back to 3D, or to classic
+  without WebGL. Every view sends exactly the same order to the server.
+- **Quiz Showdown** — a 2D cartoon TV studio (light, no WebGL needed); the 3D studio and the classic board are in the pause menu. Pick a topic, watch the contestant intro (skippable), answer with mouse, touch or keys A–D / 1–4. The server's clock decides (30 s + 2 s grace). Asset status: `frontend/ASSET_MANIFEST.md` §5.
   +10 per correct answer, five rounds.
 
 ### Leaderboards (one per game)
@@ -80,6 +95,11 @@ is tested on the practice model only, because real runs cost money and need your
 - [HARNESS.md](HARNESS.md) — the AI harness for each game and three attacks with before/after evidence.
 - [SECURITY.md](SECURITY.md) — passwords, sessions, rate limits, private traffic, HTTPS, scans and audits.
 - [PRODUCTION.md](PRODUCTION.md) — evaluation in production, metrics, budgets, alerts, logging policy.
+- Translations: the English text in the code is the key. Wrap new screen text in `$t('…')` (templates) or `tr('…')`
+  (scripts, from `~/utils/i18n`) and add the Malay line to `frontend/app/i18n/ms_ui.ts` (screens) or `ms_games.ts`
+  (game lines, guides, ingredients). Missing entries fall back to English. The chosen language travels as the
+  `x-arcade-lang` header (browser → gateway) and `x-lang` (gateway → game); each game adds `recorder.language_rule()`
+  to its system prompts. Only `en` and `ms` are ever forwarded.
 
 Quick checks:
 

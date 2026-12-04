@@ -3,6 +3,7 @@
 // The layout only knows *where* an object stands. It never knows which object holds evidence: the
 // server reveals that only after the object is examined.
 import * as THREE from 'three'
+import { tr } from '~/utils/i18n'
 import { type Mats, fit } from './materials'
 import * as P from './props'
 import { buildHuman, SUSPECT_LOOKS, type Human } from './humans'
@@ -356,7 +357,7 @@ export function buildMansion(M: Mats, storm: THREE.Texture, data: CaseShape): Ma
     const f2 = P.folder(M); f2.position.set(0, 0.83, 0); filesG.add(f2)
     const f3 = P.folder(M); f3.position.set(0.05, 0.86, 0.03); f3.rotation.y = 0.2; filesG.add(f3)
     place(g, filesG, -9.3, 0, 5.6, 0, [0.45, 0.3])
-    interact('files', 'files', 'Police case files', 'r2', filesG)
+    interact('files', 'files', tr('Police case files'), 'r2', filesG)
     windowAt(g, 's', 'r2', -18.5); windowAt(g, 's', 'r2', -12.5)
     place(g, P.pendantLamp(M, 1.2), -15, 5, 2.2)
     light(lib, 0xffc88a, 7, -15, 1.5, 2.2, 6)
@@ -458,10 +459,10 @@ export function buildMansion(M: Mats, storm: THREE.Texture, data: CaseShape): Ma
   }
 
   // doors between the hall and each room
-  addDoor('d_r1', 'hall', 'r1', 'x', -3, -6, 1.8, 2.8, 1, `Door to the ${rooms.r1.name}`)
-  addDoor('d_r2', 'hall', 'r2', 'z', -8, 0, 1.8, 2.8, -1, `Door to the ${rooms.r2.name}`)
-  addDoor('d_r3', 'hall', 'r3', 'z', 8, 0, 1.8, 2.8, 1, `Door to the ${rooms.r3.name}`)
-  addDoor('d_r4', 'hall', 'r4', 'x', -4, 6, 1.6, 2.6, -1, `Door to the ${rooms.r4.name}`)
+  addDoor('d_r1', 'hall', 'r1', 'x', -3, -6, 1.8, 2.8, 1, tr('Door to the {0}', [tr(rooms.r1.name)]))
+  addDoor('d_r2', 'hall', 'r2', 'z', -8, 0, 1.8, 2.8, -1, tr('Door to the {0}', [tr(rooms.r2.name)]))
+  addDoor('d_r3', 'hall', 'r3', 'z', 8, 0, 1.8, 2.8, 1, tr('Door to the {0}', [tr(rooms.r3.name)]))
+  addDoor('d_r4', 'hall', 'r4', 'x', -4, 6, 1.6, 2.6, -1, tr('Door to the {0}', [tr(rooms.r4.name)]))
 
   // ───────────── SUSPECTS — a neutral arc in the hall, identical staging ─────────────
   const suspects: Mansion['suspects'] = {}

@@ -3,7 +3,7 @@ import time
 
 from arcade import float_setting, int_setting, is_fake, llm_settings, note_model_error, send_temperature
 from fake_model import fake_reply
-from recorder import approx_tokens, record
+from recorder import approx_tokens, language_rule, record
 
 GEMINI_OPENAI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 _chat = None
@@ -31,6 +31,7 @@ def get_chat():
 def chat(step, system, user):
     """One model call. Raises ModelError on failure; records every call."""
     started = time.time()
+    system += language_rule()
     if is_fake():
         try:
             text = fake_reply("mystery", step)

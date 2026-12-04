@@ -7,13 +7,13 @@ const C = 2 * Math.PI * 26
 </script>
 
 <template>
-  <div class="cd" :class="tone" role="timer" :aria-label="tone === 'up' ? 'Time is up' : `${left} seconds left`">
+  <div class="cd" :class="tone" role="timer" :aria-label="tone === 'up' ? $t('Time is up') : $t('{0} seconds left', [(left)])">
     <svg viewBox="0 0 60 60" aria-hidden="true">
       <circle cx="30" cy="30" r="26" class="track" />
       <circle cx="30" cy="30" r="26" class="bar" :stroke-dasharray="C" :stroke-dashoffset="C * (1 - frac)" />
     </svg>
-    <span class="num">{{ tone === 'up' ? 'TIME' : left }}</span>
-    <span v-if="tone === 'up'" class="sub">UP</span>
+    <span class="num">{{ tone === 'up' ? $t('TIME') : left }}</span>
+    <span v-if="tone === 'up'" class="sub">{{ $t('UP') }}</span>
   </div>
 </template>
 

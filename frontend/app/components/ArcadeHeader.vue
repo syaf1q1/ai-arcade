@@ -15,28 +15,29 @@ async function signOut() {
 
 <template>
   <header class="hdr">
-    <NuxtLink to="/" class="brand" aria-label="AI Arcade After Hours — lobby">
+    <NuxtLink to="/" class="brand" :aria-label="$t('AI Arcade After Hours — lobby')">
       <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
         <defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1" /><stop offset="1" stop-color="#22d3ee" /></linearGradient></defs>
         <path d="M20 2 L38 20 L20 38 L2 20 Z" fill="url(#mk)" /><path d="M20 10 L30 20 L20 30 L10 20 Z" fill="#080b14" /><circle cx="20" cy="20" r="3.5" fill="#f8fafc" />
       </svg>
-      <span class="word">AI&nbsp;Arcade<small>After Hours</small></span>
+      <span class="word">{{ $t('AI Arcade') }}<small>{{ $t('After Hours') }}</small></span>
     </NuxtLink>
     <span v-if="worldName" class="world" aria-hidden="true">/ {{ worldName }}</span>
-    <nav v-if="me" class="nav" aria-label="Main">
+    <nav v-if="me" class="nav" :aria-label="$t('Main')">
       <NuxtLink v-if="route.path !== '/'" to="/" class="gbtn ghost sm back">
-        <span aria-hidden="true">←</span> Lobby
+        <span aria-hidden="true">←</span> {{ $t('Lobby') }}
       </NuxtLink>
+      <LangSwitch />
       <AudioControls />
-      <NuxtLink to="/account" class="who" title="Your account">
+      <NuxtLink to="/account" class="who" :title="$t('Your account')">
         <span class="avatar" aria-hidden="true">{{ me.username.slice(0, 1).toUpperCase() }}</span>
         <span class="id"><b>{{ me.username }}</b><code>{{ me.game_id }}</code></span>
       </NuxtLink>
       <button class="gbtn ghost sm" type="button" :disabled="signingOut" @click="signOut">
-        <span v-if="signingOut" class="spin" aria-hidden="true" />Sign out
+        <span v-if="signingOut" class="spin" aria-hidden="true" />{{ $t('Sign out') }}
       </button>
     </nav>
-    <AudioControls v-else class="nav" />
+    <div v-else class="nav"><LangSwitch /><AudioControls /></div>
   </header>
 </template>
 

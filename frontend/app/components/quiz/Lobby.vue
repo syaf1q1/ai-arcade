@@ -12,24 +12,24 @@ onMounted(() => grid.value?.querySelector<HTMLButtonElement>('[aria-pressed="tru
 <template>
   <section class="lobby" aria-labelledby="lobby-h">
     <div class="head">
-      <p class="kick">Tonight on Brain Battle LIVE</p>
-      <h2 id="lobby-h">Pick a category</h2>
+      <p class="kick">{{ $t('Tonight on Brain Battle LIVE') }}</p>
+      <h2 id="lobby-h">{{ $t('Pick a category') }}</h2>
     </div>
-    <div ref="grid" class="grid" role="group" aria-label="Quiz categories">
+    <div ref="grid" class="grid" role="group" :aria-label="$t('Quiz categories')">
       <button v-for="t in topics" :key="t" type="button" class="card" :aria-pressed="topic === t" :disabled="busy"
               :style="{ '--a': topicArt(t).accent, '--b': topicArt(t).accent2 }" @click="topic = t">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="topicArt(t).icon" /></svg>
-        <span class="name">{{ t }}</span>
-        <span v-if="topic === t" class="sel">Selected</span>
+        <span class="name">{{ $t(t) }}</span>
+        <span v-if="topic === t" class="sel">{{ $t('Selected') }}</span>
       </button>
     </div>
-    <p class="blurb" :style="{ '--a': art.accent }"><b>{{ topic }}</b> — {{ art.blurb }}</p>
+    <p class="blurb" :style="{ '--a': art.accent }"><b>{{ $t(topic) }}</b> — {{ $t(art.blurb) }}</p>
     <ul class="rules">
-      <li><b>5</b> rounds</li><li><b>30s</b> per question</li><li><b>+10</b> per right answer</li><li><b>A–D</b> or <b>1–4</b> keys</li>
+      <li><b>5</b> {{ $t('rounds') }}</li><li><b>30s</b> {{ $t('per question') }}</li><li><b>+10</b> {{ $t('per right answer') }}</li><li><b>A–D</b> {{ $t('or') }} <b>1–4</b> {{ $t('keys') }}</li>
     </ul>
     <p v-if="error" class="err" role="alert">{{ error }}</p>
     <button type="button" class="go" :disabled="busy || !topic" @click="emit('start')">
-      <span v-if="busy" class="spin" aria-hidden="true" />{{ busy ? 'Getting ready…' : 'START THE SHOW' }}
+      <span v-if="busy" class="spin" aria-hidden="true" />{{ busy ? $t('Getting ready…') : $t('START THE SHOW') }}
     </button>
   </section>
 </template>

@@ -8,7 +8,7 @@ const confirmDelete = ref(false)
 async function act(key: string, fn: () => Promise<any>) {
   msg.value = error.value = ''
   busy.value = key
-  try { const r = await fn(); msg.value = r?.message || 'Saved.'; return r } catch (e: any) { error.value = retryText(e) } finally { busy.value = '' }
+  try { const r = await fn(); msg.value = tr(r?.message || 'Saved.'); return r } catch (e: any) { error.value = retryText(e) } finally { busy.value = '' }
 }
 const rename = () => act('name', async () => { me.value = await api('/api/account/username', { method: 'PATCH', body: { username: f.username, current_password: f.current } }); f.current = ''; return { message: 'Username changed.' } })
 const repass = () => act('pw', async () => { const r = await api('/api/account/password', { method: 'PATCH', body: { current_password: f.current2, password: f.pw, password_again: f.again } }); f.current2 = f.pw = f.again = ''; return r })
@@ -22,14 +22,14 @@ async function remove() {
 <template>
   <section class="acct">
     <header class="game-top">
-      <div><p class="eyebrow">Player profile</p><h1 class="game-title">Your account</h1></div>
+      <div><p class="eyebrow">{{ $t('Player profile') }}</p><h1 class="game-title">{{ $t('Your account') }}</h1></div>
     </header>
     <div class="profile panel raised">
       <span class="avatar" aria-hidden="true">{{ me?.username?.slice(0, 1).toUpperCase() }}</span>
       <dl>
-        <div><dt class="meta">Username</dt><dd>{{ me?.username }}</dd></div>
-        <div><dt class="meta">Game ID</dt><dd><code>{{ me?.game_id }}</code></dd></div>
-        <div><dt class="meta">Email</dt><dd>{{ me?.email }}</dd></div>
+        <div><dt class="meta">{{ $t('Username') }}</dt><dd>{{ me?.username }}</dd></div>
+        <div><dt class="meta">{{ $t('Game ID') }}</dt><dd><code>{{ me?.game_id }}</code></dd></div>
+        <div><dt class="meta">{{ $t('Email') }}</dt><dd>{{ me?.email }}</dd></div>
       </dl>
     </div>
     <div aria-live="polite">
@@ -37,36 +37,36 @@ async function remove() {
       <GameError v-if="error" :message="error" />
     </div>
     <div class="cols">
-      <GamePanel title="Change username">
+      <GamePanel :title="$t('Change username')">
         <form class="stack" @submit.prevent="rename">
-          <label class="field">New username <input v-model="f.username" pattern="[A-Za-z0-9_]{3,20}" maxlength="20" required></label>
-          <label class="field">Current password <input v-model="f.current" type="password" autocomplete="current-password" required></label>
-          <GameButton type="submit" :loading="busy === 'name'">Change username</GameButton>
+          <label class="field">{{ $t('New username') }} <input v-model="f.username" pattern="[A-Za-z0-9_]{3,20}" maxlength="20" required></label>
+          <label class="field">{{ $t('Current password') }} <input v-model="f.current" type="password" autocomplete="current-password" required></label>
+          <GameButton type="submit" :loading="busy === 'name'">{{ $t('Change username') }}</GameButton>
         </form>
       </GamePanel>
-      <GamePanel title="Change password">
+      <GamePanel :title="$t('Change password')">
         <form class="stack" @submit.prevent="repass">
-          <label class="field">Current password <input v-model="f.current2" type="password" autocomplete="current-password" required></label>
-          <label class="field">New password <input v-model="f.pw" type="password" autocomplete="new-password" minlength="10" required></label>
-          <label class="field">Again <input v-model="f.again" type="password" autocomplete="new-password" required></label>
-          <GameButton type="submit" :loading="busy === 'pw'">Change password</GameButton>
+          <label class="field">{{ $t('Current password') }} <input v-model="f.current2" type="password" autocomplete="current-password" required></label>
+          <label class="field">{{ $t('New password') }} <input v-model="f.pw" type="password" autocomplete="new-password" minlength="10" required></label>
+          <label class="field">{{ $t('Again') }} <input v-model="f.again" type="password" autocomplete="new-password" required></label>
+          <GameButton type="submit" :loading="busy === 'pw'">{{ $t('Change password') }}</GameButton>
         </form>
       </GamePanel>
-      <GamePanel title="Sessions">
-        <p class="dim small">Signs this account out on every device, including this one.</p>
-        <GameButton @click="logout(true)">Sign out everywhere</GameButton>
+      <GamePanel :title="$t('Sessions')">
+        <p class="dim small">{{ $t('Signs this account out on every device, including this one.') }}</p>
+        <GameButton @click="logout(true)">{{ $t('Sign out everywhere') }}</GameButton>
       </GamePanel>
-      <GamePanel title="Delete account" class="danger-zone">
+      <GamePanel :title="$t('Delete account')" class="danger-zone">
         <form class="stack" @submit.prevent="confirmDelete = true">
-          <p class="dim small">Removes your account and every game result.</p>
-          <label class="field">Current password <input v-model="f.current3" type="password" autocomplete="current-password" required></label>
-          <GameButton type="submit" variant="danger" :loading="busy === 'del'">Delete my account</GameButton>
+          <p class="dim small">{{ $t('Removes your account and every game result.') }}</p>
+          <label class="field">{{ $t('Current password') }} <input v-model="f.current3" type="password" autocomplete="current-password" required></label>
+          <GameButton type="submit" variant="danger" :loading="busy === 'del'">{{ $t('Delete my account') }}</GameButton>
         </form>
       </GamePanel>
     </div>
-    <ConfirmationDialog :open="confirmDelete" title="Delete your account?" confirm-label="Delete forever" tone="danger" :busy="busy === 'del'"
+    <ConfirmationDialog :open="confirmDelete" :title="$t('Delete your account?')" :confirm-label="$t('Delete forever')" tone="danger" :busy="busy === 'del'"
                         @confirm="remove" @cancel="confirmDelete = false">
-      This deletes your account and every game result. It cannot be undone.
+      {{ $t('This deletes your account and every game result. It cannot be undone.') }}
     </ConfirmationDialog>
   </section>
 </template>
