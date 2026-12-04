@@ -1,0 +1,34 @@
+# secrets
+.env
+.env.*
+!.env.example
+# environments / builds
+.venv*/
+venv/
+node_modules/
+.nuxt/
+.output/
+frontend/.data/
+__pycache__/
+*.pyc
+.pytest_cache/
+# local data
+/data/
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.db
+*.log
+logs/
+# generated reports: raw local runs are ignored; final sanitized deliverables are allowlisted
+reports/*
+!reports/.gitkeep
+!reports/cost_report_*.csv
+!reports/cost_report_*.md
+!reports/summary.json
+!reports/timings_*.json
+evals/results/*
+!evals/results/.gitkeep
+!evals/results/*.json
+dist/
+build/
