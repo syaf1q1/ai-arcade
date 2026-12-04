@@ -1,5 +1,8 @@
 # AI Arcade — After Hours
 
+> **Just want to play?** **[⬇ Download the installer for Windows or Linux](https://github.com/syaf1q1/ai-arcade/releases/latest)**,
+> then follow [Install the Player build](#install-the-player-build-no-python-node-or-docker-needed).
+
 Three small AI games behind one sign-in, in one Nuxt 4 web app:
 
 | Game | What you do | Built with | Why this framework |
@@ -17,7 +20,9 @@ leaderboards are plain Python; a model can never award itself a win.
 
 ### Install the Player build (no Python, Node or Docker needed)
 
-1. Open this repository's **Releases** page and download the file for your computer:
+**[⬇ Download the latest installer (Windows / Linux)](https://github.com/syaf1q1/ai-arcade/releases/latest)**
+
+1. Open the **[Releases page](https://github.com/syaf1q1/ai-arcade/releases/latest)** and download the file for your computer:
    - **Windows:** `AI-Arcade-<version>-Windows-Setup.exe`. It installs for you only (no admin). Windows may say the
      publisher is unknown, because the installer is not code-signed: choose *More info → Run anyway*.
    - **Linux:** `AI-Arcade-<version>-Linux-x86_64.AppImage`. Make it runnable (`chmod +x AI-Arcade-*.AppImage`), then
