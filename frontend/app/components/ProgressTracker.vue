@@ -6,14 +6,14 @@ const word = { done: 'done', active: 'in progress', todo: 'waiting', failed: 'st
 </script>
 
 <template>
-  <ol class="track" :aria-label="label || 'Progress'">
+  <ol class="track" :aria-label="label || $t('Progress')">
     <li v-for="(s, i) in steps" :key="s.key" :class="s.state" :aria-current="s.state === 'active' ? 'step' : undefined">
       <span class="dot" aria-hidden="true">
         <template v-if="s.state === 'done'">✓</template>
         <template v-else-if="s.state === 'failed'">✕</template>
         <template v-else>{{ i + 1 }}</template>
       </span>
-      <span class="txt"><b>{{ s.label }}</b><small>{{ s.who ? `${s.who} · ` : '' }}{{ word[s.state] }}</small></span>
+      <span class="txt"><b>{{ $t(s.label) }}</b><small>{{ s.who ? `${s.who} · ` : '' }}{{ $t(word[s.state]) }}</small></span>
     </li>
   </ol>
 </template>

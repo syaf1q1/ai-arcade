@@ -1,6 +1,8 @@
-// Brain Battle LIVE soundscape, synthesised with Web Audio (original, no audio files). Three buses:
-// music (show theme), audience (applause, cheers, murmur) and effects. Silent until sound is turned on.
+// Brain Battle LIVE soundscape in Web Audio. Three buses:
+// music (the recorded show theme public/audio/music/quiz_showdown_bgm.ogg), audience (applause, cheers, murmur) and effects. Silent until sound is turned on.
 // There is no recorded or synthesised voice: all host lines are subtitles.
+import { loopMusic, type MusicLoop } from '~/utils/musicLoop'
+
 export interface Volumes { music: number; audience: number; sfx: number }
 export type Cue = 'whoosh' | 'applause' | 'cheer' | 'press' | 'lock' | 'drum' | 'step' | 'sting' | 'select' | 'tick' | 'urgent'
   | 'correct' | 'wrong' | 'round' | 'fanfare' | 'timeup' | 'error'
@@ -14,6 +16,7 @@ export class QuizAudio {
   private nodes: AudioScheduledSourceNode[] = []
   private enabled = false
   private musicOn = true
+  private track: MusicLoop | null = null
   private vols: Volumes = { music: 0.4, audience: 0.6, sfx: 0.8 }
   private noise: AudioBuffer | null = null
 
@@ -51,27 +54,16 @@ export class QuizAudio {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
     o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.05)
   }
-  /** An original, upbeat synth theme: bass pulse + arpeggio. */
+  /** The Quiz Showdown theme, looped on the music bus. */
   private theme() {
-    const bars = [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 329.63]]
-    let i = 0
-    const play = () => {
-      if (!this.enabled || !this.musicOn || !this.ctx) return
-      const ch = bars[i % bars.length]!
-      for (let n = 0; n < 8; n++) {
-        this.tone(this.bus.music, ch[0]! / 2, 0.18, 0.06, 'square', n * 0.25)
-        this.tone(this.bus.music, ch[n % 3]! * 2, 0.16, 0.025, 'sawtooth', n * 0.25 + 0.125)
-      }
-      i++
-    }
-    this.timers.push(window.setInterval(play, 2000))
+    this.track = loopMusic(this.ctx!, this.bus.music, 'quiz', { gain: 1.2, on: this.musicOn })
   }
   setEnabled(on: boolean) {
     this.enabled = on
     if (on) this.ensure()
     if (this.ctx) on ? this.ctx.resume() : this.ctx.suspend()
   }
-  setMusic(on: boolean) { this.musicOn = on }
+  setMusic(on: boolean) { this.musicOn = on; this.track?.setOn(on) }
   setVolumes(v: Volumes) {
     this.vols = { ...v }
     if (!this.ctx) return

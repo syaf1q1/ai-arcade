@@ -10,7 +10,8 @@ const m = props.m
 const { game, busy, error, streaming } = m
 const ms = useMansionSettings()
 const { settings: arcade, reducedMotion } = useSettings()
-const { play, music } = useSfx()
+const { play, claimMusic } = useSfx()
+const releaseMusic = claimMusic()   // this screen plays its own music and background sounds
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 let engine: MansionEngine | null = null
@@ -25,6 +26,7 @@ const roomKey = ref<string>('hall')
 const roomName = ref('Entrance hall')
 const locked = ref(false)
 const portraits = ref<Record<string, string>>({})
+const drawn = ref(false)          // true when the drawn portraits (public/art/mansion/) replace the 3D snapshots
 const talkTo = ref('')
 const pendingQuestion = ref('')
 const inspecting = ref<{ id: string; name: string; text: string; evidence: boolean; fresh: boolean } | null>(null)
@@ -36,15 +38,20 @@ const player = ref({ x: 4, z: 4.6, yaw: 0 })
 let subTimer = 0
 let posTimer = 0
 
+// While a suspect's answer streams in, their drawn portrait talks (the same pose for every suspect).
+const talkFace = computed(() => drawn.value && streaming.value ? mansionArt(nameOf(talkTo.value), 'talking') : portraits.value[talkTo.value])
+// The ending shows the accused only when the case is solved; the caught culprit looks downcast.
+const endFace = computed(() => drawn.value ? mansionArt(nameOf(game.value?.accused?.suspect), 'sad') : portraits.value[game.value?.accused?.suspect])
 const playing = computed(() => game.value?.status === 'playing')
 const over = computed(() => ['won', 'lost'].includes(game.value?.status))
-const objective = computed(() => {
+const objective = computed(() => tr(objectiveText()))
+function objectiveText() {
   if (!game.value) return ''
   if (over.value) return game.value.status === 'won' ? 'Case solved' : 'Case closed — unsolved'
   if (game.value.status === 'confirming') return 'Confirm your accusation'
   if (game.value.clues.length < 6) return 'Investigate the death of Adrian Vale'
   return 'Question the guests, then make your accusation'
-})
+}
 const verdictLine = computed(() => [...(game.value?.history || [])].reverse().find((h: any) => h.who === 'Verdict')?.text)
 const nameOf = (id?: string, list = 'suspects') => game.value?.[list]?.find((x: any) => x.id === id)?.name || id || ''
 
@@ -52,11 +59,11 @@ onMounted(async () => {
   top.value = Math.round(document.querySelector('header')?.getBoundingClientRect().bottom || 64)
   touchUI.value = window.matchMedia('(pointer: coarse)').matches
   window.addEventListener('keydown', onKey)
-  music(null)
   if (!game.value) await m.resume()
   if (game.value) await boot(false)
 })
 onBeforeUnmount(() => {
+  releaseMusic()
   window.removeEventListener('keydown', onKey)
   clearInterval(posTimer); clearTimeout(subTimer)
   engine?.dispose(); engine = null
@@ -80,6 +87,8 @@ async function boot(fresh: boolean) {
       wire(engine)
       await engine.init(game.value, game.value.examined || [])
       portraits.value = engine.portraits()
+      const art = await loadMansionPortraits(game.value.suspects || []).catch(() => null)
+      if (art) { portraits.value = art; drawn.value = true }
       audio = new MansionAudio()
       audio.setVolumes(volumes())
       audio.setEnabled(arcade.value.sound)
@@ -95,7 +104,7 @@ async function boot(fresh: boolean) {
       phase.value = fresh ? 'titlecard' : 'resume'
     }
   } catch (e: any) {
-    failed.value = e?.message || 'The 3D view could not start on this device.'
+    failed.value = e?.message || tr('The 3D view could not start on this device.')
     phase.value = 'title'
   }
 }
@@ -130,6 +139,9 @@ function enter() {
   relock()
 }
 function relock() { if (!touchUI.value) setTimeout(() => engine?.lock(), 0) }
+// The "How to play" guide opens over the pause menu, so walking stops and the mouse is free while reading.
+const help = useHowTo()
+watch(help.open, (o) => { if (o && phase.value === 'play' && overlay.value === null) overlay.value = 'pause' })
 function skipIntro() { engine?.skipIntro(); audio?.setRoom('hall') }
 
 // Movement only while nothing else is open.
@@ -173,14 +185,14 @@ async function examine(id: string, name: string) {
   if (!game.value) return
   const already = (game.value.examined || []).includes(id)
   if (!already) {
-    if (!playing.value) { say('', 'The case is closed. Nothing more can be examined.'); return }
+    if (!playing.value) { say('', tr('The case is closed. Nothing more can be examined.')); return }
     if (busy.value) return
-    say('', `Examining the ${name.toLowerCase()}…`, 2500)
+    say('', tr('Examining the {0}…', [tr(name).toLowerCase()]), 2500)
     await m.examine(id)
     if (error.value) return
   }
   const h = [...(game.value.history || [])].reverse().find((x: any) => x.object === id)
-  const text = h?.text || 'You have already examined this closely.'
+  const text = h?.text || tr('You have already examined this closely.')
   const evidence = h?.who === 'Evidence'
   inspecting.value = { id, name, text, evidence, fresh: !already && evidence }
   if (!already && evidence) play('evidence')
@@ -232,7 +244,7 @@ watch(() => game.value?.history?.length, (n, before) => {
 })
 watch(error, (e) => e && play('error'))
 
-const volumes = () => ({ music: arcade.value.music ? ms.value.music : 0, ambience: ms.value.ambience, sfx: ms.value.sfx })
+const volumes = () => ({ music: arcade.value.music ? ms.value.music : 0, ambience: arcade.value.music ? ms.value.ambience : 0, sfx: ms.value.sfx })
 watch(ms, (v) => {
   engine?.setOptions({ quality: v.quality, sensitivity: v.sensitivity, invertY: v.invertY })
   audio?.setVolumes(volumes())
@@ -240,7 +252,6 @@ watch(ms, (v) => {
 watch(() => [arcade.value.sound, arcade.value.music], () => {
   audio?.setEnabled(arcade.value.sound)
   audio?.setVolumes(volumes())
-  music(null) // the mansion plays its own score; keep the arcade's lobby ambience off here
 }, { flush: 'post' })
 watch(reducedMotion, (r) => engine?.setOptions({ reducedMotion: r }))
 
@@ -271,29 +282,29 @@ function useNearby(t: Target) { engine?.useById(t.kind, t.id) }
 
 <template>
   <div class="mansion" :style="{ top: `${top}px` }" :data-phase="phase">
-    <canvas ref="canvas" class="view" :class="{ hidden: phase === 'title' }" aria-label="First-person view of Vale Manor. Use the Nearby list or the map to move without a mouse." />
+    <canvas ref="canvas" class="view" :class="{ hidden: phase === 'title' }" :aria-label="$t('First-person view of Vale Manor. Use the Nearby list or the map to move without a mouse.')" />
 
     <!-- Title screen (no case yet) -->
     <div v-if="phase === 'title'" class="card-screen">
       <div class="title-art" aria-hidden="true"><SceneArt kind="mansion" /></div>
       <div class="title-card">
-        <p class="kicker">Case file №1 · a 3D detective story</p>
-        <h1 class="logo">Midnight Mansion</h1>
-        <p class="sub">The Clockmaker's Last Chime</p>
-        <p class="blurb">A storm, a dead clockmaker and five guests who all have something to hide. Walk the manor, examine what you find,
-          question the guests face to face, and name the killer and the weapon. Twelve questions. One accusation.</p>
+        <p class="kicker">{{ $t('Case file №1 · a 3D detective story') }}</p>
+        <h1 class="logo">{{ $t('Midnight Mansion') }}</h1>
+        <p class="sub">{{ $t('The Clockmaker\'s Last Chime') }}</p>
+        <p class="blurb">{{ $t('A storm, a dead clockmaker and five guests who all have something to hide. Walk the manor, examine what you find, question the guests face to face, and name the killer and the weapon. Twelve questions. One accusation.') }}</p>
         <GameError v-if="error" :message="retryText(error)" />
-        <p v-if="failed" class="warnline">The 3D view could not start ({{ failed }}). You can still play on the classic board.</p>
+        <p v-if="failed" class="warnline">{{ $t('The 3D view could not start ({0}). You can still play on the classic board.', [(failed)]) }}</p>
         <div class="row">
-          <GameButton variant="primary" size="lg" :loading="busy" @click="begin">Begin the investigation</GameButton>
-          <GameButton variant="ghost" @click="emit('classic')">Classic board</GameButton>
+          <GameButton variant="primary" size="lg" :loading="busy" @click="begin">{{ $t('Begin the investigation') }}</GameButton>
+          <GameButton variant="ghost" @click="help.show()">{{ $t('How to play') }}</GameButton>
+          <GameButton variant="ghost" @click="emit('classic')">{{ $t('Classic board') }}</GameButton>
         </div>
-        <p class="keys">WASD move · Mouse look · E interact · F inspect · Tab / N notebook · M map · Esc pause</p>
+        <p class="keys">{{ $t('WASD move · Mouse look · E interact · F inspect · Tab / N notebook · M map · Esc pause') }}</p>
       </div>
     </div>
 
     <div v-if="phase === 'loading'" class="center-card" role="status">
-      <span class="spin" aria-hidden="true" /> Building Vale Manor…
+      <span class="spin" aria-hidden="true" /> {{ $t('Building Vale Manor…') }}
     </div>
 
     <!-- Opening cinematic -->
@@ -306,16 +317,16 @@ function useNearby(t: Target) { engine?.useById(t.kind, t.id) }
                   @use="useNearby" @open="open" />
       <div v-if="error && overlay !== 'talk' && overlay !== 'files' && overlay !== 'deduce'" class="toast"><GameError :message="retryText(error)" /></div>
 
-      <MansionInterrogation v-if="overlay === 'talk'" :game="game" :suspect="talkTo" :portrait="portraits[talkTo]" :streaming="streaming"
+      <MansionInterrogation v-if="overlay === 'talk'" :game="game" :suspect="talkTo" :portrait="talkFace" :streaming="streaming"
                             :busy="busy" :pending="pendingQuestion" :error="error ? retryText(error) : ''" @ask="ask" @close="close" />
       <MansionInspector v-if="overlay === 'inspect' && inspecting" v-bind="inspecting" @close="close" />
       <MansionFiles v-if="overlay === 'files'" :game="game" :busy="busy" :streaming="streaming" :error="error ? retryText(error) : ''" @ask="consult" @close="close" />
-      <MansionNotebook v-if="overlay === 'notebook'" :game="game" :portraits="portraits" @close="close" @accuse="open('deduce')" />
+      <MansionNotebook v-if="overlay === 'notebook'" :game="game" :portraits="portraits" :victim="drawn ? VICTIM_CARD : ''" @close="close" @accuse="open('deduce')" />
       <MansionMap v-if="overlay === 'map'" :game="game" :room="roomKey" :player="player" @travel="travel" @close="close" />
       <MansionDeduction v-if="overlay === 'deduce' || game.status === 'confirming'" :game="game" :portraits="portraits" :busy="busy"
                         :error="error ? retryText(error) : ''" @accuse="accuse" @confirm="confirm" @close="close" />
-      <MansionPause v-if="overlay === 'pause'" @resume="close" @classic="emit('classic')" />
-      <MansionEnding v-if="overlay === 'ending'" :game="game" :verdict="verdictLine" :portrait="portraits[game.accused?.suspect]"
+      <MansionPause v-if="overlay === 'pause'" :can-accuse="game.status === 'playing'" @resume="close" @classic="emit('classic')" @open="open" />
+      <MansionEnding v-if="overlay === 'ending'" :game="game" :verdict="verdictLine" :portrait="endFace"
                      :accused="nameOf(game.accused?.suspect)" :weapon="nameOf(game.accused?.weapon, 'weapons')" :busy="busy"
                      @new-case="newCase" @review="close" />
       <MansionTouch v-if="touchUI && overlay === null" :prompt="prompt" @move="(x, y) => engine?.setMove(x, y)" @look="(x, y) => engine?.look(x, y)"

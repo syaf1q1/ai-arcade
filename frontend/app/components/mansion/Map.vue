@@ -6,12 +6,12 @@ const emit = defineEmits<{ travel: [string]; close: [] }>()
 const keys = ['hall', 'r1', 'r2', 'r3', 'r4'] as const
 const S = 14, OX = 24, OZ = 22 // metres → svg units
 const X = (x: number) => (x + OX) * S, Z = (z: number) => (z + OZ) * S
-const nameOf = (k: string) => k === 'hall' ? 'Entrance hall' : props.game.rooms.find((r: any) => r.id === k)?.name || k
+const nameOf = (k: string) => tr(k === 'hall' ? 'Entrance hall' : props.game.rooms.find((r: any) => r.id === k)?.name || k)
 const progress = (k: string) => {
   const r = props.game.rooms.find((x: any) => x.id === k)
   if (!r?.objects?.length) return ''
   const n = r.objects.filter((o: any) => props.game.examined?.includes(o.id)).length
-  return `${n}/${r.objects.length} examined`
+  return tr('{0}/{1} examined', [n, r.objects.length])
 }
 const list = ref<HTMLElement | null>(null)
 onMounted(() => list.value?.querySelector<HTMLButtonElement>('button')?.focus())
@@ -20,7 +20,7 @@ onMounted(() => list.value?.querySelector<HTMLButtonElement>('button')?.focus())
 <template>
   <section class="map-wrap" role="dialog" aria-modal="true" aria-labelledby="map-h" @click.self="emit('close')">
     <div class="sheet">
-      <header><h2 id="map-h">Vale Manor — ground floor</h2><button type="button" class="x" @click="emit('close')">Close <kbd>M</kbd></button></header>
+      <header><h2 id="map-h">{{ $t('Vale Manor — ground floor') }}</h2><button type="button" class="x" @click="emit('close')">{{ $t('Close') }} <kbd>M</kbd></button></header>
       <svg :viewBox="`0 0 ${48 * S} ${41 * S}`" class="plan" aria-hidden="true">
         <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#c6a15b" stroke-opacity=".18" stroke-width="3" /></pattern></defs>
         <g v-for="k in keys" :key="k">
@@ -35,7 +35,7 @@ onMounted(() => list.value?.querySelector<HTMLButtonElement>('button')?.focus())
           <circle r="9" class="me" /><path d="M0 -20 L7 -6 L-7 -6 Z" class="me" />
         </g>
       </svg>
-      <div ref="list" class="list" role="group" aria-label="Travel to a room">
+      <div ref="list" class="list" role="group" :aria-label="$t('Travel to a room')">
         <button v-for="k in keys" :key="k" type="button" class="go" :aria-current="room === k ? 'location' : undefined" @click="emit('travel', k)">
           {{ room === k ? '● ' : '' }}{{ nameOf(k) }}<span v-if="progress(k)" class="p">{{ progress(k) }}</span>
         </button>

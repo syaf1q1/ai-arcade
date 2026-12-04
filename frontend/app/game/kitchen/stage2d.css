@@ -1,0 +1,97 @@
+/* Fridge Wars 2D kitchen (see stage2d.ts). Inside .k2-stage everything is in stage pixels (1920×1080).
+   Only transform and opacity animate, so it stays smooth. */
+.k2 { position: absolute; inset: 0; overflow: hidden; background: #3b2a22; transition: transform .8s cubic-bezier(.3, .7, .2, 1); transform-origin: var(--zx, 50%) var(--zy, 50%); }
+.k2.zoom { transform: scale(1.7); }
+.k2-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; user-select: none; }
+.k2-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.k2-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 1078px; height: 600px; background: linear-gradient(#5a1d2a, #3b2a22 30%); }
+
+/* foreground: counters cut out of the kitchen picture, drawn over the crew */
+.k2-front { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+/* a person: one box per person, anchored at the feet (bottom centre); poses are stacked in it and cross-fade */
+.k2-who { position: absolute; transform-origin: 50% 97.4%; animation: k2-breathe 3.4s ease-in-out infinite; }
+.k2-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .16s linear; }
+.k2-who[data-pose^='walk'] .k2-pose { transition: none; }
+.k2-pose.on { opacity: 1; }
+.k2-who.flip .k2-pose { transform: scaleX(-1); }
+.k2-who[data-pose='happy'] { animation: k2-hop .8s ease-in-out 2; }
+.k2-who[data-pose='sad'] { animation: k2-sink .6s ease-out both; }
+.k2-who[data-pose='cooking'] { animation: k2-stir .7s ease-in-out infinite; }
+.k2-who[data-pose='writing'], .k2-who[data-pose='checking'] { animation: k2-sway 2.2s ease-in-out infinite; }
+.k2-who[data-pose='talking'] { animation: k2-talk .5s ease-in-out infinite; }
+.k2-who[data-pose^='walk'] { animation: none; }
+@keyframes k2-breathe { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) scale(1.005, .996); } }
+@keyframes k2-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-16px); } }
+@keyframes k2-sink { to { transform: translateY(6px); } }
+@keyframes k2-stir { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg) translateY(-2px); } }
+@keyframes k2-sway { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(.8deg); } }
+@keyframes k2-talk { 50% { transform: translateY(-3px); } }
+
+/* who is working right now */
+.k2-glow { position: absolute; border-radius: 50%; opacity: 0; transition: opacity .35s; background: radial-gradient(closest-side, rgb(255 214 120 / .9), rgb(255 184 77 / .35) 55%, transparent); }
+.k2-glow.on { opacity: 1; animation: k2-pulse 1.4s ease-in-out infinite; }
+@keyframes k2-pulse { 50% { transform: scale(1.08); } }
+
+/* the waiter can be clicked to hand over the bowl */
+.k2-waiter, .k2-bowl { pointer-events: none; }
+.k2.interactive .k2-waiter, .k2.interactive .k2-bowl { pointer-events: auto; cursor: pointer; }
+.k2.interactive .k2-bowl:hover .k2-bowlbody { box-shadow: 0 0 0 5px #65b741, 0 8px 0 rgb(0 0 0 / .15); }
+
+/* the player's bowl (140 × 104 box, drawn in CSS) */
+.k2-waiter { z-index: 1; }
+.k2-bowl.carried { z-index: 2; }
+.k2-bowl.carried .k2-bowlbody { opacity: 0; }   /* the waiter's carry pose has its own bowl; only the food shows */
+.k2-bowl { position: absolute; left: 0; top: 0; z-index: 0; width: 140px; height: 104px; transform-origin: 70px 52px; }
+.k2-bowl.bump { animation: k2-bump .3s ease-out; }
+@keyframes k2-bump { 50% { scale: 1.08 .94; } }
+.k2-bowlbody { position: absolute; left: 6px; top: 46px; width: 128px; height: 56px; border-radius: 6px 6px 64px 64px / 6px 6px 56px 56px;
+  background: linear-gradient(180deg, #ffffff, #e6eef3 60%, #b9c6cf); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .08), 0 6px 0 rgb(0 0 0 / .12); }
+.k2-bowlbody::before { content: ''; position: absolute; left: 4px; right: 4px; top: -6px; height: 14px; border-radius: 50%; background: #9aa9b3; box-shadow: inset 0 3px 0 rgb(0 0 0 / .2); }
+.k2-bowl.empty .k2-bowlbody::before { background: #c7d2d9; }
+.k2-pile { position: absolute; inset: 0; z-index: 2; }
+.k2-pile i, .k2-food i { position: absolute; width: 24px; height: 20px; border-radius: 50% 50% 45% 45%; box-shadow: inset -3px -4px 0 rgb(0 0 0 / .15), inset 2px 3px 0 rgb(255 255 255 / .35), 0 1px 0 rgb(0 0 0 / .25); }
+.k2-pile i.pop { animation: k2-drop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes k2-drop { from { transform: translateY(-60px) scale(.6); opacity: 0; } }
+
+/* the served plate with its cover */
+.k2-plate { position: absolute; width: 180px; height: 104px; opacity: 0; transform: translateY(-14px) scale(.9); transition: opacity .3s, transform .35s; }
+.k2-plate.on { opacity: 1; transform: none; }
+.k2-plate::before, .k2-jdish::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 50px; border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff 62%, #e8edf0 64%, #ffffff 80%, #cfd8de); box-shadow: 0 5px 0 rgb(0 0 0 / .12); }
+.k2-food { position: absolute; left: 20px; top: 34px; width: 140px; height: 60px; }
+.k2-cloche { position: absolute; left: 22px; bottom: 26px; width: 136px; height: 76px; border-radius: 70px 70px 6px 6px; transition: transform .6s cubic-bezier(.4, -0.3, .3, 1), opacity .6s;
+  background: linear-gradient(110deg, #f5f8fa, #c5ced6 45%, #8e9aa4); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .12); }
+.k2-cloche::after { content: ''; position: absolute; left: 58px; top: -12px; width: 20px; height: 14px; border-radius: 50% 50% 4px 4px; background: #c5ced6; }
+.open .k2-cloche { transform: translateY(-80px) rotate(-14deg); opacity: 0; }
+.k2-steam { position: absolute; left: 50px; top: -40px; width: 80px; height: 70px; opacity: 0; transition: opacity .5s .3s; }
+.open .k2-steam { opacity: 1; }
+.k2-steam i { position: absolute; bottom: 0; width: 16px; height: 34px; border-radius: 50%; background: rgb(255 255 255 / .7); filter: blur(4px); animation: k2-steam 2.2s ease-in infinite; }
+.k2-steam i:nth-child(1) { left: 6px; } .k2-steam i:nth-child(2) { left: 32px; animation-delay: .7s; } .k2-steam i:nth-child(3) { left: 58px; animation-delay: 1.4s; }
+@keyframes k2-steam { from { transform: translateY(10px) scale(.6); opacity: 0; } 40% { opacity: .8; } to { transform: translateY(-40px) scale(1.3); opacity: 0; } }
+
+/* safety check: a scanning bar over the bowl (rules, not AI) */
+.k2-scan { position: absolute; width: 140px; height: 120px; opacity: 0; pointer-events: none; transition: opacity .3s; border-radius: 12px; outline: 3px solid rgb(101 183 65 / .8); outline-offset: -3px; }
+.k2-scan.on { opacity: 1; }
+.k2-scan::after { content: ''; position: absolute; left: 6px; right: 6px; height: 6px; border-radius: 3px; background: #65b741; box-shadow: 0 0 14px #65b741; animation: k2-scan 1.2s ease-in-out infinite alternate; }
+@keyframes k2-scan { from { top: 8px; } to { top: calc(100% - 14px); } }
+
+.k2-fade { position: absolute; inset: -10px; background: #120b08; opacity: 0; pointer-events: none; }
+
+/* the judge's table (outside the scaled stage) */
+.k2-judge { position: absolute; right: 14px; top: 92px; width: 300px; height: 330px; border-radius: 20px; overflow: hidden; z-index: 3;
+  border: 4px solid #ffb84d; box-shadow: 0 10px 30px rgb(56 37 27 / .45); opacity: 0; transform: translateX(30px) scale(.96); pointer-events: none; transition: opacity .35s, transform .35s; }
+.k2-judge.on { opacity: 1; transform: none; }
+.k2-judge.shake { animation: k2-shake .4s ease-in-out 2; }
+@keyframes k2-shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+.k2-jwall { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 30%, #ffe3b0, #e7a15a 70%, #9c5a2e); }
+.k2-jwall::after { content: 'JUDGE’S TABLE'; position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 900 12px var(--font-mono, monospace); letter-spacing: .24em; color: #70452c; }
+.k2-kai { left: 27px; top: -15px; width: 246px; height: 369px; }
+.k2-table { position: absolute; left: -10px; right: -10px; top: 220px; bottom: -10px; background: linear-gradient(180deg, #ffffff, #f1ece4 30%, #ddd3c4);
+  border-top: 6px solid #fff; box-shadow: 0 -4px 10px rgb(0 0 0 / .15); }
+.k2-table::after { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 4px; background: repeating-linear-gradient(90deg, #ef5350 0 14px, transparent 14px 28px); opacity: .5; }
+.k2-jdish { position: absolute; left: 60px; top: 168px; width: 180px; height: 104px; }
+
+@media (max-width: 820px) { .k2-judge { transform-origin: top right; scale: .62; top: 120px; right: 6px; } }
+.k2.paused * { animation-play-state: paused !important; }
+.k2.reduced, .k2.reduced * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .k2, .k2 * { animation: none !important; transition: none !important; } }

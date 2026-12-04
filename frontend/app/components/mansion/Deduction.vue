@@ -23,53 +23,53 @@ onMounted(() => first.value?.focus())
     <div class="sheet">
       <template v-if="!confirming">
         <header>
-          <div><p class="kicker">Deduction</p><h2 id="ded-h">{{ step === 'who' ? 'Who killed Adrian Vale?' : step === 'what' ? 'With what?' : 'Review your case' }}</h2></div>
-          <button ref="first" type="button" class="x" :disabled="busy" @click="emit('close')">Not yet <kbd>Esc</kbd></button>
+          <div><p class="kicker">{{ $t('Deduction') }}</p><h2 id="ded-h">{{ step === 'who' ? $t('Who killed Adrian Vale?') : step === 'what' ? $t('With what?') : $t('Review your case') }}</h2></div>
+          <button ref="first" type="button" class="x" :disabled="busy" @click="emit('close')">{{ $t('Not yet') }} <kbd>{{ $t('Esc') }}</kbd></button>
         </header>
-        <ol class="steps" aria-label="Steps">
-          <li :class="{ on: step === 'who' }">1 Suspect</li><li :class="{ on: step === 'what' }">2 Weapon</li><li :class="{ on: step === 'review' }">3 Review</li>
+        <ol class="steps" :aria-label="$t('Steps')">
+          <li :class="{ on: step === 'who' }">{{ $t('1 Suspect') }}</li><li :class="{ on: step === 'what' }">{{ $t('2 Weapon') }}</li><li :class="{ on: step === 'review' }">{{ $t('3 Review') }}</li>
         </ol>
 
-        <div v-if="step === 'who'" class="grid" role="radiogroup" aria-label="Suspect">
+        <div v-if="step === 'who'" class="grid" role="radiogroup" :aria-label="$t('Suspect')">
           <button v-for="s in game.suspects" :key="s.id" type="button" role="radio" :aria-checked="pick.suspect === s.id" class="card" @click="pick.suspect = s.id">
             <img v-if="portraits[s.id]" :src="portraits[s.id]" alt="" class="ph">
             <b>{{ s.name }}</b><span>{{ s.role }}</span>
           </button>
         </div>
-        <div v-else-if="step === 'what'" class="weapons" role="radiogroup" aria-label="Weapon">
+        <div v-else-if="step === 'what'" class="weapons" role="radiogroup" :aria-label="$t('Weapon')">
           <button v-for="w in game.weapons" :key="w.id" type="button" role="radio" :aria-checked="pick.weapon === w.id" class="wp" @click="pick.weapon = w.id">{{ w.name }}</button>
         </div>
         <div v-else class="review">
-          <p class="claim">You will accuse <b>{{ nameOf(pick.suspect) }}</b> with the <b>{{ nameOf(pick.weapon, 'weapons') }}</b>.</p>
+          <p class="claim">{{ $t('You will accuse') }} <b>{{ nameOf(pick.suspect) }}</b> {{ $t('with the') }} <b>{{ nameOf(pick.weapon, 'weapons') }}</b>.</p>
           <div class="cols">
-            <div><h3>Evidence ({{ game.clues.length }}/6)</h3>
+            <div><h3>{{ $t('Evidence ({0}/6)', [(game.clues.length)]) }}</h3>
               <ol><li v-for="c in game.clues" :key="c.id">{{ c.text }}</li></ol>
-              <p v-if="!game.clues.length" class="dim">You have no evidence yet.</p></div>
-            <div><h3>{{ nameOf(pick.suspect) }} said</h3>
+              <p v-if="!game.clues.length" class="dim">{{ $t('You have no evidence yet.') }}</p></div>
+            <div><h3>{{ $t('{0} said', [(nameOf(pick.suspect))]) }}</h3>
               <ul><li v-for="(t, i) in said" :key="i">{{ t }}</li></ul>
-              <p v-if="!said.length" class="dim">You never questioned them.</p></div>
+              <p v-if="!said.length" class="dim">{{ $t('You never questioned them.') }}</p></div>
           </div>
-          <label>Motive (your own case report, optional)<textarea v-model="report.motive" maxlength="400" rows="2" /></label>
-          <label>How it happened (optional)<textarea v-model="report.timeline" maxlength="400" rows="2" /></label>
-          <p class="dim small">Only the suspect and the weapon are sent. The server checks them against the case.</p>
+          <label>{{ $t('Motive (your own case report, optional)') }}<textarea v-model="report.motive" maxlength="400" rows="2" /></label>
+          <label>{{ $t('How it happened (optional)') }}<textarea v-model="report.timeline" maxlength="400" rows="2" /></label>
+          <p class="dim small">{{ $t('Only the suspect and the weapon are sent. The server checks them against the case.') }}</p>
         </div>
         <p v-if="error" class="err" role="alert">{{ error }}</p>
         <footer>
-          <button v-if="step !== 'who'" type="button" class="btn ghost" :disabled="busy" @click="step = step === 'review' ? 'what' : 'who'">Back</button>
-          <button v-if="step === 'who'" type="button" class="btn" :disabled="!pick.suspect" @click="step = 'what'">Next: the weapon</button>
-          <button v-else-if="step === 'what'" type="button" class="btn" :disabled="!pick.weapon" @click="step = 'review'">Review the case</button>
-          <button v-else type="button" class="btn danger" :disabled="busy || !pick.suspect || !pick.weapon" @click="emit('accuse', pick.suspect, pick.weapon)">{{ busy ? 'Submitting…' : 'Make the accusation' }}</button>
+          <button v-if="step !== 'who'" type="button" class="btn ghost" :disabled="busy" @click="step = step === 'review' ? 'what' : 'who'">{{ $t('Back') }}</button>
+          <button v-if="step === 'who'" type="button" class="btn" :disabled="!pick.suspect" @click="step = 'what'">{{ $t('Next: the weapon') }}</button>
+          <button v-else-if="step === 'what'" type="button" class="btn" :disabled="!pick.weapon" @click="step = 'review'">{{ $t('Review the case') }}</button>
+          <button v-else type="button" class="btn danger" :disabled="busy || !pick.suspect || !pick.weapon" @click="emit('accuse', pick.suspect, pick.weapon)">{{ busy ? $t('Submitting…') : $t('Make the accusation') }}</button>
         </footer>
       </template>
 
       <div v-else class="confirm">
         <img v-if="portraits[game.pending?.suspect]" :src="portraits[game.pending?.suspect]" alt="" class="big">
-        <h2 id="ded-h">{{ nameOf(game.pending?.suspect) }}, with the {{ nameOf(game.pending?.weapon, 'weapons') }}</h2>
-        <p class="warn">Once you make your accusation, there is no turning back. Are you certain?</p>
+        <h2 id="ded-h">{{ $t('{0}, with the {1}', [(nameOf(game.pending?.suspect)), (nameOf(game.pending?.weapon, 'weapons'))]) }}</h2>
+        <p class="warn">{{ $t('Once you make your accusation, there is no turning back. Are you certain?') }}</p>
         <p v-if="error" class="err" role="alert">{{ error }}</p>
         <footer>
-          <button type="button" class="btn ghost" :disabled="busy" @click="emit('confirm', false)">No — keep investigating</button>
-          <button type="button" class="btn danger" :disabled="busy" @click="emit('confirm', true)">{{ busy ? 'The verdict…' : 'Yes, I am certain' }}</button>
+          <button type="button" class="btn ghost" :disabled="busy" @click="emit('confirm', false)">{{ $t('No — keep investigating') }}</button>
+          <button type="button" class="btn danger" :disabled="busy" @click="emit('confirm', true)">{{ busy ? $t('The verdict…') : $t('Yes, I am certain') }}</button>
         </footer>
       </div>
     </div>

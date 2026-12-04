@@ -10,21 +10,21 @@ onMounted(() => btn.value?.focus())
 <template>
   <section class="end" :class="{ won }" role="dialog" aria-modal="true" aria-labelledby="end-h">
     <div class="card">
-      <p class="kicker">Verdict</p>
-      <h2 id="end-h">{{ won ? 'Case Solved' : 'Case Unsolved' }}</h2>
+      <p class="kicker">{{ $t('Verdict') }}</p>
+      <h2 id="end-h">{{ won ? $t('Case Solved') : $t('Case Unsolved') }}</h2>
       <img v-if="won && portrait" :src="portrait" alt="" class="ph">
-      <p class="who">You accused <b>{{ accused }}</b> with the <b>{{ weapon }}</b>.</p>
+      <p class="who">{{ $t('You accused') }} <b>{{ accused }}</b> {{ $t('with the') }} <b>{{ weapon }}</b>.</p>
       <p v-if="verdict" class="line">{{ verdict }}</p>
-      <p v-if="!won" class="dim">The evidence did not support your accusation, and the case is closed. Another night, another case.</p>
+      <p v-if="!won" class="dim">{{ $t('The evidence did not support your accusation, and the case is closed. Another night, another case.') }}</p>
       <dl class="stats">
-        <div><dt>Questions used</dt><dd>{{ game.questions_used }}</dd></div>
-        <div><dt>Evidence found</dt><dd>{{ game.clues.length }}/6</dd></div>
-        <div><dt>Objects examined</dt><dd>{{ game.examined?.length || 0 }}</dd></div>
+        <div><dt>{{ $t('Questions used') }}</dt><dd>{{ game.questions_used }}</dd></div>
+        <div><dt>{{ $t('Evidence found') }}</dt><dd>{{ game.clues.length }}/6</dd></div>
+        <div><dt>{{ $t('Objects examined') }}</dt><dd>{{ game.examined?.length || 0 }}</dd></div>
       </dl>
       <div class="row">
-        <button type="button" class="btn ghost" @click="emit('review')">Walk the manor</button>
-        <NuxtLink to="/games/mystery/leaderboard" class="btn ghost">Leaderboard</NuxtLink>
-        <button ref="btn" type="button" class="btn" :disabled="busy" @click="emit('newCase')">{{ busy ? 'Opening…' : 'Open a new case' }}</button>
+        <button type="button" class="btn ghost" @click="emit('review')">{{ $t('Walk the manor') }}</button>
+        <NuxtLink to="/games/mystery/leaderboard" class="btn ghost">{{ $t('Leaderboard') }}</NuxtLink>
+        <button ref="btn" type="button" class="btn" :disabled="busy" @click="emit('newCase')">{{ busy ? $t('Opening…') : $t('Open a new case') }}</button>
       </div>
     </div>
   </section>

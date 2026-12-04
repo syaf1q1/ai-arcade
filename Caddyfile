@@ -1,7 +1,7 @@
 # HTTPS for the developer demo: https://arcade.localhost -> Nuxt on 127.0.0.1:3100.
 # Caddy issues a certificate from its own local CA; run `caddy trust` once so the browser trusts it.
 #   caddy run --config Caddyfile
-# Use a current Caddy 2 release and check its security advisories before relying on it (see SECURITY.md).
+# Requires Caddy v2.11.9 or newer (the first release after the 2.11.8 security fixes; see SECURITY.md). Check with `caddy version`.
 # With HTTPS in front, set COOKIE_SECURE=1 and SITE_URL/ALLOWED_ORIGINS=https://arcade.localhost in .env.
 {
 	# Plain HTTP on port 80 only redirects to HTTPS.

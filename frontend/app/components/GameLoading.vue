@@ -5,7 +5,7 @@ defineProps<{ label?: string }>()
 <template>
   <div class="loading" role="status" aria-live="polite">
     <span class="orb" aria-hidden="true"><i /><i /><i /></span>
-    <span>{{ label || 'Loading…' }}</span>
+    <span>{{ label || $t('Loading…') }}</span>
   </div>
 </template>
 

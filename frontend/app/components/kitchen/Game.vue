@@ -1,19 +1,22 @@
 <script setup lang="ts">
-// Fridge Wars in 3D. The engine draws the restaurant and reports clicks; this component owns the game state
+// Fridge Wars. A renderer draws the restaurant — the 2D cartoon kitchen (game/kitchen/stage2d.ts, default) or the
+// 3D restaurant (game/kitchen/engine.ts) — and reports clicks; this component owns the game state
 // machine. Everything that matters (accepting the order, each crew stage, redos, the score, served or refused)
 // comes from the kitchen service through useKitchen. The scene only ever shows what the server has said:
 // the waiter leaves with the bowl only after the server accepts it, and a plate appears only when it is served.
-import type { KitchenEngine } from '~/game/kitchen/engine'
+import type { KitchenView } from '~/game/kitchen/stage'
 import type { KitchenAudio, Cue } from '~/game/kitchen/audio'
 import { CATEGORIES, FOOD, FOODS, MAX_INGREDIENTS, labelOf, type Category } from '~/game/kitchen/catalog'
 
-const props = defineProps<{ k: ReturnType<typeof useKitchen> }>()
-const emit = defineEmits<{ classic: [] }>()
+const props = defineProps<{ k: ReturnType<typeof useKitchen>; flat?: boolean; can3d?: boolean }>()
+const emit = defineEmits<{ classic: []; view: [v: '2d' | '3d']; noart: [] }>()
+const ART = '/art/fridge/'
 const k = props.k
 const { order, busy, error } = k
 const ks = useKitchenSettings()
 const { settings: arcade, reducedMotion } = useSettings()
-const { music } = useSfx()
+const { claimMusic } = useSfx()
+const releaseMusic = claimMusic()   // this screen plays its own music and background sounds
 const { me } = useAuth()
 
 type Local = 'loading' | 'intro' | 'select' | 'confirm' | 'submitting' | 'collect' | 'live' | 'reveal' | 'dish' | 'tasting' | 'score' | 'refused' | 'results' | 'error'
@@ -47,7 +50,8 @@ const STAGE_WHO: Record<string, string> = {
 const STEP_LABEL: Record<string, string> = { inspecting: 'Inspect', cooking: 'Cook', reviewing: 'Nutrition', checking: 'Safety', judging: 'Judge' }
 
 const canvas = ref<HTMLCanvasElement | null>(null)
-let engine: KitchenEngine | null = null
+const stageEl = ref<HTMLDivElement | null>(null)
+let engine: KitchenView | null = null
 let audio: KitchenAudio | null = null
 const local = ref<Local>('loading')
 const introStep = ref('')
@@ -94,15 +98,15 @@ const STATE = computed(() => {
     default: return 'ERROR'
   }
 })
-const objective = computed(() => ({
+const objective = computed(() => tr(({
   INTRO: 'Welcome to Fridge Wars', SELECTING_INGREDIENTS: 'Select your ingredients', CONFIRMING_ORDER: 'Fill in the order card',
   SUBMITTING_ORDER: 'Sending your order…', WAITER_COLLECTING: 'The waiter takes your bowl', PANTRY_INSPECTION: 'Watch the kitchen',
   COOKING: 'Watch the kitchen', NUTRITION_REVIEW: 'Watch the kitchen', SAFETY_VALIDATION: 'Watch the kitchen', JUDGING: 'Wait for the verdict',
   REDO_REQUIRED: 'The judge asked for a redo', DISH_SERVED: 'Your dish is served', DISH_REFUSED: 'The dish was not served',
   RESULTS: 'Results', ERROR: 'Something went wrong',
-} as Record<string, string>)[STATE.value])
+} as Record<string, string>)[STATE.value] || ''))
 const live = computed(() => local.value === 'live')
-const stageText = computed(() => STAGE_TEXT[status.value] || 'Waiting for the kitchen…')
+const stageText = computed(() => tr(STAGE_TEXT[status.value] || 'Waiting for the kitchen…'))
 const progress = computed(() => (order.value?.progress || []) as { stage: string; done: boolean; active: boolean }[])
 const redoNo = computed(() => Math.max(0, (order.value?.attempt || 1) - 1))
 const dish = computed(() => order.value?.status === 'served' ? order.value.dish : null)
@@ -113,11 +117,11 @@ const full = computed(() => items.value.length >= MAX_INGREDIENTS)
 onMounted(async () => {
   top.value = Math.round(document.querySelector('header')?.getBoundingClientRect().bottom || 64)
   window.addEventListener('keydown', onKey)
-  music(null)
   await boot()
   if (!order.value) await k.resume()
 })
 onBeforeUnmount(() => {
+  releaseMusic()
   window.removeEventListener('keydown', onKey)
   clearTimeout(subTimer); clearTimeout(toastTimer)
   engine?.dispose(); engine = null
@@ -128,24 +132,32 @@ async function boot() {
   local.value = 'loading'
   await nextTick()
   try {
-    const [{ KitchenEngine }, { KitchenAudio }] = await Promise.all([import('~/game/kitchen/engine'), import('~/game/kitchen/audio')])
-    engine = new KitchenEngine(canvas.value!, { quality: ks.value.quality, reducedMotion: reducedMotion.value })
+    const { KitchenAudio } = await import('~/game/kitchen/audio')
+    if (props.flat) {
+      const { KitchenStage2D } = await import('~/game/kitchen/stage2d')
+      engine = new KitchenStage2D(stageEl.value!, { reducedMotion: reducedMotion.value })
+    } else {
+      const { KitchenEngine } = await import('~/game/kitchen/engine')
+      engine = new KitchenEngine(canvas.value!, { quality: ks.value.quality, reducedMotion: reducedMotion.value })
+    }
     wire(engine)
     await engine.init()
     audio = new KitchenAudio()
     audio.setVolumes(volumes()); audio.setMusic(arcade.value.music); audio.setEnabled(arcade.value.sound)
     ready.value = true
   } catch (e: any) {
-    failed.value = e?.message || 'The 3D view could not start on this device.'
+    if (props.flat) { console.warn('[fridge-wars] 2D kitchen art not available', e); engine?.dispose(); engine = null; emit('noart'); return }
+    failed.value = e?.message || tr('The 3D view could not start on this device.')
     local.value = 'error'
     return
   }
   if (order.value && order.value.status !== 'draft') { restore(); return }
+  await help.whenClosed()                           // a first-time player reads the guide before the opening
   if (ks.value.intro && !reducedMotion.value) { local.value = 'intro'; engine.playIntro() }
   else { local.value = 'intro'; engine.skipIntro() }
 }
 
-function wire(e: KitchenEngine) {
+function wire(e: KitchenView) {
   e.on('pick', (id, from) => addItem(id, from))
   e.on('unpick', (id) => removeItem(id))
   e.on('give', () => give())
@@ -159,8 +171,9 @@ function wire(e: KitchenEngine) {
 }
 function sfx(c: Cue) { audio?.play(c) }
 function say(who: string, text: string, ms = 4500) {
-  subtitle.value = { who, text }
-  announce.value = `${who}: ${text}`
+  subtitle.value = { who: tr(who), text: tr(text) }
+  announce.value = `${tr(who)}: ${tr(text)}`
+  if (props.flat && who === 'Waiter' && ['intro', 'select', 'confirm'].includes(local.value)) engine?.setTalking('waiter')
   clearTimeout(subTimer)
   subTimer = window.setTimeout(() => (subtitle.value = null), ms)
 }
@@ -179,16 +192,16 @@ function addItem(id: string, from?: any) {
   if (full.value) { say('Waiter', LINES.full); sfx('error'); return }
   items.value = [...items.value, id]
   engine?.setBowl(items.value, from)
-  announce.value = `${labelOf(id)} added to the bowl, ${items.value.length} of ${MAX_INGREDIENTS}.`
+  announce.value = tr('{0} added to the bowl, {1} of {2}.', [labelOf(id), items.value.length, MAX_INGREDIENTS])
 }
 function removeItem(id: string) {
   if (local.value !== 'select') return
   items.value = items.value.filter((x) => x !== id)
   engine?.setBowl(items.value)
   sfx('click')
-  announce.value = `${labelOf(id)} removed, ${items.value.length} of ${MAX_INGREDIENTS}.`
+  announce.value = tr('{0} removed, {1} of {2}.', [labelOf(id), items.value.length, MAX_INGREDIENTS])
 }
-function clearBowl() { if (local.value !== 'select') return; items.value = []; engine?.setBowl([]); announce.value = 'The bowl is empty.' }
+function clearBowl() { if (local.value !== 'select') return; items.value = []; engine?.setBowl([]); announce.value = tr('The bowl is empty.') }
 function addCustom() {
   const raw = custom.value.trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 40)
   custom.value = ''
@@ -293,7 +306,7 @@ async function served() {
   audio?.setKitchen('idle')
   sfx('bell')
   say('Waiter', LINES.served)
-  await engine.reveal(d.recipe?.title || 'Signature dish', d.recipe?.ingredients || items.value)
+  await engine.reveal(d.recipe?.title || tr('Signature dish'), d.recipe?.ingredients || items.value)
   if (local.value !== 'reveal') return
   sfx('reveal')
   local.value = 'dish'
@@ -340,20 +353,27 @@ function again() {
 // polling trouble while the kitchen works
 watch(error, (e) => {
   if (!e || !['live', 'reveal', 'dish'].includes(local.value)) return
-  if (e.status === 404) { failed.value = 'This order could not be found any more.'; local.value = 'error' }
+  if (e.status === 404) { failed.value = tr('This order could not be found any more.'); local.value = 'error' }
 })
 
 // ── settings, sound, keys ──
-const volumes = () => ({ music: arcade.value.music ? ks.value.music : 0, ambience: ks.value.ambience, sfx: ks.value.sfx })
+const volumes = () => ({ music: arcade.value.music ? ks.value.music : 0, ambience: arcade.value.music ? ks.value.ambience : 0, sfx: ks.value.sfx })
 watch(ks, (v) => { engine?.setOptions({ quality: v.quality }); audio?.setVolumes(volumes()) }, { deep: true })
 watch(() => [arcade.value.sound, arcade.value.music], () => {
   audio?.setEnabled(arcade.value.sound); audio?.setMusic(arcade.value.music); audio?.setVolumes(volumes())
-  music(null)
 }, { flush: 'post' })
 watch(reducedMotion, (r) => engine?.setOptions({ reducedMotion: r }))
 function toggleSound() { arcade.value.sound = !arcade.value.sound; if (arcade.value.sound) arcade.value.music = true }
 function openPause() { paused.value = true; engine?.pause() }
 function closePause() { paused.value = false; engine?.resume() }
+
+// The "How to play" guide pauses the game while it is open (and resumes it if the guide paused it).
+const help = useHowTo()
+let helpPaused = false
+watch(help.open, (o) => {
+  if (o && !paused.value && !['loading', 'error', 'intro'].includes(local.value)) { helpPaused = true; openPause() }
+  else if (!o && helpPaused) { helpPaused = false; closePause() }
+})
 function typing(e: Event) { const el = e.target as HTMLElement; return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') }
 function onKey(e: KeyboardEvent) {
   if (local.value === 'intro' && ['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); skipIntro(); return }
@@ -369,19 +389,21 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
 </script>
 
 <template>
-  <div class="fw" :style="{ top: `${top}px` }" :data-state="STATE" @pointermove="onPointer">
-    <canvas ref="canvas" class="view" tabindex="-1"
-            aria-label="3D view of the Fridge Wars restaurant. Every action is also available from the buttons on screen." />
+  <div class="fw" :class="{ flat }" :style="{ top: `${top}px` }" :data-state="STATE" @pointermove="onPointer">
+    <div v-if="flat" ref="stageEl" class="view" role="img"
+         :aria-label="$t('Cartoon kitchen: the waiter, Inspector Hana at the pass, Chef Ray and Nutritionist Mei at the island, and Judge Kai\'s table. Every action is also available from the buttons on screen.')" />
+    <canvas v-else ref="canvas" class="view" tabindex="-1"
+            :aria-label="$t('3D view of the Fridge Wars restaurant. Every action is also available from the buttons on screen.')" />
 
     <!-- loading / failure -->
-    <div v-if="local === 'loading'" class="center" role="status"><span class="spin" aria-hidden="true" /> Opening the restaurant…</div>
+    <div v-if="local === 'loading'" class="center" role="status"><span class="spin" aria-hidden="true" /> {{ $t('Opening the restaurant…') }}</div>
     <div v-if="local === 'error'" class="center">
       <div class="panel">
-        <h2>Something went wrong</h2>
-        <p>{{ failed || 'The restaurant could not load.' }}</p>
+        <h2>{{ $t('Something went wrong') }}</h2>
+        <p>{{ failed || $t('The restaurant could not load.') }}</p>
         <div class="row">
-          <button v-if="ready" type="button" class="btn" @click="again">Start a new order</button>
-          <button type="button" class="btn ghost" @click="emit('classic')">Use the classic board</button>
+          <button v-if="ready" type="button" class="btn" @click="again">{{ $t('Start a new order') }}</button>
+          <button type="button" class="btn ghost" @click="emit('classic')">{{ $t('Use the classic board') }}</button>
         </div>
       </div>
     </div>
@@ -389,32 +411,33 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
     <!-- opening cinematic -->
     <template v-if="local === 'intro'">
       <div v-if="introStep === 'outside' || introStep === ''" class="title-card" aria-hidden="true">
-        <p class="logo">FRIDGE WARS</p><p class="subl">Leftover Legends</p>
+        <p class="logo">{{ $t('FRIDGE WARS') }}</p><p class="subl">{{ $t('Leftover Legends') }}</p>
       </div>
-      <button type="button" class="skip" @click="skipIntro">Skip intro ⏭</button>
+      <button type="button" class="skip" @click="skipIntro">{{ $t('Skip intro ⏭') }}</button>
     </template>
 
     <!-- HUD -->
     <header v-if="!['loading', 'error', 'intro'].includes(local)" class="hud">
       <div class="brand">
-        <b>FRIDGE WARS</b>
+        <b>{{ $t('FRIDGE WARS') }}</b>
         <span class="obj">{{ objective }}</span>
       </div>
       <div v-if="live" class="stage" role="status" aria-live="polite">
-        <span class="who">{{ STAGE_WHO[status] || 'Kitchen' }}<template v-if="redoNo"> · redo {{ redoNo }} of 2</template></span>
+        <span class="who">{{ $t(STAGE_WHO[status] || 'Kitchen') }}<template v-if="redoNo"> {{ $t('· redo {0} of 2', [(redoNo)]) }}</template></span>
         <span class="what">{{ stageText }}</span>
-        <ol class="dots" aria-label="Kitchen progress">
+        <ol class="dots" :aria-label="$t('Kitchen progress')">
           <li v-for="p in progress" :key="p.stage" :class="{ done: p.done, active: p.active }">
-            <span class="sr-only">{{ STEP_LABEL[p.stage] || p.stage }}: {{ p.active ? 'in progress' : p.done ? 'done' : 'waiting' }}</span>
-            <i aria-hidden="true" />{{ STEP_LABEL[p.stage] || p.stage }}
+            <span class="sr-only">{{ $t(STEP_LABEL[p.stage] || p.stage) }}: {{ p.active ? $t('in progress') : p.done ? $t('done') : $t('waiting') }}</span>
+            <i aria-hidden="true" />{{ $t(STEP_LABEL[p.stage] || p.stage) }}
           </li>
         </ol>
       </div>
       <div class="tools">
         <span v-if="me" class="me" :title="me.username">{{ me.username.slice(0, 1).toUpperCase() }}</span>
-        <button type="button" class="ico" :aria-pressed="arcade.sound" :aria-label="arcade.sound ? 'Turn sound off' : 'Turn sound on'" @click="toggleSound">{{ arcade.sound ? '🔊' : '🔇' }}</button>
-        <button type="button" class="ico" aria-label="Pause and settings" @click="openPause">⏸</button>
-        <NuxtLink to="/games/kitchen/leaderboard" class="ico" aria-label="Leaderboard">🏆</NuxtLink>
+        <button type="button" class="ico" :aria-pressed="arcade.sound" :aria-label="arcade.sound ? $t('Turn sound off') : $t('Turn sound on')" @click="toggleSound">{{ arcade.sound ? '🔊' : '🔇' }}</button>
+        <button type="button" class="ico" :aria-label="$t('How to play')" :title="$t('How to play')" @click="help.show()">?</button>
+        <button type="button" class="ico" :aria-label="$t('Pause and settings')" @click="openPause">⏸</button>
+        <NuxtLink to="/games/kitchen/leaderboard" class="ico" :aria-label="$t('Leaderboard')">🏆</NuxtLink>
       </div>
     </header>
 
@@ -422,37 +445,37 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
     <p v-if="subtitle && !paused" class="sub" :class="{ high: local === 'confirm' }"><b>{{ subtitle.who }}</b> {{ subtitle.text }}</p>
     <p v-if="hoverLabel && local === 'select'" class="tip" :style="{ left: `${pointer.x + 14}px`, top: `${pointer.y + 14}px` }" aria-hidden="true">{{ hoverLabel }}</p>
     <p v-if="toast" class="toast" role="alert">{{ toast }}</p>
-    <p v-if="live && error && error.status !== 404" class="toast soft" role="status">Connection hiccup — still checking on your order…</p>
-    <p v-if="live && order?.order?.rejected?.length" class="setaside">🔍 Inspector Hana set aside: {{ order.order.rejected.map(labelOf).join(', ') }}</p>
+    <p v-if="live && error && error.status !== 404" class="toast soft" role="status">{{ $t('Connection hiccup — still checking on your order…') }}</p>
+    <p v-if="live && order?.order?.rejected?.length" class="setaside">{{ $t('🔍 Inspector Hana set aside: {0}', [(order.order.rejected.map(labelOf).join(', '))]) }}</p>
 
     <!-- ingredient counter controls (keyboard / touch twin of the 3D trays) -->
-    <section v-if="local === 'select' || local === 'submitting'" class="dock" aria-label="Ingredient counter">
+    <section v-if="local === 'select' || local === 'submitting'" class="dock" :aria-label="$t('Ingredient counter')">
       <div class="left">
-        <div class="tabs" role="tablist" aria-label="Ingredient categories">
-          <button v-for="c in CATEGORIES" :key="c.id" type="button" role="tab" :aria-selected="cat === c.id" @click="setCat(c.id)">{{ c.label }}</button>
+        <div class="tabs" role="tablist" :aria-label="$t('Ingredient categories')">
+          <button v-for="c in CATEGORIES" :key="c.id" type="button" role="tab" :aria-selected="cat === c.id" @click="setCat(c.id)">{{ $t(c.label) }}</button>
         </div>
-        <div class="shelf" role="group" :aria-label="`${CATEGORIES.find((c) => c.id === cat)?.label} — press to add or remove`">
+        <div class="shelf" role="group" :aria-label="$t('{0} — press to add or remove', [$t(CATEGORIES.find((c) => c.id === cat)?.label || '')])">
           <button v-for="f in shelf" :key="f.id" type="button" class="food" :aria-pressed="items.includes(f.id)"
                   :disabled="local !== 'select' || (full && !items.includes(f.id))" @click="addItem(f.id)">
-            <i :style="{ background: f.color }" aria-hidden="true" />{{ f.label }}
+            <i :style="{ background: f.color }" aria-hidden="true" />{{ $t(f.label) }}
           </button>
         </div>
         <form class="special" @submit.prevent="addCustom">
-          <label for="fw-special" class="sr-only">Special order: type another ingredient</label>
-          <input id="fw-special" v-model="custom" maxlength="40" placeholder="Special order… type an ingredient" :disabled="full || local !== 'select'" autocomplete="off">
-          <button type="submit" class="btn sm ghost" :disabled="!custom.trim() || full || local !== 'select'">Add</button>
+          <label for="fw-special" class="sr-only">{{ $t('Special order: type another ingredient') }}</label>
+          <input id="fw-special" v-model="custom" maxlength="40" :placeholder="$t('Special order… type an ingredient')" :disabled="full || local !== 'select'" autocomplete="off">
+          <button type="submit" class="btn sm ghost" :disabled="!custom.trim() || full || local !== 'select'">{{ $t('Add') }}</button>
         </form>
       </div>
       <div class="bowlbox">
-        <div class="bowlhead"><b>Your bowl</b> <span class="count" :class="{ full }">{{ items.length }}/{{ MAX_INGREDIENTS }}</span>
-          <button v-if="items.length" type="button" class="link" :disabled="local !== 'select'" @click="clearBowl">Clear</button></div>
+        <div class="bowlhead"><b>{{ $t('Your bowl') }}</b> <span class="count" :class="{ full }">{{ items.length }}/{{ MAX_INGREDIENTS }}</span>
+          <button v-if="items.length" type="button" class="link" :disabled="local !== 'select'" @click="clearBowl">{{ $t('Clear') }}</button></div>
         <ul class="inbowl">
-          <li v-for="i in items" :key="i"><span>{{ labelOf(i) }}<em v-if="!FOOD[i]" title="Special order"> ✦</em></span>
-            <button type="button" :aria-label="`Remove ${labelOf(i)}`" :disabled="local !== 'select'" @click="removeItem(i)">✕</button></li>
-          <li v-if="!items.length" class="empty">Empty — click a tray, drag food into the bowl, or use the buttons.</li>
+          <li v-for="i in items" :key="i"><span>{{ labelOf(i) }}<em v-if="!FOOD[i]" :title="$t('Special order')"> ✦</em></span>
+            <button type="button" :aria-label="$t('Remove {0}', [(labelOf(i))])" :disabled="local !== 'select'" @click="removeItem(i)">✕</button></li>
+          <li v-if="!items.length" class="empty">{{ $t('Empty — click a tray, drag food into the bowl, or use the buttons.') }}</li>
         </ul>
         <button type="button" class="give" :disabled="local !== 'select'" @click="give">
-          <span v-if="local === 'submitting'" class="spin" aria-hidden="true" />GIVE BOWL TO WAITER
+          <span v-if="local === 'submitting'" class="spin" aria-hidden="true" />{{ $t('GIVE BOWL TO WAITER') }}
         </button>
       </div>
     </section>
@@ -461,13 +484,13 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
                       :items="items" :busy="local === 'submitting'" error="" @back="backToCounter" @send="send" />
 
     <!-- served: inspect the plate -->
-    <section v-if="local === 'dish' && dish" class="dishbar" aria-label="Your served dish">
-      <p class="kick">Signature dish</p>
+    <section v-if="local === 'dish' && dish" class="dishbar" :aria-label="$t('Your served dish')">
+      <p class="kick">{{ $t('Signature dish') }}</p>
       <h2>{{ dish.recipe?.title }}</h2>
-      <p class="hint">Drag to turn the plate · scroll to zoom · the plate is an illustration of the recipe</p>
+      <p class="hint">{{ flat ? $t('The plate is an illustration of the recipe') : $t('Drag to turn the plate · scroll to zoom · the plate is an illustration of the recipe') }}</p>
       <div class="row">
-        <button type="button" class="btn ghost" @click="showRecipe = !showRecipe">{{ showRecipe ? 'Hide recipe' : 'Recipe card' }}</button>
-        <button type="button" class="btn" @click="present">Present to Judge Kai ▶</button>
+        <button type="button" class="btn ghost" @click="showRecipe = !showRecipe">{{ showRecipe ? $t('Hide recipe') : $t('Recipe card') }}</button>
+        <button type="button" class="btn" @click="present">{{ $t('Present to Judge Kai ▶') }}</button>
       </div>
     </section>
 
@@ -475,24 +498,26 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
     <section v-if="local === 'score' && dish" class="verdict" role="dialog" aria-modal="true" aria-labelledby="fw-v">
       <div v-if="!reducedMotion" class="confetti" aria-hidden="true"><i v-for="(c, n) in confetti" :key="n" :style="{ left: c.left, animationDelay: c.delay, background: c.color }" /></div>
       <div class="vcard">
-        <p class="kick">Judge Kai's verdict</p>
+        <template v-if="flat"><img :src="`${ART}diner1_happy.webp`" alt="" class="diner l"><img :src="`${ART}diner2_happy.webp`" alt="" class="diner r"></template>
+        <p class="kick">{{ $t('Judge Kai\'s verdict') }}</p>
         <h2 id="fw-v">{{ dish.recipe?.title }}</h2>
-        <p class="big" :aria-label="`${verdictScore} out of 10`"><b>{{ shownScore }}</b>/10</p>
+        <p class="big" :aria-label="$t('{0} out of 10', [(verdictScore)])"><b>{{ shownScore }}</b>/10</p>
         <p class="quote">“{{ dish.verdict?.comment }}”</p>
-        <p class="ok">✓ Passed (pass mark {{ order?.pass_score }}) · served</p>
-        <button type="button" class="btn" @click="results">See results</button>
+        <p class="ok">{{ $t('✓ Passed (pass mark {0}) · served', [(order?.pass_score)]) }}</p>
+        <button type="button" class="btn" @click="results">{{ $t('See results') }}</button>
       </div>
     </section>
 
     <!-- refused or failed: explained, never plated -->
     <section v-if="local === 'refused' && order" class="verdict" role="dialog" aria-modal="true" aria-labelledby="fw-r">
       <div class="vcard bad">
-        <p class="kick">{{ order.status === 'failed' ? 'Kitchen problem' : 'Not served' }}</p>
-        <h2 id="fw-r">{{ order.status === 'failed' ? 'The kitchen could not finish' : 'The dish was refused' }}</h2>
+        <template v-if="flat"><img :src="`${ART}diner1_sad.webp`" alt="" class="diner l"><img :src="`${ART}diner2_sad.webp`" alt="" class="diner r"></template>
+        <p class="kick">{{ order.status === 'failed' ? $t('Kitchen problem') : $t('Not served') }}</p>
+        <h2 id="fw-r">{{ order.status === 'failed' ? $t('The kitchen could not finish') : $t('The dish was refused') }}</h2>
         <p class="why">{{ order.reason }}</p>
-        <p v-if="order.order?.rejected?.length" class="small">Set aside by Inspector Hana: {{ order.order.rejected.map(labelOf).join(', ') }}</p>
-        <p class="small">No dish was served, so there is no plate to show.</p>
-        <button type="button" class="btn" @click="results">See results</button>
+        <p v-if="order.order?.rejected?.length" class="small">{{ $t('Set aside by Inspector Hana: {0}', [(order.order.rejected.map(labelOf).join(', '))]) }}</p>
+        <p class="small">{{ $t('No dish was served, so there is no plate to show.') }}</p>
+        <button type="button" class="btn" @click="results">{{ $t('See results') }}</button>
       </div>
     </section>
 
@@ -501,8 +526,8 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
       <KitchenRecipeCard :dish="dish" :servings="order?.order?.servings || servings" :set-aside="order?.set_aside" illustrative :show-verdict="local === 'results'" @close="showRecipe = false" />
     </div>
 
-    <p v-if="['select', 'confirm'].includes(local)" class="disc"><span aria-hidden="true">ⓘ</span> A fun simulation, not medical or food-safety advice.</p>
-    <KitchenPause v-if="paused" @resume="closePause" @classic="emit('classic')" />
+    <p v-if="['select', 'confirm'].includes(local)" class="disc"><span aria-hidden="true">ⓘ</span> {{ $t('A fun simulation, not medical or food-safety advice.') }}</p>
+    <KitchenPause v-if="paused" :flat="flat" :can3d="can3d" @resume="closePause" @classic="emit('classic')" @view="(v) => emit('view', v)" />
     <p class="sr-only" aria-live="polite">{{ announce }}</p>
   </div>
 </template>
@@ -618,4 +643,14 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
   .brand .obj { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dots li.active i, .confetti i, .title-card, .vcard, .dishbar { animation: none; } }
+
+/* 2D kitchen: the crew stand in the middle of the picture, so the kitchen status sits under the logo on the left,
+   and the diners react beside the verdict card. */
+.fw.flat .hud { flex-wrap: wrap; }
+.fw.flat .stage { position: absolute; left: 0; top: 56px; max-width: min(360px, 60vw); text-align: left; }
+.fw.flat .stage .dots { justify-content: flex-start; flex-wrap: wrap; }
+.fw.flat .toast.soft { top: 150px; }
+.diner { position: absolute; bottom: -8px; width: 150px; height: 225px; object-fit: contain; pointer-events: none; z-index: -1; }
+.diner.l { left: -150px; } .diner.r { right: -150px; }
+@media (max-width: 820px) { .diner { display: none; } .fw.flat .stage { position: static; max-width: none; } }
 </style>

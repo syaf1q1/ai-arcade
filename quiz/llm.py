@@ -17,7 +17,7 @@ from google.genai import types
 
 import fake_model
 from arcade import float_setting, int_setting, is_fake, llm_settings, note_model_error, send_temperature
-from recorder import approx_tokens, record
+from recorder import approx_tokens, language_rule, record
 
 AGENT_MARK = re.compile(r"\[\[agent:([a-z_]+)\]\]")
 USAGE = contextvars.ContextVar("quiz_usage", default=None)
@@ -168,6 +168,15 @@ _started: dict[str, float] = {}
 
 def before_model(callback_context, llm_request):
     _started[callback_context.invocation_id + callback_context.agent_name] = time.time()
+    rule = language_rule()
+    if rule:  # the player chose Bahasa Malaysia: every agent writes its text in Malay
+        if llm_request.config is None:
+            llm_request.config = types.GenerateContentConfig()
+        si = llm_request.config.system_instruction
+        if si is None or isinstance(si, str):
+            llm_request.config.system_instruction = (si or "") + rule
+        else:
+            llm_request.config.system_instruction = _request_text(llm_request)[0] + rule
     return None
 
 

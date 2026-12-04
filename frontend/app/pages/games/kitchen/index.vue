@@ -1,22 +1,33 @@
 <script setup lang="ts">
-// Fridge Wars. The 3D restaurant is the default where WebGL works; the classic board is the fallback
-// (no WebGL, or the player's choice). Both talk to the same kitchen service through useKitchen.
+// Fridge Wars. The 2D cartoon kitchen is the default; the 3D restaurant (needs WebGL) and the classic board are the
+// other choices. If the kitchen pictures cannot load, the 3D restaurant is used instead (or the board without WebGL).
+// All three talk to the same kitchen service through useKitchen.
 import { webglOk } from '~/game/mansion/support'
 const k = useKitchen()
 const ks = useKitchenSettings()
 const can3d = ref(false)
 const ready = ref(false)
+const artOk = ref(true)
+const help = useHowTo()
 onMounted(async () => {
+  help.firstVisit('kitchen')
   can3d.value = webglOk()
-  if (!can3d.value || ks.value.view === 'classic') await k.resume()
+  if (ks.value.view === 'classic' || (ks.value.view === '3d' && !can3d.value)) await k.resume()
   ready.value = true
 })
-const use3d = computed(() => ready.value && can3d.value && ks.value.view === '3d')
+const mode = computed<'2d' | '3d' | 'classic' | null>(() => {
+  if (!ready.value) return null
+  const want = ks.value.view === '2d' && !artOk.value ? '3d' : ks.value.view
+  if (want === '3d' && !can3d.value) return artOk.value ? '2d' : 'classic'
+  return want
+})
 </script>
 
 <template>
   <div>
-    <KitchenGame v-if="use3d" :k="k" @classic="ks.view = 'classic'" />
-    <KitchenBoard v-else-if="ready" :k="k" :can3d="can3d" @mode3d="ks.view = '3d'" />
+    <KitchenGame v-if="mode === '2d'" key="2d" :k="k" flat :can3d="can3d" @classic="ks.view = 'classic'" @view="(v) => (ks.view = v)" @noart="artOk = false" />
+    <KitchenGame v-else-if="mode === '3d'" key="3d" :k="k" :can3d="can3d" @classic="ks.view = 'classic'" @view="(v) => (ks.view = v)" />
+    <KitchenBoard v-else-if="mode === 'classic'" :k="k" :can3d="can3d" @mode3d="ks.view = '2d'" />
+    <HowToPlay game="kitchen" :view="mode" />
   </div>
 </template>

@@ -5,8 +5,10 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { buildHuman, type Human, type HumanSpec } from '../mansion/humans'
-import { loadAvatars, type Avatar, type Look } from '../avatars'
-import { FOOD, FOODS, type Category } from './catalog'
+import { loadAvatars, type Avatar } from '../avatars'
+import { MODELS } from './models'
+import { FOOD, FOODS, labelOf, type Category } from './catalog'
+import { tr } from '~/utils/i18n'
 import { ingredientModel, dishModel, mat } from './food'
 
 export type Quality = 'low' | 'high'
@@ -40,16 +42,7 @@ const LOOKS: Record<string, HumanSpec> = {
   guest2: { skin: 0x8d5a3c, hair: 0x111111, hairStyle: 'short', coat: 0x5c6bc0, coat2: 0x3f51b5, trousers: 0x263238, shirt: 0xffffff, height: 1.78, build: 'average', extras: [] },
 }
 
-// Rigged models (CC0, public/models/people) recoloured per character; the mannequins above stay as fallback.
-const MODELS: Record<string, Look> = {
-  waiter: { file: 'Suit', height: 1.74, colors: { Skin: '#e0ac8a', Black: '#1f1f25', Hair_Blond: '#3b2416', Hair_Brown: '#3b2416' } },
-  hana: { file: 'Casual', height: 1.62, colors: { Skin: '#f1c9a8', White: '#32b8b2', Grey: '#37474f', Hair_Brown: '#1b1410', Hair_Blond: '#1b1410' } },
-  ray: { file: 'Adventurer', height: 1.8, colors: { Skin: '#c68b62', Green: '#f7f7f2', LightGreen: '#ffffff', Brown2: '#263238', Brown_02: '#263238', Gold: '#ef5350' } },
-  mei: { file: 'Formal', height: 1.64, colors: { Skin: '#f3d2b8', LimeGreen: '#65b741', Red: '#4a2b1a' } },
-  kai: { file: 'Suit', height: 1.8, colors: { Skin: '#a8714f', Black: '#70452c', White: '#fff2dc', Hair_Blond: '#1d1b22', Hair_Brown: '#1d1b22' } },
-  guest1: { file: 'Punk', height: 1.66, colors: { Skin: '#d8a07a', Pink: '#ef5350' } },
-  guest2: { file: 'Casual', height: 1.74, colors: { Skin: '#8d5a3c', White: '#5c6bc0', Hair_Brown: '#111111', Hair_Blond: '#111111' } },
-}
+// Rigged models dressed like the 2D art (models.ts); the mannequins above stay as fallback.
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat?: [number, number]) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
@@ -190,8 +183,8 @@ export class KitchenEngine {
       g.fillStyle = '#ffb84d'; g.font = '700 40px Georgia, serif'; g.textAlign = 'center'; g.fillText(title, 192, 70)
       g.fillStyle = '#fff2dc'; g.font = '28px Georgia, serif'; lines.forEach((l, i) => g.fillText(l, 192, 140 + i * 56))
     })
-    S.add(mesh(new THREE.PlaneGeometry(1.1, 1.45), new THREE.MeshStandardMaterial({ map: menu('TODAY', ['Your leftovers', 'Our imagination', 'One honest judge', '— no menu —']), roughness: 0.8 }), -3.4, 2.0, -2.88, false))
-    S.add(mesh(new THREE.PlaneGeometry(1.1, 1.45), new THREE.MeshStandardMaterial({ map: menu('THE RULES', ['Pick up to 12', 'Tell us allergies', 'Judge needs 7/10', 'Two redos max']), roughness: 0.8 }), 3.4, 2.0, -2.88, false))
+    S.add(mesh(new THREE.PlaneGeometry(1.1, 1.45), new THREE.MeshStandardMaterial({ map: menu(tr('TODAY'), [tr('Your leftovers'), tr('Our imagination'), tr('One honest judge'), tr('— no menu —')]), roughness: 0.8 }), -3.4, 2.0, -2.88, false))
+    S.add(mesh(new THREE.PlaneGeometry(1.1, 1.45), new THREE.MeshStandardMaterial({ map: menu(tr('THE RULES'), [tr('Pick up to 12'), tr('Tell us allergies'), tr('Judge needs 7/10'), tr('Two redos max')]), roughness: 0.8 }), 3.4, 2.0, -2.88, false))
     // pendant lamps
     for (const x of [-1.2, 0.2, 1.6]) {
       S.add(mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.1, 6), steel, x, 2.85, 0.45))
@@ -377,7 +370,7 @@ export class KitchenEngine {
         g.add(it); items.push(it)
       }
       // name label leaning toward the camera
-      const label = canvasTex(256, 64, (c) => { c.fillStyle = '#38251b'; c.beginPath(); (c as any).roundRect?.(4, 4, 248, 56, 18); c.fill(); c.fillStyle = '#fff2dc'; c.font = '700 30px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.label, 128, 34) })
+      const label = canvasTex(256, 64, (c) => { c.fillStyle = '#38251b'; c.beginPath(); (c as any).roundRect?.(4, 4, 248, 56, 18); c.fill(); c.fillStyle = '#fff2dc'; const name = tr(f.label); let px = 30; do { c.font = `700 ${px}px Arial, sans-serif` } while (c.measureText(name).width > 228 && --px > 16); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, 128, 34) })
       const lm = mesh(new THREE.PlaneGeometry(0.3, 0.075), new THREE.MeshBasicMaterial({ map: label, transparent: true }), 0, 0.075, 0.13, false)
       lm.rotation.x = -0.55; g.add(lm)
       const check = mesh(new THREE.CircleGeometry(0.03, 20), new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, (c) => { c.fillStyle = '#65b741'; c.beginPath(); c.arc(32, 32, 30, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 8; c.beginPath(); c.moveTo(16, 33); c.lineTo(28, 45); c.lineTo(48, 20); c.stroke() }), transparent: true }), 0.2, 0.08, 0.13, false)
@@ -468,8 +461,8 @@ export class KitchenEngine {
         this.hover = tray
         if (tray) tray.items.forEach((it) => it.scale.setScalar(1.15))
       }
-      const label = !o ? null : o.userData.kind === 'tray' ? `Add ${FOOD[o.userData.id]?.label}` : o.userData.kind === 'piece' ? `Remove ${FOOD[o.userData.piece]?.label || o.userData.piece}`
-        : o.userData.kind === 'waiter' || o.userData.kind === 'bowl' ? 'Give the bowl to the waiter' : null
+      const label = !o ? null : o.userData.kind === 'tray' ? tr('Add {0}', [labelOf(o.userData.id)]) : o.userData.kind === 'piece' ? tr('Remove {0}', [labelOf(o.userData.piece)])
+        : o.userData.kind === 'waiter' || o.userData.kind === 'bowl' ? tr('Give the bowl to the waiter') : null
       this.canvas.style.cursor = label ? 'pointer' : 'default'
       this.emit('hover', label)
     })
@@ -584,7 +577,6 @@ export class KitchenEngine {
         if (!o || !bone) return
         bone.add(o); o.position.set(x * inv, y * inv, z * inv); o.rotation.set(rx, 0, 0); o.scale.setScalar(inv * s)
       }
-      if (k === 'ray') pin(this.props.hat, av.head, 0, 0.17, -0.01, -0.1, 1.05)
       if (k === 'hana') pin(this.props.clip, av.hand, 0, 0.1, 0.05, -1.2)
       if (k === 'kai') pin(this.fork, av.hand, 0, 0.08, 0.03)
     }

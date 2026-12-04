@@ -24,7 +24,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   <div class="score" :class="[size, { bump }]">
     <span v-if="label" class="meta">{{ label }}</span>
     <span class="num mono" aria-live="off">{{ shown }}<small v-if="max !== undefined">/{{ max }}</small></span>
-    <span class="sr-only">{{ label }} {{ value }}{{ max !== undefined ? ` out of ${max}` : '' }}</span>
+    <span class="sr-only">{{ label }} {{ value }}{{ max !== undefined ? $t(' out of {0}', [(max)]) : '' }}</span>
   </div>
 </template>
 

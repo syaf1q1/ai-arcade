@@ -14,10 +14,10 @@ const tied = computed(() => winners.value.length > 1)
 const correct = computed(() => props.history.filter((h) => h.right).length)
 const unanswered = computed(() => props.history.filter((h) => h.timed_out).length)
 const wrong = computed(() => props.history.length - correct.value - unanswered.value)
-const ord = (n: number) => ['1st', '2nd', '3rd', '4th'][n - 1]
-const headline = computed(() => won.value ? 'YOU ARE THE CHAMPION!'
-  : tied.value ? (winners.value.includes('player') ? 'A TIE AT THE TOP — YOU SHARE THE TITLE!' : `A TIE AT THE TOP!`)
-  : `${props.names[winners.value[0]!]} WINS THE SHOW`)
+const ord = (n: number) => tr(['1st', '2nd', '3rd', '4th'][n - 1]!)
+const headline = computed(() => won.value ? tr('YOU ARE THE CHAMPION!')
+  : tied.value ? tr(winners.value.includes('player') ? 'A TIE AT THE TOP — YOU SHARE THE TITLE!' : 'A TIE AT THE TOP!')
+  : tr('{0} WINS THE SHOW', [props.names[winners.value[0]!]!]))
 const root = ref<HTMLElement | null>(null)
 onMounted(() => root.value?.querySelector<HTMLButtonElement>('.row button')?.focus())
 </script>
@@ -25,9 +25,9 @@ onMounted(() => root.value?.querySelector<HTMLButtonElement>('.row button')?.foc
 <template>
   <section ref="root" class="res" role="dialog" aria-modal="true" aria-labelledby="res-h">
     <div class="card" :class="{ won }">
-      <p class="kick">Final results</p>
+      <p class="kick">{{ $t('Final results') }}</p>
       <h2 id="res-h">{{ headline }}</h2>
-      <p class="sub">{{ won ? `${scores.player} points — the trophy is yours.` : `You finished ${ord(myPlace)}${ranking.filter((r) => r.place === myPlace).length > 1 ? ' (shared)' : ''} with ${scores.player} points. ${tied && winners.includes('player') ? '' : 'Try again for the trophy!'}` }}</p>
+      <p class="sub">{{ won ? $t('{0} points — the trophy is yours.', [(scores.player)]) : $t('You finished {0}{1} with {2} points. {3}', [(ord(myPlace)), (ranking.filter((r) => r.place === myPlace).length > 1 ? ' (shared)' : ''), (scores.player), (tied && winners.includes('player') ? '' : 'Try again for the trophy!')]) }}</p>
 
       <ol class="rank">
         <li v-for="r in ranking" :key="r.w" :class="{ me: r.w === 'player', top: r.place === 1 }">
@@ -36,25 +36,25 @@ onMounted(() => root.value?.querySelector<HTMLButtonElement>('.row button')?.foc
       </ol>
 
       <dl class="facts">
-        <div><dt>Your total</dt><dd>{{ scores.player }} / {{ rounds * 10 }}</dd></div>
-        <div><dt>Correct</dt><dd class="g">{{ correct }}</dd></div>
-        <div><dt>Incorrect</dt><dd class="r">{{ wrong }}</dd></div>
-        <div><dt>Unanswered</dt><dd class="a">{{ unanswered }}</dd></div>
+        <div><dt>{{ $t('Your total') }}</dt><dd>{{ scores.player }} / {{ rounds * 10 }}</dd></div>
+        <div><dt>{{ $t('Correct') }}</dt><dd class="g">{{ correct }}</dd></div>
+        <div><dt>{{ $t('Incorrect') }}</dt><dd class="r">{{ wrong }}</dd></div>
+        <div><dt>{{ $t('Unanswered') }}</dt><dd class="a">{{ unanswered }}</dd></div>
       </dl>
-      <p v-if="history.length < rounds" class="dim">Round details were seen for {{ history.length }} of {{ rounds }} rounds on this device (the page was reloaded during the show). The total above is the server's.</p>
+      <p v-if="history.length < rounds" class="dim">{{ $t('Round details were seen for {0} of {1} rounds on this device (the page was reloaded during the show). The total above is the server\'s.', [(history.length), (rounds)]) }}</p>
 
       <ol v-if="history.length" class="rounds">
         <li v-for="h in history" :key="h.round" :class="h.right ? 'ok' : h.timed_out ? 'to' : 'no'">
           <span class="n">R{{ h.round }}</span>
           <span class="q">{{ h.question }}</span>
-          <span class="a">{{ h.right ? '✓' : h.timed_out ? 'Time up' : `✕ ${LETTERS[h.your_choice ?? 0]}` }} · answer {{ LETTERS[h.correct_choice] }} — {{ h.answer }}</span>
+          <span class="a">{{ $t('{0} · answer {1} — {2}', [(h.right ? '✓' : h.timed_out ? $t('Time up') : `✕ ${LETTERS[h.your_choice ?? 0]}`), (LETTERS[h.correct_choice]), (h.answer)]) }}</span>
         </li>
       </ol>
 
       <div class="row">
-        <button type="button" class="btn" @click="emit('again')">Play again</button>
-        <NuxtLink to="/games/quiz/leaderboard" class="btn ghost">View leaderboard</NuxtLink>
-        <NuxtLink to="/" class="btn ghost">Return to arcade</NuxtLink>
+        <button type="button" class="btn" @click="emit('again')">{{ $t('Play again') }}</button>
+        <NuxtLink to="/games/quiz/leaderboard" class="btn ghost">{{ $t('View leaderboard') }}</NuxtLink>
+        <NuxtLink to="/" class="btn ghost">{{ $t('Return to arcade') }}</NuxtLink>
       </div>
     </div>
   </section>

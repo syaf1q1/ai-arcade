@@ -26,18 +26,18 @@ const state = computed(() => props.status === 'up' ? { t: 'Open', c: 'up' } : pr
     <div class="art"><SceneArt :kind="art" /><div class="shine" aria-hidden="true" /></div>
     <div class="body">
       <div class="spread tags">
-        <span class="eyebrow">{{ genre }}</span>
-        <span class="status" :class="state.c"><span class="dot" aria-hidden="true" />{{ state.t }}</span>
+        <span class="eyebrow">{{ $t(genre) }}</span>
+        <span class="status" :class="state.c"><span class="dot" aria-hidden="true" />{{ $t(state.t) }}</span>
       </div>
       <h2 class="nm">{{ name }}</h2>
       <p class="fw mono">{{ framework }}</p>
-      <p class="dim blurb">{{ blurb }}</p>
+      <p class="dim blurb">{{ $t(blurb) }}</p>
       <div class="row acts">
         <GameButton :to="`/games/${id}`" variant="primary" size="lg" sound="select">
-          <span aria-hidden="true">▶</span> Play<span class="sr-only"> {{ name }}</span>
+          <span aria-hidden="true">▶</span> {{ $t('Play') }}<span class="sr-only"> {{ name }}</span>
         </GameButton>
         <GameButton :to="`/games/${id}/leaderboard`" variant="ghost">
-          Leaderboard<span class="sr-only"> for {{ name }}</span>
+          {{ $t('Leaderboard') }}<span class="sr-only"> {{ $t('for {0}', [(name)]) }}</span>
         </GameButton>
       </div>
     </div>

@@ -1,5 +1,6 @@
 // Names, colours, topic art and predetermined lines for the 3D quiz. No three.js here.
 // Nothing in this file knows any answer: lines that depend on a result are only picked after the server's recap.
+import { tr } from '~/utils/i18n'
 export type Who = 'player' | 'rookie' | 'professor' | 'joker'
 export const WHO: Who[] = ['player', 'rookie', 'professor', 'joker']
 export const RIVALS: Who[] = ['rookie', 'professor', 'joker']
@@ -22,7 +23,7 @@ export const LINES = {
   welcome: 'Welcome to Brain Battle LIVE! Tonight, four contestants will compete in five exciting rounds. Only the sharpest mind will take the championship!',
   writing: 'Our quizmaster is writing the question… stand by!',
   round: (n: number, total: number) => n === 1 ? 'Contestants, welcome to round one! You have thirty seconds. Good luck!'
-    : n === total ? 'This is it — the final round! Everything is still to play for.' : `Here comes round ${n}. Thirty seconds on the clock!`,
+    : n === total ? 'This is it — the final round! Everything is still to play for.' : tr('Here comes round {0}. Thirty seconds on the clock!', [n]),
   tenLeft: 'Ten seconds left!',
   locked: 'All answers are locked. Let’s reveal the correct answer!',
   timeUp: 'Time is up! Let’s see what the judges say.',
