@@ -101,9 +101,17 @@ Scores come only from the game server; there is no way to post a score.
 
 ### Cost per game
 
-Measured with `python report.py --runs 20` (20 real games per game, one warm-up not counted). The figures go here after
-the measured run; see `reports/cost_report_<date>.md`. **No real benchmark has been committed yet** — the report script
-is tested on the practice model only, because real runs cost money and need your approval and price settings in `.env`.
+Measured on 2026-12-04 with `python report.py --runs 20` (20 real games per game, one warm-up not counted), model
+`gpt-6-luna` at $0.10 / $0.50 per million input / output tokens. Full tables: [reports/cost_report_2026-12-04.md](reports/cost_report_2026-12-04.md).
+
+| Game | Average cost per game | Model calls per game | Average game time |
+|---|---|---|---|
+| Midnight Mansion | $0.0002 | 5.0 | 6.4 s |
+| Fridge Wars | $0.0012 | 4.8 | 21.2 s |
+| Quiz Showdown | $0.0013 | 30.5 | 22.9 s |
+
+About **$0.90 per 1,000 games** across the arcade. The most expensive step is the Fridge Wars chef. One tested change:
+caching each mystery room's atmosphere line cut that game to 4 model calls and about 30% less cost (see the report).
 
 ---
 
@@ -113,6 +121,8 @@ is tested on the practice model only, because real runs cost money and need your
 - [ARCHITECTURE.md](ARCHITECTURE.md) — diagram, one click from browser to model and back, endpoint list, failure paths.
 - [HARNESS.md](HARNESS.md) — the AI harness for each game and three attacks with before/after evidence.
 - [SECURITY.md](SECURITY.md) — passwords, sessions, rate limits, private traffic, HTTPS, scans and audits.
+  Optional sign-in extras (brief §4.1): **neither was built** — there is no email verification link before the first
+  sign-in and no authenticator-app (TOTP) second step. Sign-in is email + password, with server-side limits.
 - [PRODUCTION.md](PRODUCTION.md) — evaluation in production, metrics, budgets, alerts, logging policy.
 - Translations: the English text in the code is the key. Wrap new screen text in `$t('…')` (templates) or `tr('…')`
   (scripts, from `~/utils/i18n`) and add the Malay line to `frontend/app/i18n/ms_ui.ts` (screens) or `ms_games.ts`

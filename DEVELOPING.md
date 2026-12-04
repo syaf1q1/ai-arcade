@@ -54,6 +54,10 @@ cd frontend && npx nuxi build                # type/compile check of the page
 
 `evals/run.py` and `report.py` need only the standard library; they run each game's driver with that game's interpreter.
 
+**Watching the quiz agents (ADK developer page):** from the `quiz/` folder, with the quiz environment active, run
+`adk web` and open the address it prints. `quiz_agents/agent.py` exposes `root_agent` (the parallel panel), so you can
+watch the fact checker, host and three contestants answer one question side by side. It uses the model from `.env`.
+
 ## Folder map
 
 ```
