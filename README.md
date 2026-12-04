@@ -153,8 +153,8 @@ Same code as the developer build, packaged for people with no Python, Node or Do
   prices, which differ per model, so it is off in the Player build.
 
 **Making a release:** push a version tag. `.github/workflows/player-build.yml` builds on Windows (Inno Setup installer,
-`player/installer.iss`) and on Linux (AppImage, `player/linux/`), smoke-tests the bundled Python, and attaches both
-files and their SHA-256 checksums to a GitHub Release.
+`player/installer.iss`) and on Linux (AppImage, `player/linux/`), smoke-tests the bundled Python, and attaches the
+two installers to a GitHub Release, with their SHA-256 checksums in the release description.
 
 ```
 git tag v1.0.0
