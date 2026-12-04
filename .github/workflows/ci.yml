@@ -1,0 +1,80 @@
+# CI on every pull request and every push to main (PRODUCTION.md, "On every change").
+# Free and repeatable: the practice (fake) model only, so no API key or secret is needed.
+# - each service's tests in its own virtual environment (the frameworks pin clashing versions)
+# - repo-level tests (report maths, graders, arcade.json)
+# - the eval gate: python evals/run.py --model fake must exit 0 (attacks and safety cases 100%)
+# - the Nuxt page must build
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: fake
+      CREWAI_DISABLE_TELEMETRY: "true"
+      OTEL_SDK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        run: python -m pip install "uv==0.13.13"
+
+      - name: One virtual environment per service
+        run: |
+          for s in gateway mystery kitchen quiz; do
+            uv venv --python 3.11 "$s/.venv"
+            uv pip install --python "$s/.venv/bin/python" -r "$s/requirements.txt"
+          done
+
+      - name: Service tests
+        run: |
+          for s in gateway mystery kitchen quiz; do
+            echo "::group::$s"
+            (cd "$s" && .venv/bin/python -m pytest -q -p no:cacheprovider)
+            echo "::endgroup::"
+          done
+
+      - name: Repo tests
+        run: gateway/.venv/bin/python -m pytest tests -q -p no:cacheprovider
+
+      - name: Eval gate (practice model)
+        run: gateway/.venv/bin/python evals/run.py --model fake
+
+      - name: Keep the eval result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/*.json
+          retention-days: 14
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the page
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
