@@ -27,8 +27,17 @@ reports/*
 !reports/cost_report_*.md
 !reports/summary.json
 !reports/timings_*.json
+!reports/compare_*/
 evals/results/*
 !evals/results/.gitkeep
 !evals/results/*.json
 dist/
 build/
+# local tools downloaded for demos (Caddy, Wireshark installer)
+/tools/
+# capture outputs (scripts/capture): packet files, Caddy's local CA, the throwaway account
+scripts/capture/*.pcapng
+scripts/capture/caddy-data/
+scripts/capture/caddy.log
+scripts/capture/test_account.json
+scripts/capture/cookies.txt

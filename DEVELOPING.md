@@ -66,7 +66,9 @@ harness/      guard.py: clean_input, validate, within_budget, never_in
 frontend/     Nuxt 4 app; server/api/[...path].ts forwards an allowlist to the gateway
 evals/        cases/*.json (20 per game), graders.py, run.py, drivers/ (one per game env), results/
 tests/        repo-level tests
-scripts/      setup/start/stop for Windows and Linux
+scripts/      setup/start/stop for Windows and Linux; capture/ = the HTTP vs HTTPS sign-in capture (SECURITY.md)
+player/       Player build: build.py (assembles the bundle), launcher.py, boot.py, installer.iss, linux/ (AppImage)
+.github/      workflows/player-build.yml: version tag -> Windows installer + Linux AppImage on a Release
 report.py     cost and latency benchmark -> reports/
 Caddyfile     local HTTPS (https://arcade.localhost) for the security demo
 ```

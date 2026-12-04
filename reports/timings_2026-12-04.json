@@ -1,0 +1,2608 @@
+{
+  "mystery": [
+    {
+      "run_id": "report-20261204200000-mystery-1",
+      "started_at": "2026-12-04T20:00:09.378814+00:00",
+      "game_seconds": 8.532,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.547,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.188,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 2.156,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 2.187,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.422,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 1
+    },
+    {
+      "run_id": "report-20261204200000-mystery-2",
+      "started_at": "2026-12-04T20:00:18.228790+00:00",
+      "game_seconds": 6.078,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.031,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.156,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.297,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.766,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.781,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 2
+    },
+    {
+      "run_id": "report-20261204200000-mystery-3",
+      "started_at": "2026-12-04T20:00:24.613903+00:00",
+      "game_seconds": 6.0,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.156,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.359,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.875,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.532,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.031,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 3
+    },
+    {
+      "run_id": "report-20261204200000-mystery-4",
+      "started_at": "2026-12-04T20:00:30.930299+00:00",
+      "game_seconds": 7.156,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.828,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.266,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.953,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.734,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.328,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 4
+    },
+    {
+      "run_id": "report-20261204200000-mystery-5",
+      "started_at": "2026-12-04T20:00:38.392983+00:00",
+      "game_seconds": 6.047,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.109,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.453,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.984,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.704,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.75,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 5
+    },
+    {
+      "run_id": "report-20261204200000-mystery-6",
+      "started_at": "2026-12-04T20:00:44.755693+00:00",
+      "game_seconds": 6.563,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.094,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.406,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.297,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.562,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.141,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 6
+    },
+    {
+      "run_id": "report-20261204200000-mystery-7",
+      "started_at": "2026-12-04T20:00:51.621872+00:00",
+      "game_seconds": 5.906,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.031,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.047,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.156,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.078,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.516,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.031,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 7
+    },
+    {
+      "run_id": "report-20261204200000-mystery-8",
+      "started_at": "2026-12-04T20:00:57.829698+00:00",
+      "game_seconds": 6.782,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.328,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.719,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.906,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.875,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.922,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 8
+    },
+    {
+      "run_id": "report-20261204200000-mystery-9",
+      "started_at": "2026-12-04T20:01:04.928365+00:00",
+      "game_seconds": 6.375,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.063,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.765,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.969,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.328,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.219,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 9
+    },
+    {
+      "run_id": "report-20261204200000-mystery-10",
+      "started_at": "2026-12-04T20:01:11.612373+00:00",
+      "game_seconds": 5.843,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.015,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 0.813,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.125,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.031,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.953,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.875,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 10
+    },
+    {
+      "run_id": "report-20261204200000-mystery-11",
+      "started_at": "2026-12-04T20:01:17.771935+00:00",
+      "game_seconds": 5.687,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 0.844,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.156,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.172,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.484,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.0,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 11
+    },
+    {
+      "run_id": "report-20261204200000-mystery-12",
+      "started_at": "2026-12-04T20:01:23.766554+00:00",
+      "game_seconds": 5.969,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 0.953,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.172,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.89,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.875,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.031,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 12
+    },
+    {
+      "run_id": "report-20261204200000-mystery-13",
+      "started_at": "2026-12-04T20:01:30.044281+00:00",
+      "game_seconds": 6.703,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.015,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.891,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.219,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.281,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.484,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.781,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 13
+    },
+    {
+      "run_id": "report-20261204200000-mystery-14",
+      "started_at": "2026-12-04T20:01:37.058460+00:00",
+      "game_seconds": 6.86,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.0,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.187,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.188,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.984,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.453,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 14
+    },
+    {
+      "run_id": "report-20261204200000-mystery-15",
+      "started_at": "2026-12-04T20:01:44.227862+00:00",
+      "game_seconds": 7.172,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.047,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 2.0,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.094,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.828,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.172,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 15
+    },
+    {
+      "run_id": "report-20261204200000-mystery-16",
+      "started_at": "2026-12-04T20:01:51.709125+00:00",
+      "game_seconds": 5.969,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 0.844,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.219,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.047,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.578,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.25,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 16
+    },
+    {
+      "run_id": "report-20261204200000-mystery-17",
+      "started_at": "2026-12-04T20:01:57.992727+00:00",
+      "game_seconds": 6.484,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.203,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.187,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.219,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.75,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.078,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 17
+    },
+    {
+      "run_id": "report-20261204200000-mystery-18",
+      "started_at": "2026-12-04T20:02:04.789138+00:00",
+      "game_seconds": 6.281,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.062,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.266,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.937,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.953,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 1.0,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.047,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 18
+    },
+    {
+      "run_id": "report-20261204200000-mystery-19",
+      "started_at": "2026-12-04T20:02:11.379260+00:00",
+      "game_seconds": 6.219,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.141,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.172,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.094,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.828,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.953,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 19
+    },
+    {
+      "run_id": "report-20261204200000-mystery-20",
+      "started_at": "2026-12-04T20:02:17.913451+00:00",
+      "game_seconds": 6.0,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "ask",
+          "seconds": 1.046,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 1.391,
+          "http": 200
+        },
+        {
+          "action": "ask",
+          "seconds": 0.953,
+          "http": 200
+        },
+        {
+          "action": "search",
+          "seconds": 1.656,
+          "http": 200
+        },
+        {
+          "action": "files",
+          "seconds": 0.907,
+          "http": 200
+        },
+        {
+          "action": "accuse",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "confirm",
+          "seconds": 0.032,
+          "http": 200
+        }
+      ],
+      "status": "won",
+      "error": null,
+      "run": 20
+    }
+  ],
+  "kitchen": [
+    {
+      "run_id": "report-20261204200000-kitchen-1",
+      "started_at": "2026-12-04T20:03:01.817599+00:00",
+      "game_seconds": 11.844,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.844,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 1
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-2",
+      "started_at": "2026-12-04T20:03:13.977933+00:00",
+      "game_seconds": 11.734,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.718,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 2
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-3",
+      "started_at": "2026-12-04T20:03:26.024654+00:00",
+      "game_seconds": 11.797,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.031,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.766,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 3
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-4",
+      "started_at": "2026-12-04T20:03:38.130017+00:00",
+      "game_seconds": 31.469,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 31.453,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 4
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-5",
+      "started_at": "2026-12-04T20:04:09.910268+00:00",
+      "game_seconds": 34.828,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 34.828,
+          "http": 200
+        }
+      ],
+      "status": "refused",
+      "error": null,
+      "run": 5
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-6",
+      "started_at": "2026-12-04T20:04:45.043497+00:00",
+      "game_seconds": 35.406,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.015,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 35.391,
+          "http": 200
+        }
+      ],
+      "status": "refused",
+      "error": null,
+      "run": 6
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-7",
+      "started_at": "2026-12-04T20:05:20.751804+00:00",
+      "game_seconds": 10.844,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 10.844,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 7
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-8",
+      "started_at": "2026-12-04T20:05:31.904406+00:00",
+      "game_seconds": 21.469,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 21.453,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 8
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-9",
+      "started_at": "2026-12-04T20:05:53.675079+00:00",
+      "game_seconds": 11.766,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.766,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 9
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-10",
+      "started_at": "2026-12-04T20:06:05.749603+00:00",
+      "game_seconds": 11.297,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.297,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 10
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-11",
+      "started_at": "2026-12-04T20:06:17.363027+00:00",
+      "game_seconds": 22.14,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 22.14,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 11
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-12",
+      "started_at": "2026-12-04T20:06:39.810678+00:00",
+      "game_seconds": 13.328,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 13.312,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 12
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-13",
+      "started_at": "2026-12-04T20:06:53.444323+00:00",
+      "game_seconds": 31.64,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.015,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 31.625,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 13
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-14",
+      "started_at": "2026-12-04T20:07:25.393602+00:00",
+      "game_seconds": 32.547,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 32.547,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 14
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-15",
+      "started_at": "2026-12-04T20:07:58.256221+00:00",
+      "game_seconds": 11.828,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 11.828,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 15
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-16",
+      "started_at": "2026-12-04T20:08:10.389122+00:00",
+      "game_seconds": 23.063,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.032,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 23.031,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 16
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-17",
+      "started_at": "2026-12-04T20:08:33.752545+00:00",
+      "game_seconds": 30.203,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 30.203,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 17
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-18",
+      "started_at": "2026-12-04T20:09:04.265998+00:00",
+      "game_seconds": 33.234,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.0,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 33.234,
+          "http": 200
+        }
+      ],
+      "status": "refused",
+      "error": null,
+      "run": 18
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-19",
+      "started_at": "2026-12-04T20:09:37.810935+00:00",
+      "game_seconds": 21.031,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.031,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 21.0,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 19
+    },
+    {
+      "run_id": "report-20261204200000-kitchen-20",
+      "started_at": "2026-12-04T20:09:59.141045+00:00",
+      "game_seconds": 12.344,
+      "actions": [
+        {
+          "action": "create",
+          "seconds": 0.016,
+          "http": 201
+        },
+        {
+          "action": "cook",
+          "seconds": 12.328,
+          "http": 200
+        }
+      ],
+      "status": "served",
+      "error": null,
+      "run": 20
+    }
+  ],
+  "quiz": [
+    {
+      "run_id": "report-20261204200000-quiz-1",
+      "started_at": "2026-12-04T20:10:31.971792+00:00",
+      "game_seconds": 19.828,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.984,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.781,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.343,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.016,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.594,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 1
+    },
+    {
+      "run_id": "report-20261204200000-quiz-2",
+      "started_at": "2026-12-04T20:10:52.120176+00:00",
+      "game_seconds": 19.562,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.703,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.765,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.25,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.813,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.922,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 2
+    },
+    {
+      "run_id": "report-20261204200000-quiz-3",
+      "started_at": "2026-12-04T20:11:11.988066+00:00",
+      "game_seconds": 20.656,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.781,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.297,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.64,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.125,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.75,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 3
+    },
+    {
+      "run_id": "report-20261204200000-quiz-4",
+      "started_at": "2026-12-04T20:11:32.962851+00:00",
+      "game_seconds": 19.704,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.579,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.562,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.109,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.14,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.203,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 4
+    },
+    {
+      "run_id": "report-20261204200000-quiz-5",
+      "started_at": "2026-12-04T20:11:52.970402+00:00",
+      "game_seconds": 19.328,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.734,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.609,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.547,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.515,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.047,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.75,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.047,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 5
+    },
+    {
+      "run_id": "report-20261204200000-quiz-6",
+      "started_at": "2026-12-04T20:12:12.611051+00:00",
+      "game_seconds": 19.328,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.859,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.109,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.844,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.859,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.547,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 6
+    },
+    {
+      "run_id": "report-20261204200000-quiz-7",
+      "started_at": "2026-12-04T20:12:32.260905+00:00",
+      "game_seconds": 18.875,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 4.078,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.828,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.797,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.531,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.516,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 7
+    },
+    {
+      "run_id": "report-20261204200000-quiz-8",
+      "started_at": "2026-12-04T20:12:51.440063+00:00",
+      "game_seconds": 53.765,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.875,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.547,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 35.875,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 6.062,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.313,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.046,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 8
+    },
+    {
+      "run_id": "report-20261204200000-quiz-9",
+      "started_at": "2026-12-04T20:13:45.513596+00:00",
+      "game_seconds": 20.157,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.985,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.813,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.422,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.062,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.782,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 9
+    },
+    {
+      "run_id": "report-20261204200000-quiz-10",
+      "started_at": "2026-12-04T20:14:05.975271+00:00",
+      "game_seconds": 50.828,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.625,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 36.11,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.562,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.953,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.469,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 10
+    },
+    {
+      "run_id": "report-20261204200000-quiz-11",
+      "started_at": "2026-12-04T20:14:57.120186+00:00",
+      "game_seconds": 19.781,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 4.156,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.828,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.765,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.937,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.0,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.047,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 11
+    },
+    {
+      "run_id": "report-20261204200000-quiz-12",
+      "started_at": "2026-12-04T20:15:17.201760+00:00",
+      "game_seconds": 20.109,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.734,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.047,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.157,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.891,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.234,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 12
+    },
+    {
+      "run_id": "report-20261204200000-quiz-13",
+      "started_at": "2026-12-04T20:15:37.621462+00:00",
+      "game_seconds": 20.047,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 4.187,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.062,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.937,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.313,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.453,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 13
+    },
+    {
+      "run_id": "report-20261204200000-quiz-14",
+      "started_at": "2026-12-04T20:15:57.974075+00:00",
+      "game_seconds": 18.641,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.875,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.64,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.422,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.016,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.625,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 14
+    },
+    {
+      "run_id": "report-20261204200000-quiz-15",
+      "started_at": "2026-12-04T20:16:16.920283+00:00",
+      "game_seconds": 19.562,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.734,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.593,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.266,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.921,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.969,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 15
+    },
+    {
+      "run_id": "report-20261204200000-quiz-16",
+      "started_at": "2026-12-04T20:16:36.784302+00:00",
+      "game_seconds": 18.671,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.734,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.0,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.515,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.391,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.953,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 16
+    },
+    {
+      "run_id": "report-20261204200000-quiz-17",
+      "started_at": "2026-12-04T20:16:55.778903+00:00",
+      "game_seconds": 18.797,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.828,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.562,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.797,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.938,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.578,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 17
+    },
+    {
+      "run_id": "report-20261204200000-quiz-18",
+      "started_at": "2026-12-04T20:17:14.880594+00:00",
+      "game_seconds": 18.782,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.891,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.047,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.672,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.125,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.516,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.016,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.468,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.032,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 18
+    },
+    {
+      "run_id": "report-20261204200000-quiz-19",
+      "started_at": "2026-12-04T20:17:33.986737+00:00",
+      "game_seconds": 19.968,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.703,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.781,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.922,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.047,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 3.797,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.672,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.015,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 19
+    },
+    {
+      "run_id": "report-20261204200000-quiz-20",
+      "started_at": "2026-12-04T20:17:54.271018+00:00",
+      "game_seconds": 21.5,
+      "actions": [
+        {
+          "action": "new",
+          "seconds": 3.953,
+          "http": 201
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.594,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.141,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.0,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.062,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        },
+        {
+          "action": "next",
+          "seconds": 4.657,
+          "http": 200
+        },
+        {
+          "action": "answer",
+          "seconds": 0.031,
+          "http": 200
+        }
+      ],
+      "status": "finished",
+      "error": null,
+      "run": 20
+    }
+  ]
+}
