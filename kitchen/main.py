@@ -1,4 +1,5 @@
 """Fridge Wars service (private; only the gateway may call it)."""
+import time
 from typing import Annotated
 
 import _paths  # noqa: F401
@@ -8,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import jobs
 from arcade import api_docs, from_gateway, setting
+from logs import log_event
 from recorder import LANG, REQUEST_ID, RUN_ID, lang_from
 
 app = FastAPI(title="Fridge Wars", **api_docs())
@@ -27,7 +29,12 @@ async def context(request: Request, call_next):
     RUN_ID.set(request.headers.get("x-run-id", "")[:40])
     REQUEST_ID.set(request.headers.get("x-request-id", "")[:40])
     LANG.set(lang_from(request.headers.get("x-lang")))
-    return await call_next(request)
+    started = time.monotonic()
+    response = await call_next(request)
+    if request.url.path != "/health":         # Docker checks health every 10 s; keep that out of the log
+        log_event("kitchen", "request", request_id=REQUEST_ID.get(), method=request.method, path=request.url.path[:80],
+                  status_code=response.status_code, duration_ms=int((time.monotonic() - started) * 1000))
+    return response
 
 
 @app.exception_handler(jobs.JobError)
@@ -73,5 +80,5 @@ def purge(owner: Owner):
 
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host=setting("BIND_HOST", "127.0.0.1"), port=int(setting("KITCHEN_PORT", "8302")))
+    from logs import serve
+    serve(app, "kitchen", setting("BIND_HOST", "127.0.0.1"), int(setting("KITCHEN_PORT", "8302")))

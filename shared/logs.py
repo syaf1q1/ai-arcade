@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 SAFE_FIELDS = {
     "service", "level", "request_id", "run_id", "player_id", "game", "game_id", "step", "event",
     "outcome", "status", "method", "path", "status_code", "duration_ms", "reason", "attempt", "round",
-    "model", "input_tokens", "output_tokens", "retries", "cost_usd",
+    "model", "input_tokens", "output_tokens", "retries", "cost_usd", "message",
 }
 
 _logger = logging.getLogger("arcade")
@@ -54,3 +54,37 @@ def timed_model_call(service, step, fn, *args, **kwargs):
         log_event(service, "model_call", level="WARNING", step=step, outcome="error",
                   duration_ms=int((time.time() - started) * 1000))
         raise
+
+
+class JsonFormatter(logging.Formatter):
+    """Turns the web server's own lines (startup, shutdown, warnings) into the same JSON shape as log_event.
+    Only the message text is kept (cut to 120 characters); exception details are reduced to the error type, so a
+    stack trace never reaches the log."""
+
+    def __init__(self, service="arcade"):
+        super().__init__()
+        self.service = service
+
+    def format(self, record):
+        out = {"time": datetime.fromtimestamp(record.created, timezone.utc).isoformat(), "service": self.service,
+               "level": record.levelname, "event": "server", "message": record.getMessage()[:120]}
+        if record.exc_info and record.exc_info[0]:
+            out["reason"] = record.exc_info[0].__name__
+        return json.dumps(out)
+
+
+def serve(app, service, host, port):
+    """Start uvicorn with JSON logs. Its plain-text access log is off: every service writes its own JSON
+    "request" line (with the request ID) instead."""
+    import uvicorn
+    handler = {"class": "logging.StreamHandler", "formatter": "json", "stream": "ext://sys.stdout"}
+    config = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {"json": {"()": "logs.JsonFormatter", "service": service}},
+        "handlers": {"default": handler},
+        "loggers": {"uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
+                    "uvicorn.error": {"level": "INFO"},
+                    "uvicorn.access": {"handlers": [], "level": "WARNING", "propagate": False}},
+    }
+    uvicorn.run(app, host=host, port=port, log_config=config, access_log=False)
