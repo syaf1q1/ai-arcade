@@ -1,6 +1,11 @@
 """CookingFlow: inspect -> cook -> check_and_judge -> serve | redo | refuse."""
 import _paths  # noqa: F401
 from crewai.flow.flow import Flow, listen, or_, router, start
+from crewai.events.event_listener import event_listener
+
+# CrewAI draws "Flow Started / Method Running" boxes on stdout for every order. They are not JSON and break the
+# one-JSON-object-per-line log rule; the kitchen writes its own job_* events instead.
+event_listener.formatter.verbose = False
 from pydantic import BaseModel, Field
 
 import crew

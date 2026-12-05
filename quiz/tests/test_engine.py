@@ -197,3 +197,15 @@ def test_restart_keeps_deadline(tmp_path):
     s2 = Store(path)
     v2 = run(s2.get(P, v["id"]))
     assert v2["deadline"] == v["deadline"] and v2["question"] == v["question"]
+
+
+def test_long_rival_remark_is_shortened_not_a_failed_round():
+    """gpt-4.1-mini sometimes explains in more than 200 characters; that used to fail the whole round (503)."""
+    from models import Answer, HostLine
+    long = "The Straits of Malacca lie between Sumatra and Peninsular Malaysia, " * 6
+    a = Answer.model_validate_json(json.dumps({"choice": 2, "reason": long}))
+    assert a.choice == 2 and len(a.reason) <= 200 and a.reason.endswith("…")
+    assert len(HostLine.model_validate({"line": long}).line) <= 200
+    assert Answer.model_validate({"choice": 1, "reason": "Short."}).reason == "Short."
+    with pytest.raises(ValueError):
+        Answer.model_validate({"choice": 7, "reason": "x"})  # the choice is still checked strictly

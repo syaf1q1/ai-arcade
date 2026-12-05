@@ -1,4 +1,19 @@
-from pydantic import BaseModel, Field, model_validator
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, Field, model_validator
+
+
+def _clip(limit):
+    """A chatty model sometimes writes a longer remark than asked. Shorten it instead of failing the whole round
+    (the remark is only flavour text; the choice is what counts). The limit stays in the schema the model sees."""
+    def clip(value):
+        if isinstance(value, str) and len(value) > limit:
+            return value[:limit - 1].rstrip() + "…"
+        return value
+    return BeforeValidator(clip)
+
+
+Remark = Annotated[str, _clip(200), Field(max_length=200)]
 
 
 class Question(BaseModel):
@@ -17,8 +32,8 @@ class Question(BaseModel):
 
 class Answer(BaseModel):
     choice: int = Field(ge=0, le=3, strict=True)
-    reason: str = Field(max_length=200)
+    reason: Remark
 
 
 class HostLine(BaseModel):
-    line: str = Field(max_length=200)
+    line: Remark
