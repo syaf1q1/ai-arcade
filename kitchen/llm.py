@@ -77,7 +77,11 @@ def get_llm():
     s = llm_settings()
     provider = s["LLM_PROVIDER"].lower()
     base = s["LLM_BASE_URL"] or (GEMINI_OPENAI_URL if provider == "gemini" else None)
-    model = s["LLM_MODEL"] if "/" in s["LLM_MODEL"] else f"openai/{s['LLM_MODEL']}"
+    # Every provider is reached through its OpenAI-compatible address, so CrewAI always gets "openai/<name>".
+    # Names with their own slash (OpenRouter's "meta-llama/llama-3.3-70b-instruct") would otherwise be read as
+    # an unknown CrewAI provider and fail.
+    name = s["LLM_MODEL"]
+    model = name if name.startswith("openai/") else f"openai/{name}"
     extra = {"temperature": 0.6} if send_temperature() else {}
     # Newer OpenAI models reject max_tokens; max_completion_tokens is accepted by OpenAI and Gemini's
     # OpenAI-compatible endpoint alike.

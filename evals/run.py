@@ -16,6 +16,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -42,6 +43,16 @@ def read_env_file():
                 k, v = line.split("=", 1)
                 values[k.strip()] = v.strip().strip('"').strip("'")
     return values
+
+
+def model_info(model):
+    """Which model a run used (provider, model name, host only; never the key), saved with the results."""
+    if model == "fake":
+        return {"provider": "fake", "llm_model": "fake"}
+    src = dict(os.environ) if os.environ.get("ARCADE_SKIP_DOTENV") == "1" else {**os.environ, **read_env_file()}
+    base = src.get("LLM_BASE_URL", "")
+    return {"provider": src.get("LLM_PROVIDER", ""), "llm_model": src.get("LLM_MODEL", ""),
+            "endpoint": urlparse(base).netloc if base else "provider default"}
 
 
 def python_for(game):
@@ -120,6 +131,7 @@ def main():
     p.add_argument("--game", choices=GAMES, action="append", help="run only these games (repeatable)")
     p.add_argument("--only", default="", help="comma-separated case ids (debugging)")
     p.add_argument("--yes", action="store_true", help="skip the cost question for --model real")
+    p.add_argument("--label", default="", help="added to the results file name, e.g. ollama (real runs)")
     a = p.parse_args()
     repeats = a.repeats or (REPEATS if a.model == "real" else 1)
     games = a.game or list(GAMES)
@@ -130,7 +142,7 @@ def main():
             print("Stopped.")
             return 1
 
-    report = {"date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": a.model, "games": {}}
+    report = {"date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": a.model, **model_info(a.model), "games": {}}
     all_ok = True
     for game in games:
         cases = load_cases(game)
@@ -161,7 +173,7 @@ def main():
     out_dir = HERE / "results"
     out_dir.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    suffix = "" if a.model == "fake" else "_real"
+    suffix = "" if a.model == "fake" else "_real" + (f"_{a.label}" if a.label else "")
     path = out_dir / f"{stamp}{suffix}.json"
     path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Saved {path.relative_to(ROOT)}")
