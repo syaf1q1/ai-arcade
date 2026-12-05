@@ -12,11 +12,12 @@ from google.genai import types
 
 import llm
 import rules
-from arcade import data_dir, float_setting
+from arcade import data_dir, float_setting, is_fake
 from guard import validate
 from logs import log_event
 from models import Answer, HostLine, Question
 from quiz_agents import agent as agents
+from recorder import LANG
 
 PANEL_SHAPES = {"fact_checker": Answer, "host": HostLine, "rookie": Answer, "professor": Answer, "joker": Answer}
 
@@ -106,13 +107,16 @@ class Game:
                 continue
             if any(panel.get(p) is None for p in rules.AI_PLAYERS):
                 continue
+            picks = {p: panel[p].model_dump() for p in rules.AI_PLAYERS}
+            if not is_fake():
+                picks = rules.slip(picks, q.correct, LANG.get())
             now = time.time()
             d["round"] += 1
             d["asked"].append(q.question)
             d["rounds"].append({
                 "n": d["round"], "question": q.question, "options": q.options, "correct": q.correct,
                 "host": panel["host"].line if panel.get("host") else "Here is your next question!",
-                "picks": {p: panel[p].model_dump() for p in rules.AI_PLAYERS},
+                "picks": picks,
                 "asked_at": now, "deadline": now + rules.ANSWER_SECONDS, "player_choice": None, "locked": False,
             })
             d["status"] = "answering"
