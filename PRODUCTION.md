@@ -31,7 +31,11 @@ must be backward compatible for one release.
 ## 3. Logs
 
 Format: one JSON object per line (`shared/logs.py`), fields from an **allowlist** — any other field name is dropped and every value
-is cut to a string of at most 120 characters. Callers pass only IDs, numbers and reason codes, never objects. Example:
+is cut to a string of at most 120 characters. Callers pass only IDs, numbers and reason codes, never objects. The web
+server's own lines (start, stop, warnings) go through the same JSON formatter (`event: "server"`, error type only, no
+stack trace), and its plain-text access log is off: every service writes its own `request` line with the request ID
+instead (the game services skip Docker's 10-second `/health` checks). Every line of `docker compose logs` for the four
+Python services is JSON. Example:
 
 ```json
 {"time": "2026-12-04T02:44:48Z", "service": "kitchen", "level": "INFO", "request_id": "req_…", "player_id": "AA-…", "game_id": "864f…", "event": "job_started"}

@@ -496,6 +496,6 @@ def leaderboard(game: str, user: Player, db: DB):
 
 
 if __name__ == "__main__":
-    import uvicorn
     from arcade import setting
-    uvicorn.run(app, host=setting("BIND_HOST", "127.0.0.1"), port=int(setting("GATEWAY_PORT", "8300")))
+    from logs import serve
+    serve(app, "gateway", setting("BIND_HOST", "127.0.0.1"), int(setting("GATEWAY_PORT", "8300")))
