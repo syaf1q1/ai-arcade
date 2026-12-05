@@ -8,7 +8,7 @@ export const MODELS: Record<string, Look> = {
     extras: [{ kind: 'bowtie', color: '#c62828' }] },
   // Inspector Hana: white chef jacket, yellow apron, dark leggings, white sneakers, curly brown hair, yellow bow headband
   hana: { file: 'Casual', height: 1.6, colors: { Skin: '#f1c9a8', White: '#f7f4ec', Orange: '#2b2b33', Grey: '#f2f2f2', Hair_Blond: '#6b3a22', Hair_Brown: '#6b3a22', Brown: '#4a2a18' },
-    extras: [{ kind: 'apron', color: '#f2b51c' }, { kind: 'headband', color: '#f2b51c', bow: true }, { kind: 'curls', color: '#6b3a22' }] },
+    extras: [{ kind: 'apron', color: '#f2b51c' }, { kind: 'puff', color: '#6b3a22', band: '#f2b51c' }] },
   // Chef Ray: big, white chef jacket and hat, red neckerchief, long black apron, dark trousers, brown beard
   ray: { file: 'Man_Casual_2', height: 1.82, girth: 1.22, colors: { Skin: '#e0a882', Skin_Darker: '#c98f6a', LightBrown: '#f7f4ec', LightBlue: '#2a2a30', Red_Dark: '#2a1d18', White: '#2a1d18', Hair: '#3b2416', Eyebrows: '#3b2416' },
     extras: [{ kind: 'chefHat' }, { kind: 'neckerchief', color: '#d32f2f' }, { kind: 'apron', color: '#2b2b30', long: true }, { kind: 'beard', color: '#3b2416', full: true }] },
