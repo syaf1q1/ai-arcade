@@ -1,11 +1,12 @@
 // KitchenStage2D: Fridge Wars as a flat cartoon kitchen (public/art/fridge/). Plain DOM + CSS, no WebGL.
 // One background (kitchen.webp, 1920×1080) and one picture per character pose (512×768, transparent).
-// Three layers: the kitchen, the people (anchored at their feet), and the counters cut out of the kitchen on top,
-// so the crew stand behind the counters. The waiter walks on the floor (carrying the bowl in waiter_carry); the
-// judge works at a small judge's table panel. The bowl and the plate are drawn in CSS from the real ingredient list.
+// Three layers: the kitchen, the people (anchored at their feet), and the two counters (sink-counter, stove-island,
+// transparent pictures) on top, so the crew stand behind them. The wok and the pot belong to the stove island.
+// The waiter walks on the floor (carrying the bowl in waiter_carry); the judge works at a small judge's table panel.
+// The bowl and the plate show the real ingredient list, one picture per ingredient (catalog iconOf).
 // Like the 3D restaurant it holds no rules and only shows what the server said.
 import './stage2d.css'
-import { FOOD } from './catalog'
+import { iconOf } from './catalog'
 import { tr } from '~/utils/i18n'
 import type { KitchenActor, KitchenHandlers, KitchenView } from './stage'
 import type { Category } from './catalog'
@@ -22,30 +23,29 @@ const POSES: Record<Person, Pose[]> = {
 }
 const W = 1920, H = 1080, ART_W = 1024, ART_H = 1536, FEET = 1496
 
-// Positions in stage pixels, measured on kitchen.png.
+// Positions in stage pixels, measured on kitchen.png (art pack V3, art-src/fridge/placement_v3.json).
 // Every person is anchored at the bottom centre of their picture: (x, feet) is where the feet line (FEET) lands.
 // The picture keeps its aspect ratio and the same box for every pose, so changing pose never moves or resizes them.
 // counter: the top of the counter in front of them (only used to place the work glow).
 interface Slot { x: number; feet: number; scale: number; counter: number }
 const SLOT: Record<'hana' | 'ray' | 'mei', Slot> = {
-  hana: { x: 960, feet: 412.6, scale: 0.21, counter: 300 },   // behind the pass (back counter, under the window)
-  ray: { x: 1262, feet: 560.8, scale: 0.3, counter: 406 },    // behind the right island, at its stove
-  mei: { x: 1436, feet: 554.8, scale: 0.3, counter: 406 },    // behind the right island's far end
+  hana: { x: 719, feet: 827, scale: 0.315, counter: 750 },    // behind the sink counter (the pass)
+  ray: { x: 1108, feet: 908, scale: 0.328, counter: 805 },     // behind the stove island; his cooking hand is on the wok
+  mei: { x: 1389, feet: 863, scale: 0.328, counter: 805 },     // behind the stove island, by the pot
 }
-// Foreground layer: the counters (and what stands on them) cut out of kitchen.png and drawn over the crew,
-// so the counters hide their lower bodies the way the room would. Outlines in stage pixels.
-const PASS_FRONT: [number, number][] = [   // the pass counter in front of Hana, with the tap
-  [850, 300], [940, 300], [942, 291], [946, 285], [952, 282], [958, 285], [962, 291], [964, 300], [1090, 300], [1090, 440], [850, 440]]
-const ISLAND_FRONT: [number, number][] = [ // the right island, its stove and the pot on it
-  [1058, 412], [1140, 412], [1140, 397], [1147, 397], [1147, 368], [1167, 360], [1175, 345], [1200, 338], [1205, 330],
-  [1215, 330], [1220, 338], [1245, 345], [1253, 360], [1272, 368], [1272, 397], [1322, 397], [1322, 412], [1483, 412],
-  [1492, 470], [1484, 662], [1074, 662], [1056, 470]]
+// Foreground layer: the counters, drawn over the crew so they hide their lower bodies (top-left corner, size).
+// ray_cooking has no wok of its own (the island's wok fills that gap), so the island must always cover him.
+const COUNTERS = [
+  { file: 'sink-counter', x: 590, y: 685, w: 300, h: 200 },
+  { file: 'stove-island', x: 990, y: 700, w: 560, h: 300 },
+] as const
 interface Spot { x: number; y: number; s: number }
-const WAITER_HOME: Spot = { x: 1085, y: 790, s: 0.38 }
-const WAITER_ISLAND: Spot = { x: 985, y: 708, s: 0.355 }
-const AISLE: Spot = { x: 1010, y: 560, s: 0.3 }
-const BOWL_HOME = { x: 872, y: 452, s: 1 }
-const PASS = { x: 852, y: 298, s: 0.62 }
+const WAITER_HOME: Spot = { x: 470, y: 990, s: 0.4 }        // the open floor left of the sink
+const WAITER_ISLAND: Spot = { x: 935, y: 975, s: 0.4 }       // in front of the island's free end, by the bowl
+const AISLE: Spot = { x: 880, y: 880, s: 0.35 }              // towards the sink, where he fades out
+const BOWL_HOME = { x: 1055, y: 808, s: 0.85 }               // the island's free left end
+const PASS = { x: 800, y: 740, s: 0.55 }                     // the sink counter in front of Hana
+const PLATE = { x: 1280, y: 800 }                            // the front of the island, between the burners
 // The bowl drawn in waiter_carry (picture pixels): rim centre and width. The food pile is drawn into it.
 const CARRY_BOWL = { x: 565, y: 755, w: 540 }
 
@@ -53,7 +53,8 @@ interface Tween { t: number; d: number; fn: (u: number) => void; end?: () => voi
 const ease = (u: number) => u * u * (3 - 2 * u)
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
-const colorOf = (id: string) => FOOD[id]?.color || FOOD[id.toLowerCase()]?.color || `hsl(${hash(id) % 360} 55% 60%)`
+/** One ingredient picture for the bowl or the plate. */
+const foodImg = (id: string) => { const b = document.createElement('img'); b.src = iconOf(id); b.alt = ''; b.draggable = false; return b }
 
 export class KitchenStage2D implements KitchenView {
   private root: HTMLDivElement
@@ -103,11 +104,12 @@ export class KitchenStage2D implements KitchenView {
       img.onload = () => res(img); img.onerror = () => rej(new Error(`Missing picture: ${src}`)); img.src = src
     })
     const people = Object.keys(POSES) as Person[]
-    const [bg, list] = await Promise.all([
+    const [bg, counters, list] = await Promise.all([
       load(`${FW_ART}kitchen.webp`, 'k2-bg'),
+      Promise.all(COUNTERS.map((c) => load(`${FW_ART}${c.file}.webp`, 'k2-front'))),
       Promise.all(people.flatMap((p) => POSES[p].map((pose) => load(`${FW_ART}${p}_${pose}.webp`, 'k2-pose').then((img) => ({ p, pose, img }))))),
     ])
-    await Promise.all([bg, ...list.map((x) => x.img)].map((i) => i.decode?.().catch(() => {})))
+    await Promise.all([bg, ...counters, ...list.map((x) => x.img)].map((i) => i.decode?.().catch(() => {})))
     const div = (cls: string, parent: HTMLElement = this.stage) => { const d = document.createElement('div'); d.className = cls; parent.appendChild(d); return d }
     this.stage.appendChild(bg)
     const person = (p: Person, parent: HTMLElement) => {
@@ -117,10 +119,10 @@ export class KitchenStage2D implements KitchenView {
       this.els[p] = el
       return el
     }
-    // layers, back to front: kitchen · Hana · pass counter · Mei and Ray · island · bowl, plate, waiter
-    const front = (outline: [number, number][]) => {
-      const f = bg.cloneNode() as HTMLImageElement; f.className = 'k2-front'
-      f.style.clipPath = `polygon(${outline.map(([x, y]) => `${x}px ${y}px`).join(', ')})`
+    // layers, back to front: kitchen · Hana · sink counter · Mei and Ray · stove island · bowl, plate, waiter
+    const front = (i: number) => {
+      const c = COUNTERS[i], f = counters[i]
+      Object.assign(f.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` })
       this.stage.appendChild(f)
     }
     const crewAt = (k: 'hana' | 'ray' | 'mei') => {
@@ -131,8 +133,8 @@ export class KitchenStage2D implements KitchenView {
       const w = ART_W * s.scale, h = ART_H * s.scale
       Object.assign(el.style, { left: `${s.x - w / 2}px`, top: `${s.feet - FEET * s.scale}px`, width: `${w}px`, height: `${h}px`, animationDelay: `${-hash(k) % 3}s` })
     }
-    crewAt('hana'); front(PASS_FRONT)
-    crewAt('mei'); crewAt('ray'); front(ISLAND_FRONT)
+    crewAt('hana'); front(0)
+    crewAt('mei'); crewAt('ray'); front(1)
     this.scan = div('k2-scan')
     Object.assign(this.scan.style, { left: `${PASS.x - 70}px`, top: `${PASS.y - 70}px` })
     // the player's bowl and the served plate
@@ -143,7 +145,7 @@ export class KitchenStage2D implements KitchenView {
     this.bowl.addEventListener('pointerenter', () => this.interactive && this.emit('hover', tr('Give the bowl to the waiter')))
     this.bowl.addEventListener('pointerleave', () => this.emit('hover', null))
     this.plate = div('k2-plate')
-    Object.assign(this.plate.style, { left: `${BOWL_HOME.x - 90}px`, top: `${BOWL_HOME.y - 52}px` })
+    Object.assign(this.plate.style, { left: `${PLATE.x - 90}px`, top: `${PLATE.y - 52}px` })
     // the waiter walks on the floor in front of everything
     const wEl = person('waiter', this.stage)
     wEl.addEventListener('click', () => { if (this.interactive) this.emit('give') })
@@ -172,12 +174,12 @@ export class KitchenStage2D implements KitchenView {
   private layout() {
     const cw = this.host.clientWidth || innerWidth, ch = this.host.clientHeight || innerHeight
     const s = Math.min(Math.max(cw / W, ch / H), cw / 1100)
-    const left = Math.min(0, Math.max(cw - W * s, cw / 2 - 1100 * s))          // centred on the crew and the waiter
+    const left = Math.min(0, Math.max(cw - W * s, cw / 2 - 1050 * s))          // centred on the crew and the waiter
     const top = Math.max(ch - H * s, -40 * s, Math.min(0, ch * 0.72 - 800 * s))
     const t = Math.min(0, top)
     this.stage.style.transform = `translate(${left}px, ${t}px) scale(${s})`
-    this.root.style.setProperty('--zx', `${Math.round(left + BOWL_HOME.x * s)}px`)
-    this.root.style.setProperty('--zy', `${Math.round(t + BOWL_HOME.y * s)}px`)
+    this.root.style.setProperty('--zx', `${Math.round(left + PLATE.x * s)}px`)
+    this.root.style.setProperty('--zy', `${Math.round(t + PLATE.y * s)}px`)
   }
 
   // ── animation clock ──
@@ -274,9 +276,9 @@ export class KitchenStage2D implements KitchenView {
   private drawBowl(popLast: boolean) {
     this.bowlPile.replaceChildren()
     this.items.forEach((id, i) => {
-      const b = document.createElement('i')
+      const b = foodImg(id)
       const row = i < 5 ? 0 : i < 9 ? 1 : 2, inRow = row === 0 ? i : row === 1 ? i - 5 : i - 9, n = row === 0 ? 5 : row === 1 ? 4 : 3
-      Object.assign(b.style, { left: `${70 + (inRow - (n - 1) / 2) * 20 - 11}px`, top: `${38 - row * 12}px`, background: colorOf(id), zIndex: String(3 - row) })
+      Object.assign(b.style, { left: `${70 + (inRow - (n - 1) / 2) * 20 - 11}px`, top: `${38 - row * 12}px`, zIndex: String(3 - row) })
       if (popLast && i === this.items.length - 1) b.className = 'pop'
       this.bowlPile.appendChild(b)
     })
@@ -287,9 +289,9 @@ export class KitchenStage2D implements KitchenView {
     const food = document.createElement('div'); food.className = 'k2-food'
     const list = ingredients.slice(0, 10)
     list.forEach((id, i) => {
-      const b = document.createElement('i')
+      const b = foodImg(id)
       const a = (i / Math.max(1, list.length)) * Math.PI * 2, r = i === 0 ? 0 : 22 + (i % 2) * 12
-      Object.assign(b.style, { left: `${70 + Math.cos(a) * r * 1.4 - 12}px`, top: `${30 + Math.sin(a) * r * 0.45 - 10}px`, background: colorOf(id) })
+      Object.assign(b.style, { left: `${70 + Math.cos(a) * r * 1.4 - 12}px`, top: `${30 + Math.sin(a) * r * 0.45 - 10}px` })
       food.appendChild(b)
     })
     const cloche = document.createElement('div'); cloche.className = 'k2-cloche'
@@ -316,7 +318,7 @@ export class KitchenStage2D implements KitchenView {
     this.setPose('waiter', 'idle')
     this.sound('bowl')
     this.placeBowl(BOWL_HOME)
-    await this.anim(0.4, (u) => { this.bowl.style.opacity = String(u); this.placeBowl({ ...BOWL_HOME, s: 0.6 + 0.4 * ease(u) }) }); if (!live()) return
+    await this.anim(0.4, (u) => { this.bowl.style.opacity = String(u); this.placeBowl({ ...BOWL_HOME, s: BOWL_HOME.s * (0.6 + 0.4 * ease(u)) }) }); if (!live()) return
     this.emit('intro', 'bowl')
     this.emit('intro', 'done')
   }

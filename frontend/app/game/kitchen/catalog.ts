@@ -52,5 +52,11 @@ export const CONTAINS: Record<string, string[]> = {
   egg: ['egg'], noodles: ['wheat', 'egg'], 'soy sauce': ['soy', 'wheat'], tofu: ['soy'], butter: ['dairy'],
   cheese: ['dairy'], bread: ['wheat'], pasta: ['wheat'], shrimp: ['shellfish'], fish: ['fish'],
 }
+/** The ingredient's picture (public/art/fridge/ingredients, 128×128 WebP). Special orders get the plain jar. */
+export const iconOf = (id: string) => {
+  const f = FOOD[id] || FOOD[id.toLowerCase()]
+  const name = !f ? 'unknown' : f.id === 'vegetable oil' ? 'cooking-oil' : f.id.replace(/ /g, '-')
+  return `/art/fridge/ingredients/${name}.webp`
+}
 /** The ingredient's name in the current language (special orders keep what the player typed). */
 export const labelOf = (id: string) => FOOD[id] ? tr(FOOD[id].label) : id.replace(/\b\w/g, (c) => c.toUpperCase())

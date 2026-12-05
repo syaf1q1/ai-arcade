@@ -1,0 +1,54 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "coordinateSystem": "top-left pixel positions, scale uniformly with scene",
+  "layers_back_to_front": [
+    "kitchen-background.png",
+    "hana",
+    "ray",
+    "mei",
+    "sink-counter.png",
+    "stove-island.png"
+  ],
+  "sink-counter": {
+    "x": 590,
+    "y": 685,
+    "width": 300,
+    "height": 200
+  },
+  "stove-island": {
+    "x": 990,
+    "y": 700,
+    "width": 560,
+    "height": 300
+  },
+  "ray_cooking": {
+    "x": 942,
+    "y": 409,
+    "width": 330,
+    "height": 495,
+    "note": "wok is part of stove-island; do not render a second wok"
+  },
+  "hana_writing_preview_trimmed": {
+    "x": 620,
+    "y": 435,
+    "width": 203,
+    "height": 390
+  },
+  "mei_checking_preview_trimmed": {
+    "x": 1258,
+    "y": 461,
+    "width": 263,
+    "height": 400
+  },
+  "burner_left": {
+    "x": 1181,
+    "y": 806
+  },
+  "burner_right": {
+    "x": 1369,
+    "y": 806
+  }
+}
