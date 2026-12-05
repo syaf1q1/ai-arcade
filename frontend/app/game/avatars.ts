@@ -19,6 +19,8 @@ export type Extra =
   | { kind: 'bun'; color: string; double?: boolean }
   | { kind: 'afro'; color: string }
   | { kind: 'curls'; color: string }
+  /** Smooth hair over the crown, a curly puff at the back and (optionally) a fitted headband with a bow on top. */
+  | { kind: 'puff'; color: string; band?: string }
   | { kind: 'apron'; color: string; long?: boolean }
   | { kind: 'neckerchief'; color: string }
   | { kind: 'bowtie'; color: string }
@@ -282,17 +284,44 @@ function dress(root: THREE.Object3D, model: THREE.Object3D, extras: Extra[]) {
         for (const [x, z] of [[-0.55, 0.35], [0, 0.45], [0.55, 0.35], [-0.6, -0.2], [0.6, -0.2], [0, -0.3], [-0.25, 0.05], [0.25, 0.05]]) put(g, new THREE.SphereGeometry(w * 0.42, 12, 10), m, hc.x + x * w, ht - hh * 0.12, hc.z + z * d)
         break
       }
+      case 'puff': {
+        const g = group('Head'), m = mat(e.color, 0.85)
+        // a smooth cap over the crown and back of the head, tilted back so the face and fringe stay open;
+        // it covers the model's own spiky hair from every angle, including the kitchen camera looking down
+        const cy = fb + fh * 0.6, cz = hc.z - d * 0.08
+        const rx = w * 1.08, ry = ht - cy + hh * 0.04, rz = d * 1.12
+        put(g, new THREE.SphereGeometry(1, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.6), m, hc.x, cy, cz, rx, ry, rz, -0.36, 0, 0)
+        // the curly puff: overlapping balls gathered at the back of the head
+        const cm = mat(e.color, 0.95)
+        const balls: [number, number, number, number][] = [[0, 0.95, -0.95, 0.5], [-0.42, 0.85, -0.85, 0.42], [0.42, 0.85, -0.85, 0.42], [-0.22, 0.55, -1.05, 0.44],
+          [0.22, 0.55, -1.05, 0.44], [-0.58, 0.5, -0.7, 0.36], [0.58, 0.5, -0.7, 0.36], [0, 0.3, -1.0, 0.4], [0, 1.18, -0.68, 0.38]]
+        for (const [x, y, z, r] of balls)
+          put(g, new THREE.IcosahedronGeometry(1, 1), cm, hc.x + x * w, fb + y * fh, cz + z * d, r * w, r * w, r * w * 0.9)
+        if (e.band) {
+          // a band over the top of the head from ear to ear, lying on the cap, with a big bow on top
+          const b = mat(e.band, 0.55), by = cy + ry * 0.55
+          put(g, new THREE.TorusGeometry(1, 0.07, 10, 40, Math.PI), b, hc.x, cy + ry * 0.04, cz + rz * 0.12, rx * 0.97, ry * 0.97, rz * 0.9)
+          const bow = new THREE.Group(); bow.position.set(hc.x + w * 0.12, by + ry * 0.42, cz + rz * 0.22); bow.rotation.set(-0.35, 0, 0.12); g.add(bow)
+          for (const s of [-1, 1]) {
+            put(bow, new THREE.SphereGeometry(1, 16, 12), b, s * w * 0.34, w * 0.04, 0, w * 0.34, w * 0.2, w * 0.1, 0, 0, s * 0.45)
+            put(bow, new THREE.BoxGeometry(w * 0.12, w * 0.3, w * 0.05), b, s * w * 0.16, -w * 0.2, 0.004, 1, 1, 1, 0, 0, s * 0.5)
+          }
+          put(bow, new THREE.SphereGeometry(w * 0.11, 12, 8), b, 0, 0, w * 0.03)
+        }
+        break
+      }
       case 'apron': {
         if (hips.isEmpty()) break
         const g = group('Hips'), m = mat(e.color, 0.8)
         const top = hips.max.y - (hips.max.y - hips.min.y) * 0.2, bottom = legs.isEmpty() ? hips.min.y : legs.min.y + (e.long ? 0 : (legs.max.y - legs.min.y) * 0.45)
-        // a skirt wrapped round the front half of the hips, flaring a little towards the knees
+        // a panel round the front of the hips, flaring a little towards the knees
         const both = legs.isEmpty() ? hips : hips.clone().union(legs)
         const cx = (both.max.x + both.min.x) / 2, cz = (both.max.z + both.min.z) / 2
-        const rx = (both.max.x - both.min.x) / 2 * 1.06, rz = (both.max.z - both.min.z) / 2 * 1.12
+        const rx = (both.max.x - both.min.x) / 2 * 1.0, rz = (both.max.z - both.min.z) / 2 * 1.02
         const side = new THREE.MeshStandardMaterial({ color: e.color, roughness: 0.8, side: THREE.DoubleSide })
-        put(g, new THREE.CylinderGeometry(1, 1.12, top - bottom, 20, 1, true, -Math.PI * 0.42, Math.PI * 0.84), side, cx, (top + bottom) / 2, cz, rx, 1, rz)
-        put(g, new THREE.TorusGeometry(1, 0.04, 6, 28), m, cx, top, cz, rx * 1.01, rz * 1.01, 0.45, Math.PI / 2, 0, 0)   // waistband
+        put(g, new THREE.CylinderGeometry(1, 1.08, top - bottom, 20, 1, true, -Math.PI * 0.33, Math.PI * 0.66), side, cx, (top + bottom) / 2, cz, rx, 1, rz)
+        // waistband: across the front only, so from above the apron does not read as a ring round the body
+        put(g, new THREE.TorusGeometry(1, 0.04, 6, 28, Math.PI * 0.66), m, cx, top, cz, rx * 1.01, rz * 1.01, 0.45, Math.PI / 2, 0, Math.PI * 0.17)
         break
       }
       case 'neckerchief': {
