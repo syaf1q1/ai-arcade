@@ -91,6 +91,8 @@ export const MS_UI: Record<string, string> = {
   "stopped": "dihentikan",
   "Turn sound off": "Matikan bunyi",
   "Turn sound on": "Hidupkan bunyi",
+  "Full screen": "Skrin penuh",
+  "Exit full screen": "Keluar dari skrin penuh",
   "{0} — press to add or remove": "{0} — tekan untuk tambah atau buang",
   "The plate is an illustration of the recipe": "Pinggan ini ialah ilustrasi resipi",
   "Drag to turn the plate · scroll to zoom · the plate is an illustration of the recipe": "Seret untuk memusingkan pinggan · tatal untuk zum · pinggan ini ialah ilustrasi resipi",
