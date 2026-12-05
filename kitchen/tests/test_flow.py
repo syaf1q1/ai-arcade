@@ -167,3 +167,13 @@ def test_cooking_prints_no_crewai_panels(store, capfd):
     assert not any(ch in out + err for ch in "┌│└"), (out + err)[:400]
     assert "Flow" not in out + err
     assert os.environ.get("CREWAI_DISABLE_VERSION_CHECK") == "true"
+
+
+def test_crewai_event_bus_warnings_are_muted(capfd):
+    """When a model call fails, CrewAI's event bus prints "[CrewAIEventsBus] Warning: Event pairing mismatch" as plain
+    text through its own console. That console is muted too, so kitchen.log stays JSON."""
+    import flow  # noqa: F401
+    from crewai.events import event_context
+    event_context._console.print("[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed 'flow_started'")
+    out, err = capfd.readouterr()
+    assert "CrewAIEventsBus" not in out + err
