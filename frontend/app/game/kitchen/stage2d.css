@@ -50,7 +50,7 @@
 .k2-bowl.empty .k2-bowlbody::before { background: #c7d2d9; }
 .k2-pile { position: absolute; inset: 0; z-index: 2; }
 .k2-pile img, .k2-food img { position: absolute; width: 30px; height: 30px; margin: -6px 0 0 -3px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); pointer-events: none; }
-.k2-food img { width: 36px; height: 36px; margin: -10px 0 0 -6px; }
+.k2-food img:not(.k2-dishimg) { width: 36px; height: 36px; margin: -10px 0 0 -6px; }
 .k2-pile img.pop { animation: k2-drop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes k2-drop { from { transform: translateY(-60px) scale(.6); opacity: 0; } }
 
@@ -60,6 +60,9 @@
 .k2-plate::before, .k2-jdish::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 50px; border-radius: 50%;
   background: radial-gradient(closest-side, #ffffff 62%, #e8edf0 64%, #ffffff 80%, #cfd8de); box-shadow: 0 5px 0 rgb(0 0 0 / .12); }
 .k2-food { position: absolute; left: 20px; top: 34px; width: 140px; height: 60px; }
+/* a finished dish picture brings its own plate, so the CSS plate hides */
+.k2-plate.dish::before, .k2-jdish.dish::before { display: none; }
+.k2-food .k2-dishimg { position: absolute; left: -20px; top: -88px; width: 180px; height: 180px; margin: 0; pointer-events: none; filter: drop-shadow(0 4px 3px rgb(0 0 0 / .2)); }
 .k2-cloche { position: absolute; left: 22px; bottom: 26px; width: 136px; height: 76px; border-radius: 70px 70px 6px 6px; transition: transform .6s cubic-bezier(.4, -0.3, .3, 1), opacity .6s;
   background: linear-gradient(110deg, #f5f8fa, #c5ced6 45%, #8e9aa4); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .12); }
 .k2-cloche::after { content: ''; position: absolute; left: 58px; top: -12px; width: 20px; height: 14px; border-radius: 50% 50% 4px 4px; background: #c5ced6; }
