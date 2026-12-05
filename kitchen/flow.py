@@ -1,16 +1,21 @@
 """CookingFlow: inspect -> cook -> check_and_judge -> serve | redo | refuse."""
 import _paths  # noqa: F401
 from crewai.flow.flow import Flow, listen, or_, router, start
+from crewai.events.event_bus import crewai_event_bus
 from crewai.events.event_listener import event_listener
-
-# CrewAI draws "Flow Started / Method Running" boxes on stdout for every order. They are not JSON and break the
-# one-JSON-object-per-line log rule; the kitchen writes its own job_* events instead.
-event_listener.formatter.verbose = False
 from pydantic import BaseModel, Field
 
 import crew
 import rules
 from models import Recipe
+
+# CrewAI draws "Flow Started / Method Running" boxes on stdout for every order, even with verbose off (flow panels
+# ignore it). They are not JSON and break the one-JSON-object-per-line log rule; the kitchen writes its own job_*
+# events instead. Mute CrewAI's console writers (Rich `quiet`), not stdout itself.
+for _console in (event_listener.formatter.console, getattr(getattr(crewai_event_bus, "_console", None), "console", None)):
+    if _console is not None:
+        _console.quiet = True
+event_listener.formatter.verbose = False
 
 
 class CookState(BaseModel):
