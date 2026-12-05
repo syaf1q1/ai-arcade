@@ -13,6 +13,20 @@ DEFAULT_TOPIC = TOPICS[0]
 PLAYERS = ["player", "rookie", "professor", "joker"]
 AI_PLAYERS = ["rookie", "professor", "joker"]
 
+# A real model answers easy quiz questions correctly almost every time, so all three rivals scored 50/50 and a player
+# could at best tie. Each rival gets a chance to slip on a question it got right, so they play like people:
+# Riko about 60 % right, Jax about 65 %, Dr. Vega about 90 %. Only the rivals' picks change; the key, the player's
+# score and the scoring rule do not. The practice model already has its own scripted mistakes, so it is left alone.
+SLIP_CHANCE = {"rookie": 0.40, "professor": 0.10, "joker": 0.35}
+SLIP_REASONS = {
+    "en": {"rookie": "Went with my gut… maybe a bit too fast!",
+           "professor": "I second-guessed myself on this one.",
+           "joker": "Picked the funniest-sounding one. Worth it!"},
+    "ms": {"rookie": "Saya ikut gerak hati… mungkin terlalu cepat!",
+           "professor": "Saya ragu-ragu dengan jawapan sendiri kali ini.",
+           "joker": "Saya pilih yang paling kelakar. Berbaloi!"},
+}
+
 
 class BadMove(ValueError):
     pass
@@ -56,3 +70,17 @@ def score(scores, correct, choices):
 
 def normalize_question(text):
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())
+
+
+def slip(picks, correct, lang="en", rng=random):
+    """Return the rivals' picks after their chance to slip. A rival that got it right may switch to one of the three
+    wrong options, with an in-character reason; a rival that was already wrong keeps its pick."""
+    reasons = SLIP_REASONS.get(lang, SLIP_REASONS["en"])
+    out = {}
+    for player, pick in picks.items():
+        pick = dict(pick)
+        if pick.get("choice") == correct and rng.random() < SLIP_CHANCE.get(player, 0):
+            pick["choice"] = rng.choice([i for i in range(4) if i != correct])
+            pick["reason"] = reasons.get(player, pick.get("reason", ""))
+        out[player] = pick
+    return out
