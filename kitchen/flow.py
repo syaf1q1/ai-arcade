@@ -1,6 +1,7 @@
 """CookingFlow: inspect -> cook -> check_and_judge -> serve | redo | refuse."""
 import _paths  # noqa: F401
 from crewai.flow.flow import Flow, listen, or_, router, start
+from crewai.events import event_context
 from crewai.events.event_bus import crewai_event_bus
 from crewai.events.event_listener import event_listener
 from pydantic import BaseModel, Field
@@ -11,8 +12,10 @@ from models import Recipe
 
 # CrewAI draws "Flow Started / Method Running" boxes on stdout for every order, even with verbose off (flow panels
 # ignore it). They are not JSON and break the one-JSON-object-per-line log rule; the kitchen writes its own job_*
-# events instead. Mute CrewAI's console writers (Rich `quiet`), not stdout itself.
-for _console in (event_listener.formatter.console, getattr(getattr(crewai_event_bus, "_console", None), "console", None)):
+# events instead. Its event bus also prints "[CrewAIEventsBus] Warning: Event pairing mismatch" in plain text when a
+# model call fails. Mute CrewAI's console writers (Rich `quiet`), not stdout itself.
+_writers = (event_listener.formatter, getattr(crewai_event_bus, "_console", None), getattr(event_context, "_console", None))
+for _console in (getattr(w, "console", None) for w in _writers):
     if _console is not None:
         _console.quiet = True
 event_listener.formatter.verbose = False
