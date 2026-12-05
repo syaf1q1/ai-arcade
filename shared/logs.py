@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 SAFE_FIELDS = {
     "service", "level", "request_id", "run_id", "player_id", "game", "game_id", "step", "event",
     "outcome", "status", "method", "path", "status_code", "duration_ms", "reason", "attempt", "round",
-    "model", "input_tokens", "output_tokens", "retries",
+    "model", "input_tokens", "output_tokens", "retries", "cost_usd",
 }
 
 _logger = logging.getLogger("arcade")

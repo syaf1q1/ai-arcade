@@ -44,11 +44,13 @@ is cut to a string of at most 120 characters. Callers pass only IDs, numbers and
 | outcome and reason **codes** (`allergen`, `low_score`, `rate_limited`, `model_unavailable`) | the model API key, `INTERNAL_SECRET`, `JWT_SECRET` |
 | model name, tokens in/out, latency, retries | full prompts or model replies in ordinary logs |
 | rate-limit hits and safety refusals (code only) | the mystery solution, quiz answer keys |
-|  | email addresses, raw player text (questions, ingredient lists) |
+| each model call: `model_call` line with model, input/output tokens, `duration_ms`, `cost_usd`, outcome, retries (`shared/recorder.py`) | email addresses, raw player text (questions, ingredient lists) |
 
 - One request ID per click: Nuxt → gateway (`X-Request-Id` on the response) → game service → model-call row, so a single
   click can be followed end to end. Background kitchen jobs keep the run/request ID.
 - Traces with prompts, when needed for debugging, go to a protected trace tool (self-hosted Langfuse or Phoenix),
   developer-only access, short retention (7 days), with keys, answer keys and personal data scrubbed before export.
-- Rotation and retention: daily rotation, 14 days for application logs, 90 days for aggregated metrics. Logs are never
+- Rotation and retention: in the developer build, `docker-compose.yml` caps each container's log at 5 files of 10 MB
+  and deletes the oldest (`x-logging`); the Player build starts fresh log files on every launch. In production: daily
+  rotation, 14 days for application logs, 90 days for aggregated metrics. Logs are never
   committed to Git (`*.log`, `data/` are ignored).
