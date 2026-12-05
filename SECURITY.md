@@ -58,6 +58,15 @@
 
 ## Response scan
 
+**Test:** `gateway/tests/test_response_scan.py::test_every_response_is_free_of_secrets`: **passed** (2026-12-05, also
+in CI on every change). Two players sign up; one then makes 40+ calls covering every gateway route: sign-in (right,
+wrong, unknown), `/api/me`, refresh, rename, password change, duplicate and invalid sign-up, forgot, a real reset and its
+reuse, every game route, the three leaderboards, unknown paths, sign-out everywhere and a rate-limited 429. Every
+response's status, headers and body is scanned for: any password used, every stored password hash and `$argon2`,
+every refresh and reset token hash in the database, the reset tokens that were emailed, `INTERNAL_SECRET`,
+`JWT_SECRET`, the model key, the other player's email, and stack traces. **Nothing found.** As a check that the test
+works, a deliberately planted leak (`/api/me` returning the password hash) made it fail.
+
 The Docker smoke test signed up two players and played one action in each game; responses were checked for the answer
 key (`"correct"` absent from the open quiz round), the mystery solution (only after the verdict), internal fields
 (`_final`, `_usage` stripped) and cross-player access (404). The eval drivers repeat these scans on every run
