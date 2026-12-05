@@ -4,7 +4,9 @@ Each service puts this folder on sys.path, so `from arcade import setting` works
 in all four Python environments without installing a package.
 """
 import hmac
+import json
 import os
+import threading
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -57,11 +59,35 @@ def is_fake():
 
 
 _NO_TEMPERATURE = {"flag": False}
+_LIMITS_LOCK = threading.Lock()
+
+
+def _limits_file():
+    return Path(setting("ARCADE_DATA_DIR", str(ROOT / "data"))) / "model_limits.json"
+
+
+def _model_key():
+    """Which model a remembered limit belongs to: provider, address and model name (never the key)."""
+    return "|".join(setting(n, "").lower() for n in ("LLM_PROVIDER", "LLM_BASE_URL", "LLM_MODEL"))
+
+
+def _read_limits():
+    try:
+        data = json.loads(_limits_file().read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def send_temperature():
-    """False when LLM_TEMPERATURE=default, or after the provider rejected a custom temperature once."""
-    return setting("LLM_TEMPERATURE", "auto").lower() != "default" and not _NO_TEMPERATURE["flag"]
+    """False when LLM_TEMPERATURE=default, or once the provider has rejected a custom temperature for this model.
+    The rejection is saved in the data folder, so after a restart the first request does not have to fail again."""
+    if setting("LLM_TEMPERATURE", "auto").lower() == "default" or _NO_TEMPERATURE["flag"]:
+        return False
+    if "no_temperature" in _read_limits().get(_model_key(), []):
+        _NO_TEMPERATURE["flag"] = True
+        return False
+    return True
 
 
 def note_model_error(exc):
@@ -70,8 +96,27 @@ def note_model_error(exc):
     if "temperature" in text and ("unsupported" in text or "not support" in text or "only the default" in text):
         already = _NO_TEMPERATURE["flag"]
         _NO_TEMPERATURE["flag"] = True
+        _remember("no_temperature")
         return not already
     return False
+
+
+def _remember(limit):
+    """Save a model limit for later starts. Best effort: if the folder is read-only the arcade still works."""
+    with _LIMITS_LOCK:
+        limits = _read_limits()
+        known = limits.setdefault(_model_key(), [])
+        if limit in known:
+            return
+        known.append(limit)
+        path = _limits_file()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(limits, indent=1), encoding="utf-8")
+            os.replace(tmp, path)
+        except OSError:
+            pass
 
 
 def data_dir(service):
