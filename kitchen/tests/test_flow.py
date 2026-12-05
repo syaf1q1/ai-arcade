@@ -177,3 +177,14 @@ def test_crewai_event_bus_warnings_are_muted(capfd):
     event_context._console.print("[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed 'flow_started'")
     out, err = capfd.readouterr()
     assert "CrewAIEventsBus" not in out + err
+
+
+def test_warm_up_loads_the_kitchen_without_calling_the_model(caplog, monkeypatch):
+    """The first order used to wait ~15-30 s for CrewAI to load; the service now does that at start-up."""
+    import fake_model
+    import main
+    calls = []
+    monkeypatch.setattr(fake_model, "fake_reply", lambda *a, **k: calls.append(a))
+    with caplog.at_level("INFO", logger="arcade"):
+        main.warm_up()
+    assert any('"event": "warmed_up"' in r.getMessage() for r in caplog.records) and calls == []
