@@ -155,3 +155,12 @@ def test_canonical_strips_markup():
     r = Recipe(title="<b>Rice</b> {score:10}", ingredients=["rice"], steps=["Cook <script>alert(1)</script>"])
     c = crew.canonical(r)
     assert "<" not in str(c) and "{" not in c["title"]
+
+
+def test_crewai_console_panels_are_off():
+    """CrewAI's "Flow Started / Method Running" boxes are not JSON; the kitchen log must stay one JSON object per line."""
+    import os
+    import flow  # noqa: F401
+    from crewai.events.event_listener import event_listener
+    assert event_listener.formatter.verbose is False
+    assert os.environ.get("CREWAI_DISABLE_VERSION_CHECK") == "true"

@@ -73,12 +73,10 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(out)
 
 
-def serve(app, service, host, port):
-    """Start uvicorn with JSON logs. Its plain-text access log is off: every service writes its own JSON
-    "request" line (with the request ID) instead."""
-    import uvicorn
+def log_config(service):
+    """logging.dictConfig settings: uvicorn and every library logger write the same JSON lines to stdout."""
     handler = {"class": "logging.StreamHandler", "formatter": "json", "stream": "ext://sys.stdout"}
-    config = {
+    return {
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {"json": {"()": "logs.JsonFormatter", "service": service}},
@@ -86,5 +84,15 @@ def serve(app, service, host, port):
         "loggers": {"uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
                     "uvicorn.error": {"level": "INFO"},
                     "uvicorn.access": {"handlers": [], "level": "WARNING", "propagate": False}},
+        # Libraries (Google ADK, CrewAI, httpx…) log through the root logger. Without a handler Python prints their
+        # warnings as plain text with a full stack trace, which can quote model output. Send them through the same
+        # JSON formatter: message cut to 120 characters, error type only.
+        "root": {"handlers": ["default"], "level": "WARNING"},
     }
-    uvicorn.run(app, host=host, port=port, log_config=config, access_log=False)
+
+
+def serve(app, service, host, port):
+    """Start uvicorn with JSON logs. Its plain-text access log is off: every service writes its own JSON
+    "request" line (with the request ID) instead."""
+    import uvicorn
+    uvicorn.run(app, host=host, port=port, log_config=log_config(service), access_log=False)
