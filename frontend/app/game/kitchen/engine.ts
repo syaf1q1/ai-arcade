@@ -796,7 +796,7 @@ export class KitchenEngine {
     for (const [k, h] of Object.entries(this.people)) {
       if (k === 'ray' && this.actor === 'ray' && !this.reduced) { h.pose.rx = 0.9 + Math.sin(t * 7) * 0.25; h.pose.lx = 0.6 }
       else if (k === 'ray' && this.sceneName !== 'refused') { h.pose.rx = 0; h.pose.lx = 0 }
-      if (k === 'hana') { h.pose.lx = this.actor === 'hana' ? 0.9 : 0.5; h.pose.rx = this.actor === 'hana' && !this.reduced ? 0.8 + Math.sin(t * 9) * 0.08 : 0; h.pose.nod = this.actor === 'hana' ? 0.35 : 0 }
+      if (k === 'hana') { h.pose.lx = this.actor === 'hana' ? 0.9 : 0.5; h.pose.rx = this.actor === 'hana' && !this.reduced ? 0.8 + Math.sin(t * 9) * 0.08 : 0; h.pose.nod = this.actor === 'hana' ? 0.12 : 0 }   // a slight look down: her face stays in view
       if (k === 'mei') { h.pose.rx = this.actor === 'mei' ? 1.1 : 0.4; h.pose.nod = this.actor === 'mei' ? 0.3 : 0 }
       const lookAt = (k === 'waiter' && this.sceneName === 'counter') || k.startsWith('guest') || (k === 'kai' && this.sceneName === 'judging') ? look : null
       h.update(t, dt, lookAt, this.talking === k)
@@ -804,7 +804,9 @@ export class KitchenEngine {
       if (av) {
         const p = h.pose, reach = k === 'kai' ? p.rx / 2.3 : Math.max(p.lx, p.rx) / 1.25
         const arms = reach > 0.45 ? reach : null
-        const working = (k === 'ray' || k === 'hana') && this.actor === k && !this.reduced
+        // Ray works with the full 'Interact' clip; Hana stands up straight holding her clipboard (that clip bends her
+        // head right down, so from the pass camera only the top of her head showed)
+        const working = k === 'ray' && this.actor === k && !this.reduced
         av.drive(this.walking.has(h) ? 'Walk' : working ? 'Interact' : k === 'waiter' && p.rz > 0.4 ? 'Wave' : k === 'mei' && this.actor === 'mei' ? 'Idle_Neutral' : 'Idle', working ? null : arms)
         av.mixer.update(dt)
         av.nod(p.nod * 0.8)
