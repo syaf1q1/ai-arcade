@@ -4,10 +4,10 @@
 .k2.zoom { transform: scale(1.7); }
 .k2-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; user-select: none; }
 .k2-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
-.k2-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 1078px; height: 600px; background: linear-gradient(#5a1d2a, #3b2a22 30%); }
+.k2-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 1078px; height: 600px; background: linear-gradient(#e9a7a1, #c98a85 40%); }   /* the floor runs on below the picture */
 
-/* foreground: counters cut out of the kitchen picture, drawn over the crew */
-.k2-front { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+/* foreground: the sink counter and the stove island (own pictures), drawn over the crew */
+.k2-front { position: absolute; pointer-events: none; }
 /* a person: one box per person, anchored at the feet (bottom centre); poses are stacked in it and cross-fade */
 .k2-who { position: absolute; transform-origin: 50% 97.4%; animation: k2-breathe 3.4s ease-in-out infinite; }
 .k2-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .16s linear; }
@@ -49,8 +49,9 @@
 .k2-bowlbody::before { content: ''; position: absolute; left: 4px; right: 4px; top: -6px; height: 14px; border-radius: 50%; background: #9aa9b3; box-shadow: inset 0 3px 0 rgb(0 0 0 / .2); }
 .k2-bowl.empty .k2-bowlbody::before { background: #c7d2d9; }
 .k2-pile { position: absolute; inset: 0; z-index: 2; }
-.k2-pile i, .k2-food i { position: absolute; width: 24px; height: 20px; border-radius: 50% 50% 45% 45%; box-shadow: inset -3px -4px 0 rgb(0 0 0 / .15), inset 2px 3px 0 rgb(255 255 255 / .35), 0 1px 0 rgb(0 0 0 / .25); }
-.k2-pile i.pop { animation: k2-drop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.k2-pile img, .k2-food img { position: absolute; width: 30px; height: 30px; margin: -6px 0 0 -3px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); pointer-events: none; }
+.k2-food img { width: 36px; height: 36px; margin: -10px 0 0 -6px; }
+.k2-pile img.pop { animation: k2-drop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes k2-drop { from { transform: translateY(-60px) scale(.6); opacity: 0; } }
 
 /* the served plate with its cover */
