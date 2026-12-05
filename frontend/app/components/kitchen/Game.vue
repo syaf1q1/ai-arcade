@@ -117,12 +117,14 @@ const full = computed(() => items.value.length >= MAX_INGREDIENTS)
 onMounted(async () => {
   top.value = Math.round(document.querySelector('header')?.getBoundingClientRect().bottom || 64)
   window.addEventListener('keydown', onKey)
+  document.addEventListener('fullscreenchange', onFullscreen); onFullscreen()
   await boot()
   if (!order.value) await k.resume()
 })
 onBeforeUnmount(() => {
   releaseMusic()
   window.removeEventListener('keydown', onKey)
+  document.removeEventListener('fullscreenchange', onFullscreen)
   clearTimeout(subTimer); clearTimeout(toastTimer)
   engine?.dispose(); engine = null
   audio?.dispose(); audio = null
@@ -363,6 +365,14 @@ watch(() => [arcade.value.sound, arcade.value.music], () => {
   audio?.setEnabled(arcade.value.sound); audio?.setMusic(arcade.value.music); audio?.setVolumes(volumes())
 }, { flush: 'post' })
 watch(reducedMotion, (r) => engine?.setOptions({ reducedMotion: r }))
+// Full screen hides the browser's tabs and address bar, so more of the kitchen fits above the ingredient counter.
+const fullscreen = ref(false)
+const canFullscreen = ref(false)
+function onFullscreen() { fullscreen.value = !!document.fullscreenElement; canFullscreen.value = !!document.fullscreenEnabled }
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  else document.documentElement.requestFullscreen().catch(() => {})
+}
 function toggleSound() { arcade.value.sound = !arcade.value.sound; if (arcade.value.sound) arcade.value.music = true }
 function openPause() { paused.value = true; engine?.pause() }
 function closePause() { paused.value = false; engine?.resume() }
@@ -435,6 +445,12 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
       <div class="tools">
         <span v-if="me" class="me" :title="me.username">{{ me.username.slice(0, 1).toUpperCase() }}</span>
         <button type="button" class="ico" :aria-pressed="arcade.sound" :aria-label="arcade.sound ? $t('Turn sound off') : $t('Turn sound on')" @click="toggleSound">{{ arcade.sound ? '🔊' : '🔇' }}</button>
+        <button v-if="canFullscreen" type="button" class="ico" :aria-pressed="fullscreen" :aria-label="fullscreen ? $t('Exit full screen') : $t('Full screen')"
+                :title="fullscreen ? $t('Exit full screen') : $t('Full screen')" @click="toggleFullscreen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path v-if="fullscreen" d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" /><path v-else d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6" />
+          </svg>
+        </button>
         <button type="button" class="ico" :aria-label="$t('How to play')" :title="$t('How to play')" @click="help.show()">?</button>
         <button type="button" class="ico" :aria-label="$t('Pause and settings')" @click="openPause">⏸</button>
         <NuxtLink to="/games/kitchen/leaderboard" class="ico" :aria-label="$t('Leaderboard')">🏆</NuxtLink>

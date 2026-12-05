@@ -46,6 +46,7 @@ const AISLE: Spot = { x: 880, y: 880, s: 0.35 }              // towards the sink
 const BOWL_HOME = { x: 1055, y: 808, s: 0.85 }               // the island's free left end
 const PASS = { x: 800, y: 740, s: 0.55 }                     // the sink counter in front of Hana
 const PLATE = { x: 1280, y: 800 }                            // the front of the island, between the burners
+const BAND = [420, 1000]                                     // top of the crew's heads · bottom of the island (stage y)
 // The bowl drawn in waiter_carry (picture pixels): rim centre and width. The food pile is drawn into it.
 const CARRY_BOWL = { x: 565, y: 755, w: 540 }
 
@@ -173,10 +174,12 @@ export class KitchenStage2D implements KitchenView {
   /** Scale the stage to the page; keep the counters and the crew in view above the ingredient dock. */
   private layout() {
     const cw = this.host.clientWidth || innerWidth, ch = this.host.clientHeight || innerHeight
-    const s = Math.min(Math.max(cw / W, ch / H), cw / 1100)
-    const left = Math.min(0, Math.max(cw - W * s, cw / 2 - 1050 * s))          // centred on the crew and the waiter
-    const top = Math.max(ch - H * s, -40 * s, Math.min(0, ch * 0.72 - 800 * s))
-    const t = Math.min(0, top)
+    // Must stay in view: the crew's heads (BAND[0]) down to the front of the island (BAND[1]), above the ingredient
+    // dock that covers the bottom of the view. Below the picture the floor colour runs on (stage2d.css).
+    const room = ch - Math.max(ch * 0.2, 190)
+    const s = Math.min(Math.max(cw / W, ch / H), cw / 1100, room / (BAND[1] - BAND[0]))
+    const left = cw > W * s ? (cw - W * s) / 2 : Math.min(0, Math.max(cw - W * s, cw / 2 - 1050 * s))  // centred on the crew
+    const t = Math.min(0, room - BAND[1] * s)
     this.stage.style.transform = `translate(${left}px, ${t}px) scale(${s})`
     this.root.style.setProperty('--zx', `${Math.round(left + PLATE.x * s)}px`)
     this.root.style.setProperty('--zy', `${Math.round(t + PLATE.y * s)}px`)
