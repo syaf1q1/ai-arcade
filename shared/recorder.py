@@ -8,14 +8,11 @@ import uuid
 from datetime import datetime, timezone
 
 from arcade import data_dir, setting
+from logs import log_event
 
 CALLS = []
 RUN_ID = contextvars.ContextVar("run_id", default="")
 REQUEST_ID = contextvars.ContextVar("request_id", default="")
-# The player's chosen language ("en" or "ms"), sent by the gateway in the x-lang header.
-LANG = contextvars.ContextVar("lang", default="en")
-MALAY_RULE = ("Write every sentence you produce in Bahasa Malaysia (Malay), in natural, simple language. "
-              "Keep people's names, JSON field names and any fixed codes or values you are told to use exactly as given.")
 # The player's chosen language ("en" or "ms"), sent by the gateway in the x-lang header.
 LANG = contextvars.ContextVar("lang", default="en")
 MALAY_RULE = ("Write every sentence you produce in Bahasa Malaysia (Malay), in natural, simple language. "
@@ -56,6 +53,16 @@ def record(game, step, started, input_tokens, output_tokens, model, outcome="ok"
             path = data_dir("calls") / f"{game}.jsonl"
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row) + "\n")
+    # the structured log line for this call (PRODUCTION.md: model, tokens, latency, cost; never the prompt or reply)
+    try:
+        cost = (row["input_tokens"] * float(setting("PRICE_INPUT_PER_M", "0") or 0)
+                + row["output_tokens"] * float(setting("PRICE_OUTPUT_PER_M", "0") or 0)) / 1_000_000
+    except ValueError:
+        cost = 0.0
+    log_event(game, "model_call", level="INFO" if outcome == "ok" else "WARNING", request_id=row["request_id"],
+              run_id=row["run_id"], game=game, step=step, model=model, input_tokens=row["input_tokens"],
+              output_tokens=row["output_tokens"], duration_ms=int(row["seconds"] * 1000), cost_usd=round(cost, 8),
+              outcome=outcome, retries=retries)
     return row
 
 
