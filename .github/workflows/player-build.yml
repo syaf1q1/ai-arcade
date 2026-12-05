@@ -130,4 +130,12 @@ jobs:
             echo
             echo "Windows: \`Get-FileHash .\\$win\` · Linux: \`sha256sum $lin\`"
           } > ../notes.md
-          gh release create "$GITHUB_REF_NAME" "$win" "$lin" --repo "$GITHUB_REPOSITORY" --title "AI Arcade $GITHUB_REF_NAME" --notes-file ../notes.md
+          # A rebuild of an existing version (the tag was moved to newer code) replaces that Release's installers and
+          # checksums in place, so the download page never goes empty and the run still finishes green.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME exists: replacing its installers and description"
+            gh release upload "$GITHUB_REF_NAME" "$win" "$lin" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file ../notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" "$win" "$lin" --repo "$GITHUB_REPOSITORY" --title "AI Arcade $GITHUB_REF_NAME" --notes-file ../notes.md
+          fi
