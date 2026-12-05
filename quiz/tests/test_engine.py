@@ -209,3 +209,18 @@ def test_long_rival_remark_is_shortened_not_a_failed_round():
     assert Answer.model_validate({"choice": 1, "reason": "Short."}).reason == "Short."
     with pytest.raises(ValueError):
         Answer.model_validate({"choice": 7, "reason": "x"})  # the choice is still checked strictly
+
+
+def test_real_model_rivals_can_slip_practice_model_does_not(store, monkeypatch):
+    """Slips apply to a real model only (the practice model already scripts its own mistakes). The player's
+    score is untouched: a correct answer still earns 10."""
+    import engine
+    monkeypatch.setattr(rules, "SLIP_CHANCE", {p: 1.0 for p in rules.AI_PLAYERS})
+    gid = run(store.new_game(P))["id"]
+    assert run(store.answer(P, gid, 1, correct_of(store, gid)))["scores"]["professor"] == 10   # practice: no slips
+
+    monkeypatch.setattr(engine, "is_fake", lambda: False)
+    gid = run(store.new_game(P))["id"]
+    view = run(store.answer(P, gid, 1, correct_of(store, gid)))
+    assert view["scores"] == {"player": 10, "rookie": 0, "professor": 0, "joker": 0}
+    assert view["recap"]["opponents"]["professor"]["reason"] == rules.SLIP_REASONS["en"]["professor"]
