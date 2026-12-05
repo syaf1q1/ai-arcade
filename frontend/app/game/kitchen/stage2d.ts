@@ -3,10 +3,11 @@
 // Three layers: the kitchen, the people (anchored at their feet), and the two counters (sink-counter, stove-island,
 // transparent pictures) on top, so the crew stand behind them. The wok and the pot belong to the stove island.
 // The waiter walks on the floor (carrying the bowl in waiter_carry); the judge works at a small judge's table panel.
-// The bowl and the plate show the real ingredient list, one picture per ingredient (catalog iconOf).
+// The bowl shows the real ingredient list, one picture per ingredient (catalog iconOf); the served plate shows a
+// finished dish picked by the recipe's carb (catalog dishOf).
 // Like the 3D restaurant it holds no rules and only shows what the server said.
 import './stage2d.css'
-import { iconOf } from './catalog'
+import { dishOf, iconOf } from './catalog'
 import { tr } from '~/utils/i18n'
 import type { KitchenActor, KitchenHandlers, KitchenView } from './stage'
 import type { Category } from './catalog'
@@ -287,16 +288,15 @@ export class KitchenStage2D implements KitchenView {
     })
     this.bowl.classList.toggle('empty', !this.items.length)
   }
+  /** The covered plate; with a recipe, the finished dish (its own plate in the picture) under the cover. */
   private drawPlate(el: HTMLElement, ingredients: string[]) {
     el.replaceChildren()
+    el.classList.toggle('dish', ingredients.length > 0)
     const food = document.createElement('div'); food.className = 'k2-food'
-    const list = ingredients.slice(0, 10)
-    list.forEach((id, i) => {
-      const b = foodImg(id)
-      const a = (i / Math.max(1, list.length)) * Math.PI * 2, r = i === 0 ? 0 : 22 + (i % 2) * 12
-      Object.assign(b.style, { left: `${70 + Math.cos(a) * r * 1.4 - 12}px`, top: `${30 + Math.sin(a) * r * 0.45 - 10}px` })
-      food.appendChild(b)
-    })
+    if (ingredients.length) {
+      const d = document.createElement('img'); d.className = 'k2-dishimg'; d.src = dishOf(ingredients); d.alt = ''; d.draggable = false
+      food.appendChild(d)
+    }
     const cloche = document.createElement('div'); cloche.className = 'k2-cloche'
     const steam = document.createElement('div'); steam.className = 'k2-steam'; steam.innerHTML = '<i></i><i></i><i></i>'
     el.append(food, steam, cloche)
@@ -428,6 +428,7 @@ export class KitchenStage2D implements KitchenView {
     this.setPose('waiter', 'idle')
     this.plate.classList.remove('on')
     this.judgeDish.replaceChildren(...[...this.plate.childNodes].map((n) => n.cloneNode(true)))
+    this.judgeDish.classList.toggle('dish', this.plate.classList.contains('dish'))
     this.judgeDish.classList.add('open')
     this.setPose('kai', 'idle')
     this.judge.classList.add('on')

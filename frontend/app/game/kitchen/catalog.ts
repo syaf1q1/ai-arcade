@@ -58,5 +58,23 @@ export const iconOf = (id: string) => {
   const name = !f ? 'unknown' : f.id === 'vegetable oil' ? 'cooking-oil' : f.id.replace(/ /g, '-')
   return `/art/fridge/ingredients/${name}.webp`
 }
+/** The served dish's picture (public/art/fridge/dishes, 512×512 WebP), chosen by the carb in the recipe's
+ *  ingredient list (free text from the kitchen, e.g. "2 cups jasmine rice"). The first rule that matches wins. */
+export const dishOf = (ingredients: string[]) => {
+  const all = ingredients.join(' | ').toLowerCase()
+  const has = (re: RegExp) => re.test(all)
+  const name =
+    has(/noodle|vermicelli|bihun|kway teow|\bmee\b|ramen|udon/) ? 'fish-rice-noodles'
+    : has(/pasta|penne|spaghetti|macaroni|fusilli|linguine|fettuccine/) ? 'mushroom-pasta'
+    : has(/\brice\b|\bnasi\b/) ? (has(/beef/) ? 'beef-rice-bowl' : 'fried-rice')
+    : has(/potato|bread|toast/) ? 'chicken-potato-plate'
+    // no carb: the closest picture to the main protein
+    : has(/chicken/) ? 'chicken-potato-plate'
+    : has(/beef/) ? 'beef-rice-bowl'
+    : has(/fish/) ? 'fish-rice-noodles'
+    : has(/shrimp|prawn/) ? 'fried-rice'
+    : 'tofu-stir-fry'
+  return `/art/fridge/dishes/${name}.webp`
+}
 /** The ingredient's name in the current language (special orders keep what the player typed). */
 export const labelOf = (id: string) => FOOD[id] ? tr(FOOD[id].label) : id.replace(/\b\w/g, (c) => c.toUpperCase())
