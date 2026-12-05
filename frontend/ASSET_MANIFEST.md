@@ -146,21 +146,22 @@ still in the pause menu ("Restaurant → 3D restaurant"), and so is the classic 
 
 - **Art:** supplied by the project owner (AI-generated, 36 files), following `ART_ASSET_LIST.md`.
   - **Originals:** in `frontend/art-src/fridge/` (PNG), together with the pack's own README and manifest.
-  - **Shipped copies:** in `public/art/fridge/` (WebP), about 1.9 MB in total instead of about 22 MB. Characters are 512×768 and the kitchen is 1920×1080.
+  - **Shipped copies:** in `public/art/fridge/` (WebP), about 2.2 MB in total. Characters are 512×768 and the kitchen is 1920×1080.
+  - **Kitchen V3 pack (Dec 2026):** a new kitchen with open floor (`kitchen.png`), the two counters as their own transparent pictures (`stove-island.png` 560×300 with the wok and pot, `sink-counter.png` 300×200), a new `ray_cooking.png` without a wok, and 33 ingredient icons (`art-src/fridge/ingredients/`, 256×256; shipped at 128×128). The pack's placement file is kept as `placement_v3.json`. Its `preview.png`, raw generations and `.ora` layers were not taken.
 - **Where everyone is:**
-  - Inspector Hana stands at the pass (the back counter under the window).
-  - Chef Ray and Nutritionist Mei stand behind the right island.
-  - **Three layers:** the kitchen picture, then the people, then the counters (the pass counter with its tap, and the right island with its stove and pot) cut out of the same kitchen picture and drawn on top. The counters hide the lower bodies the way the room would; Mei's legs show past the end of the island. Outlines: `PASS_FRONT` and `ISLAND_FRONT` in `stage2d.ts`.
+  - Inspector Hana stands behind the sink counter (the pass).
+  - Chef Ray and Nutritionist Mei stand behind the stove island; Ray's cooking hand rests on the island's wok.
+  - **Three layers:** the kitchen picture, then the people, then the sink counter and the stove island (`COUNTERS` in `stage2d.ts`) drawn on top, so they hide the lower bodies. `ray_cooking` has a gap where its old wok was cut out; the island's wok always covers it.
   - **Anchoring:** every person has one box anchored at the feet (bottom centre, `SLOT` in `stage2d.ts`). All poses are stacked in that box at their natural aspect ratio and cross-fade, so a pose change never moves or resizes anyone.
   - The waiter walks on the floor.
   - Judge Kai sits at a separate "Judge's table" panel.
   - The diners appear beside the verdict card: happy when the dish is served, sad when it is refused.
-- **Bowl and plate:** both are drawn in CSS from the real ingredient list, as coloured pieces. The plate is an illustration of the recipe, the same as in 3D.
+- **Bowl and plate:** drawn in CSS and filled with one ingredient icon per item in the real ingredient list (`iconOf` in `catalog.ts`); a typed special order shows the plain jar (`unknown`). The bowl waits on the island's free left end, goes to Hana at the sink, and the dish is served on the front of the island. The ingredient buttons use the same icons.
 - **Code:** `app/game/kitchen/stage2d.ts` and `stage2d.css`. It implements the `KitchenView` interface (`app/game/kitchen/stage.ts`) shared with the 3D engine, so `Game.vue` runs the same server-driven order on both. The measured positions are in `SLOT` and the spots at the top of `stage2d.ts`.
 - **Honest limits of this art pack.** The pack's README says some poses are drafts; I checked each one:
   - **Fixed set (11 replacement files):** `hana_writing`, `mei_checking`, `ray_cooking`, all five `kai_*`, `waiter_carry` and both walk frames were redrawn as full-body pictures on the feet line.
     - `hana_writing` and `mei_checking` match their idle poses and are shipped as they are.
-    - `ray_cooking` has the same head size as `ray_idle` but is drawn with the head 85 px lower, so the export moves it up 85 px (no scaling) to keep his head still when he starts cooking. His feet are hidden by the island. The pan sits at waist height behind the island, so he reads as cooking at the island's stove.
+    - `ray_cooking` was replaced again by the V3 pack's version (wok removed; the island holds the wok).
   - **Kai:** now full body, with grey hair and beard, a white suit, a blue tie and a clipboard, as the spec asks. He still works at the judge's table panel (the optional `kitchen_judge.png` was not made), where the table covers his legs.
   - **`waiter_carry`:** now used. When the waiter takes the bowl he switches to this pose; the CSS bowl hides and its food pile is drawn into the bowl he holds (`CARRY_BOWL` in `stage2d.ts`).
   - **`waiter_walk1` / `walk2`:** used only when he brings out the covered plate. The two frames are close but not a perfectly matched cycle.

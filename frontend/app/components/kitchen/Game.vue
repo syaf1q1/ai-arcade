@@ -6,7 +6,7 @@
 // the waiter leaves with the bowl only after the server accepts it, and a plate appears only when it is served.
 import type { KitchenView } from '~/game/kitchen/stage'
 import type { KitchenAudio, Cue } from '~/game/kitchen/audio'
-import { CATEGORIES, FOOD, FOODS, MAX_INGREDIENTS, labelOf, type Category } from '~/game/kitchen/catalog'
+import { CATEGORIES, FOOD, FOODS, MAX_INGREDIENTS, iconOf, labelOf, type Category } from '~/game/kitchen/catalog'
 
 const props = defineProps<{ k: ReturnType<typeof useKitchen>; flat?: boolean; can3d?: boolean }>()
 const emit = defineEmits<{ classic: []; view: [v: '2d' | '3d']; noart: [] }>()
@@ -457,7 +457,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
         <div class="shelf" role="group" :aria-label="$t('{0} — press to add or remove', [$t(CATEGORIES.find((c) => c.id === cat)?.label || '')])">
           <button v-for="f in shelf" :key="f.id" type="button" class="food" :aria-pressed="items.includes(f.id)"
                   :disabled="local !== 'select' || (full && !items.includes(f.id))" @click="addItem(f.id)">
-            <i :style="{ background: f.color }" aria-hidden="true" />{{ $t(f.label) }}
+            <img :src="iconOf(f.id)" alt="" aria-hidden="true" draggable="false">{{ $t(f.label) }}
           </button>
         </div>
         <form class="special" @submit.prevent="addCustom">
@@ -588,7 +588,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100
 .tabs button[aria-selected='true'] { background: var(--fw-orange); box-shadow: 0 3px 0 #d68a1f; }
 .shelf { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .food { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--font-ui); border: 2px solid #ecd6b3; background: #fff; color: var(--fw-ink); border-radius: 10px; padding: 4px 10px; min-height: 36px; cursor: pointer; }
-.food i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.food img { width: 22px; height: 22px; flex: none; }
 .food[aria-pressed='true'] { border-color: var(--fw-green); background: #e8f6df; }
 .food[aria-pressed='true']::after { content: '✓'; color: var(--fw-green); font-weight: 900; }
 .food:disabled { opacity: .45; cursor: not-allowed; }
