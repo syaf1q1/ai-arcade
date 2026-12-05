@@ -7,6 +7,10 @@ import mailer
 from conftest import PASSWORD, new_user
 from db import ResetToken, SessionLocal, User
 
+import config as _config
+
+REGISTER_LIMIT = _config.LIMITS["register"]  # read before any test fixture changes it
+
 
 def test_register_rules(client):
     bad = [
@@ -109,8 +113,10 @@ def test_change_username_password_and_delete(client):
 
 def test_register_limit(client, monkeypatch):
     import config
-    monkeypatch.setitem(config.LIMITS, "register", (5, 3600))
+    assert REGISTER_LIMIT == (10, 3600)              # the real setting (brief 4.2: 10 per hour per IP)
+    monkeypatch.setitem(config.LIMITS, "register", REGISTER_LIMIT)
     codes = [client.post("/api/auth/register", json={"email": f"lim{i}@example.com", "username": f"lim_user{i}",
                                                      "password": PASSWORD, "password_again": PASSWORD}).status_code
-             for i in range(6)]
+             for i in range(REGISTER_LIMIT[0] + 1)]
+    assert codes[:-1] == [201] * REGISTER_LIMIT[0]
     assert codes[-1] == 429

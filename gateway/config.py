@@ -25,7 +25,7 @@ REFRESH_DAYS = 7
 JWT_ALGORITHM = "HS256"
 LIMITS = {
     "login": (5, 900),
-    "register": (5, 3600),
+    "register": (10, 3600),  # brief 4.2: 10 sign-ups per hour per IP
     "forgot": (3, 3600),
     "forgot_email": (3, 3600),
     "reset": (10, 3600),
