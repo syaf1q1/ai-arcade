@@ -157,10 +157,13 @@ def test_canonical_strips_markup():
     assert "<" not in str(c) and "{" not in c["title"]
 
 
-def test_crewai_console_panels_are_off():
-    """CrewAI's "Flow Started / Method Running" boxes are not JSON; the kitchen log must stay one JSON object per line."""
+def test_cooking_prints_no_crewai_panels(store, capfd):
+    """CrewAI draws "Flow Started / Method Running" boxes for every order, even with verbose off. They are not JSON;
+    the kitchen log must stay one JSON object per line (and no "Update Available" box from a PyPI check)."""
     import os
-    import flow  # noqa: F401
-    from crewai.events.event_listener import event_listener
-    assert event_listener.formatter.verbose is False
+    v = cook(store)
+    assert v["status"] == "served", v
+    out, err = capfd.readouterr()
+    assert not any(ch in out + err for ch in "┌│└"), (out + err)[:400]
+    assert "Flow" not in out + err
     assert os.environ.get("CREWAI_DISABLE_VERSION_CHECK") == "true"
